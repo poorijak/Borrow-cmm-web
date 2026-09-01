@@ -1,8 +1,8 @@
 // =================================================================
-// HELPER FUNCTION: สร้างฟังก์ชันสำหรับส่ง Notification ไปยัง n8n
+// HELPER FUNCTION: ส่ง Notification ไปยัง n8n Webhook
 // =================================================================
 
-def sendNotificationToN8n(String status, String stageName, String imageTag, String containerName, String hostPort, String hostIp) {
+def sendNotificationToN8n(String status, String stageName, String imageTag, String containerName, String appUrl) {
     script {
         withCredentials([string(credentialsId: 'n8n-webhook', variable: 'N8N_WEBHOOK_URL')]) {
             def payload = [
@@ -12,7 +12,7 @@ def sendNotificationToN8n(String status, String stageName, String imageTag, Stri
                 build    : env.BUILD_NUMBER,
                 image    : "${env.DOCKER_REPO}:${imageTag}",
                 container: containerName,
-                url      : "http://${hostIp}:${hostPort}/",
+                url      : appUrl,
                 timestamp: new Date().format("yyyy-MM-dd'T'HH:mm:ssXXX")
             ]
             def body = groovy.json.JsonOutput.toJson(payload)
@@ -43,9 +43,11 @@ pipeline {
         DOCKER_REPO               = 'poorijak556/borrow-cmm-web'
 
         DEV_APP_NAME              = 'borrow-web-dev'
+        DEV_URL                   = 'https://borrow-web-dev.bbxst-hub.dev/'
         DEV_HOST_PORT             = '3000'
 
         PROD_APP_NAME             = 'borrow-web-prod'
+        PROD_URL                  = 'https://borrow-web.bbxst-hub.dev/'
         PROD_HOST_PORT            = '3000'
 
         SSH_CREDENTIALS_ID        = 'remote-deploy-borrow-web'
@@ -114,7 +116,7 @@ pipeline {
             }
             post {
                 success {
-                    sendNotificationToN8n('success', 'Deploy to DEV (Remote Server)', env.IMAGE_TAG, env.DEV_APP_NAME, env.DEV_HOST_PORT, env.REMOTE_HOST_IP)
+                    sendNotificationToN8n('success', 'Deploy to DEV (Remote Server)', env.IMAGE_TAG, env.DEV_APP_NAME, env.DEV_URL)
                 }
             }
         }
@@ -155,7 +157,7 @@ pipeline {
             }
             post {
                 success {
-                    sendNotificationToN8n('success', 'Deploy to PRODUCTION (Remote Server)', env.IMAGE_TAG, env.PROD_APP_NAME, env.PROD_HOST_PORT, env.REMOTE_HOST_IP)
+                    sendNotificationToN8n('success', 'Deploy to PRODUCTION (Remote Server)', env.IMAGE_TAG, env.PROD_APP_NAME, env.PROD_URL)
                 }
             }
         }
@@ -169,7 +171,7 @@ pipeline {
                     }
 
                     def targetAppName = (params.ROLLBACK_TARGET == 'dev') ? DEV_APP_NAME : PROD_APP_NAME
-                    def targetHostPort = (params.ROLLBACK_TARGET == 'dev') ? DEV_HOST_PORT : PROD_HOST_PORT
+                    def targetUrl = (params.ROLLBACK_TARGET == 'dev') ? DEV_URL : PROD_URL
                     def imageToDeploy = "${DOCKER_REPO}:${params.ROLLBACK_TAG.trim()}"
 
                     echo "ROLLING BACK ${params.ROLLBACK_TARGET.toUpperCase()} on REMOTE server to image: ${imageToDeploy}"
@@ -191,8 +193,8 @@ pipeline {
                 success {
                     script {
                         def targetAppName = (params.ROLLBACK_TARGET == 'dev') ? env.DEV_APP_NAME : env.PROD_APP_NAME
-                        def targetHostPort = (params.ROLLBACK_TARGET == 'dev') ? env.DEV_HOST_PORT : env.PROD_HOST_PORT
-                        sendNotificationToN8n('success', "Rollback ${params.ROLLBACK_TARGET.toUpperCase()}", params.ROLLBACK_TAG, targetAppName, targetHostPort, env.REMOTE_HOST_IP)
+                        def targetUrl = (params.ROLLBACK_TARGET == 'dev') ? env.DEV_URL : env.PROD_URL
+                        sendNotificationToN8n('success', "Rollback ${params.ROLLBACK_TARGET.toUpperCase()}", params.ROLLBACK_TAG, targetAppName, targetUrl)
                     }
                 }
             }
@@ -220,7 +222,7 @@ pipeline {
             }
         }
         failure {
-            sendNotificationToN8n('failed', 'Pipeline Failed', 'N/A', 'N/A', 'N/A', 'N/A')
+            sendNotificationToN8n('failed', 'Pipeline Failed', 'N/A', 'N/A', 'N/A')
         }
     }
 }
