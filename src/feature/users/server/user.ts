@@ -19,7 +19,7 @@ export async function getUser() {
   } catch (error: any) {
     if (error.response?.status === 401) {
       console.error("Unauthorized: Access token might be expired.");
-      return null; // คืนค่า null เพื่อให้ Layout ตัดสินใจทำ redirect
+      return null; 
     }
     throw error;
   }
