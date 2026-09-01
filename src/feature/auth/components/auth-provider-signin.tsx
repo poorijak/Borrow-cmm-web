@@ -12,6 +12,7 @@ const AuthProvider = () => {
   const searchParam = useSearchParams();
 
   const callBackUrl = searchParam.get("callBackUrl") || "/";
+  
 
   return (
     <div>
@@ -22,7 +23,7 @@ const AuthProvider = () => {
           asChild
         >
           <Link
-            href={`${process.env.NEXT_PUBLIC_API_URL}/auth/google?callBackUrl=${callBackUrl}`}
+            href={`/api/auth/google?callBackUrl=${callBackUrl}`}
             className="flex items-center gap-3 text-sm"
           >
             <BsGoogle />
