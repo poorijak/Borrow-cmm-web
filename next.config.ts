@@ -6,9 +6,6 @@ const apiUrl = rawApiUrl.replace(/\/$/, "");
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  experimental: {
-    trustHostHeader: true,
-  },
   typescript: {
     ignoreBuildErrors: true,
   },
