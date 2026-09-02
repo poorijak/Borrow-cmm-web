@@ -16,6 +16,7 @@ function getOrigin(request: NextRequest): string {
 
 export async function GET(request: NextRequest) {
   const origin = getOrigin(request);
+
   const code = request.nextUrl.searchParams.get("code");
   const returnTo = request.nextUrl.searchParams.get("return_to") || "/";
 

@@ -80,7 +80,7 @@ pipeline {
 
                     docker.withRegistry('https://index.docker.io/v1/', DOCKER_HUB_CREDENTIALS_ID) {
                         echo "Building image: ${DOCKER_REPO}:${env.IMAGE_TAG}"
-                        def customImage = docker.build("${DOCKER_REPO}:${env.IMAGE_TAG}", '--target production .')
+                        def customImage = docker.build("${DOCKER_REPO}:${env.IMAGE_TAG}", '--target production --build-arg NEXT_PUBLIC_API_URL=https://borrow-api-dev.bbxst-hub.dev --build-arg NEXT_PUBLIC_R2_PUBLIC_BASE_URL=https://pub-fc617485688f4d8882eb3b12e10bad97.r2.dev .')
 
                         echo 'Pushing images to Docker Hub...'
                         customImage.push()
@@ -180,7 +180,7 @@ pipeline {
                         docker pull ${imageToDeploy}
                         docker stop ${targetAppName} || true
                         docker rm ${targetAppName} || true
-                        docker run -d --name ${targetAppName} -p ${targetHostPort}:3000 --env-file ${REMOTE_APP_DIR}/.env --restart unless-stopped ${imageToDeploy}
+                        docker run -d --name ${targetAppName} -p ${params.ROLLBACK_TARGET == 'dev' ? DEV_HOST_PORT : PROD_HOST_PORT}:3000 --env-file ${REMOTE_APP_DIR}/.env --restart unless-stopped ${imageToDeploy}
                         docker image prune -af || true
                     """
 
