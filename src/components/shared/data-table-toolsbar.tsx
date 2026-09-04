@@ -35,10 +35,7 @@ const DataTableToolsBar = <T extends string | number>({
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <p className="text-muted-foreground">กรอง</p>
-          <Button variant="link" onClick={handleClearAll}>
-            <Icon icon="heroicons:arrow-path-20-solid" />
-            รีเซ็ตตัวกรอง
-          </Button>
+
         </div>
         <div className="flex flex-col justify-between gap-5 md:flex-row">
           <div className="flex items-center gap-3 overflow-auto pb-5">
@@ -70,6 +67,10 @@ const DataTableToolsBar = <T extends string | number>({
                   />
                 );
               })}
+            <Button variant="link" onClick={handleClearAll}>
+              <Icon icon="heroicons:arrow-path-20-solid" />
+              รีเซ็ตตัวกรอง
+            </Button>
           </div>
           <div>
             <DataTableSearch
