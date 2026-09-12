@@ -23,9 +23,6 @@ const EquipmentContent = ({ data, userId }: EquipmentContentProps) => {
               <div className="w-full">
                 <SwiperWrapper>
                   {s.equipments.map((e) => {
-                    const availableQty =
-                      e.totalStock - (e.borrowedQty + e.reservedQty);
-
                     return (
                       <div key={e.id} className="col-span-1 md:col-span-2">
                         <EquipmentCard
@@ -34,7 +31,7 @@ const EquipmentContent = ({ data, userId }: EquipmentContentProps) => {
                           title={e.title}
                           totalStock={e.totalStock}
                           image={e.mainImage}
-                          availableQty={availableQty}
+                          availableQty={e.availableQty}
                           description={e.description}
                           status={e.status}
                         />

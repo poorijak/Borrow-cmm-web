@@ -19,7 +19,7 @@ const AuthProvider = () => {
       <CardContent>
         <Separator className="my-4" />
         <Button
-          className="flex w-full items-center justify-center rounded-md border p-6"
+          className="flex w-full items-center justify-center rounded-md  p-6"
           asChild
         >
           <Link

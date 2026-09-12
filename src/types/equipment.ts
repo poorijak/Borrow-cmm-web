@@ -28,7 +28,7 @@ export type EquipmentItem = {
   description: string | null;
   totalStock: number;
   borrowedQty: number;
-  reservedQty: number;
+  availableQty: number;
   status: ActiveStatus;
   subCategoryId?: string;
 };

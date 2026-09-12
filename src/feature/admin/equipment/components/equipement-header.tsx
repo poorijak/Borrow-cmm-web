@@ -20,11 +20,11 @@ const EquipmentHeader = ({ type, mainCateId }: EquipmentHeaderProps) => {
           {type === "equipmentPage" ? (
             <h2>อุปกรณ์</h2>
           ) : (
-            <h2>อุปกรณ์ทั้งหมด</h2>
+            <h2>อุปกรณ์ทั้งหมดในหมวดหมู่</h2>
           )}
         </div>
       </header>
-      <Button onClick={() => setIsModalOpen(true)}>
+      <Button size="lg" onClick={() => setIsModalOpen(true)}>
         <span>
           <Plus />
         </span>
