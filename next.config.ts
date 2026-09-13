@@ -1,5 +1,9 @@
 import type { NextConfig } from "next";
 
+const rawApiUrl =
+  process.env.NEXT_PUBLIC_API_URL || "https://borrow-api-dev.bbxst-hub.dev";
+const apiUrl = rawApiUrl.replace(/\/$/, "");
+
 const nextConfig: NextConfig = {
   output: "standalone",
   typescript: {
@@ -18,6 +22,14 @@ const nextConfig: NextConfig = {
         pathname: "/**",
       },
     ],
+  },
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination: `${apiUrl}/:path*`,
+      },
+    ];
   },
 };
 

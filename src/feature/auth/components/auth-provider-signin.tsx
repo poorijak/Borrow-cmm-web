@@ -12,17 +12,18 @@ const AuthProvider = () => {
   const searchParam = useSearchParams();
 
   const callBackUrl = searchParam.get("callBackUrl") || "/";
+  
 
   return (
     <div>
       <CardContent>
         <Separator className="my-4" />
         <Button
-          className="flex w-full items-center justify-center rounded-md border p-6"
+          className="flex w-full items-center justify-center rounded-md  p-6"
           asChild
         >
           <Link
-            href={`${process.env.NEXT_PUBLIC_API_URL}/auth/google?callBackUrl=${callBackUrl}`}
+            href={`/api/auth/google?callBackUrl=${callBackUrl}`}
             className="flex items-center gap-3 text-sm"
           >
             <BsGoogle />

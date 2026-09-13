@@ -226,8 +226,7 @@ const EquipmentList = ({
       header: () => <div className="text-center">จำนวนคงเหลือให้ยืม</div>,
       size: 100,
       cell: ({ row }) => {
-        const { borrowedQty, totalStock, reservedQty } = row.original;
-        const availableQty = totalStock - (borrowedQty + reservedQty);
+        const { availableQty } = row.original;
 
         return <div className="text-center">{availableQty}</div>;
       },
