@@ -1,10 +1,6 @@
 import api from "@/lib/axios";
 import { EquipmentFormValue, EquipmentRequest } from "@/schemas";
-import {
-  ActiveStatus,
-  EquipmentResponse,
-  uploadImageResponse,
-} from "@/types";
+import { ActiveStatus, EquipmentResponse, uploadImageResponse } from "@/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { time } from "console";
 import { AwardIcon } from "lucide-react";
@@ -44,7 +40,8 @@ export const upsertEquipment = async (equipmentData: EquipmentFormValue) => {
     description: equipmentData.description,
     subCategoryId: equipmentData.subCategoryId,
     totalStock: equipmentData.totalStock,
-    status : equipmentData.status,
+    status: equipmentData.status,
+    tagName: equipmentData.tagName,
     imageKey,
     mainCategoryId: equipmentData.mainCategoryId,
   };
