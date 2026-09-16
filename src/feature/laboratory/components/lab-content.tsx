@@ -3,7 +3,7 @@
 import { LaboratorySortType, User } from "@/types";
 import React from "react";
 import { useGetLaboratory } from "../hooks/useLaboratory";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import { cn, getPublicUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";

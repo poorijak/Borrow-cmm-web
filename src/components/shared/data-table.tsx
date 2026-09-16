@@ -28,6 +28,7 @@ import {
 import { Button } from "../ui/button";
 import { Columns2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "../ui/skeleton";
 
 export const DataTable = ({
   children,
@@ -41,8 +42,10 @@ export const DataTable = ({
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
+  isLoading?: boolean;
   data: TData[];
   searchbar?: boolean;
+  loadingRows?: number;
   configBtn?: boolean;
   className?: string;
   renderSubComponent?: (props: { row: Row<TData> }) => React.ReactNode;
@@ -53,6 +56,8 @@ interface DataTableProps<TData, TValue> {
 export default function DataTableContent<TData, TValue>({
   columns,
   data,
+  isLoading = false,
+  loadingRows = 5,
   className,
   configBtn = false,
   renderSubComponent,
@@ -112,7 +117,7 @@ export default function DataTableContent<TData, TValue>({
           </DropdownMenu>
         )}
       </div>
-      <div className={cn("overflow-x-auto rounded-lg border", className)}>
+      <div className={cn("rounded-lg border", className)}>
         <Table>
           <TableHeader className="bg-muted sticky top-0 z-10">
             {table.getHeaderGroups().map((headerGroup) => (
@@ -137,7 +142,20 @@ export default function DataTableContent<TData, TValue>({
           </TableHeader>
 
           <TableBody>
-            {table.getRowModel().rows?.length ? (
+            {isLoading ? (
+              Array.from({ length: loadingRows ?? 5 }).map((_, index) => (
+                <TableRow key={index}>
+                  {table.getVisibleLeafColumns().map((colunm) => (
+                    <TableCell key={colunm.id} className="py-4">
+                      <Skeleton
+                        style={{ width: colunm.getSize() }}
+                        className="h-5 w-full"
+                      />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
                 <React.Fragment key={row.id}>
                   <TableRow data-state={row.getIsSelected() && "selected"}>

@@ -16,7 +16,7 @@ import { useLaboratory, useUpdateStatus } from "../hooks/useLaboratory";
 import TabsMenu from "@/components/shared/tabsMenu";
 import DataTableContent, { DataTable } from "@/components/shared/data-table";
 import { ColumnDef } from "@tanstack/react-table";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import { getPublicUrl } from "@/lib/utils";
 import DataTableSearch from "@/components/shared/data-table-search";
 import Pagination from "@/components/shared/pagination";
@@ -32,7 +32,7 @@ interface LaboratoryListProps {
 }
 
 const LaboratoryList = ({ page, status, search }: LaboratoryListProps) => {
-  const { data } = useLaboratory(status, search, page, undefined);
+  const { data, isLoading } = useLaboratory(status, search, page, undefined);
   useLaboratorySocket();
   const [isUpsertOpen, setIsUpsertOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -224,7 +224,11 @@ const LaboratoryList = ({ page, status, search }: LaboratoryListProps) => {
           className="w-80"
           placeholder="เช่น ห้องปฏิบัติการ WINDOW , CB30603"
         />
-        <DataTableContent data={laboratory} columns={columns} />
+        <DataTableContent
+          data={laboratory}
+          columns={columns}
+          isLoading={isLoading}
+        />
         <Pagination
           page={page}
           total={data?.meta.totalCount}

@@ -16,7 +16,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import { getPublicUrl } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
 

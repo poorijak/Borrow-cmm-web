@@ -7,7 +7,7 @@ import DataTableToolsBar from "@/components/shared/data-table-toolsbar";
 import Pagination from "@/components/shared/pagination";
 import { QuerySortType, Role, Staff } from "@/types";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import { getPublicUrl } from "@/lib/utils";
 import { ColumnDef } from "@tanstack/react-table";
 import DropdownStatus from "@/components/shared/dropdown-status";
@@ -30,7 +30,7 @@ const StaffList = ({
   updatedAt,
   role,
 }: StaffListProps) => {
-  const { data } = useGetStaff(
+  const { data, isLoading } = useGetStaff(
     undefined,
     page,
     search,
@@ -60,6 +60,7 @@ const StaffList = ({
                 alt="preview image"
                 fill
                 src={row.original.profileImage}
+                fallbackSrc="/images/placeholder/no-picture-profile.webp"
               />
             </div>
           </div>
@@ -253,7 +254,7 @@ const StaffList = ({
           handelFillter={handelFillter}
           handleClearAll={handleClearAll}
         />
-        <DataTableContent data={staff} columns={columns} />
+        <DataTableContent data={staff} columns={columns} isLoading={isLoading} />
         <Pagination
           page={page}
           totalPages={data?.meta.totalPage ?? 1}

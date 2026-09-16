@@ -118,7 +118,7 @@ export const useUpdateStatus = () => {
       toast.error(error.message || "เกิดข้อผิดพลาดจาก");
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["categories"] });
+      queryClient.invalidateQueries({ queryKey: ["equipment"] });
     },
   });
 };

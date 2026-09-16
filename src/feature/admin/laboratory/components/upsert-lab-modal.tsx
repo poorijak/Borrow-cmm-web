@@ -11,7 +11,7 @@ import { Icon } from "@iconify/react";
 import { laboratoryFormSchema, LaboratoryFormValue } from "@/schemas";
 import { Laboratory } from "@/types";
 import { Save, Trash2 } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import React, { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useMutateLab } from "../hooks/useLaboratory";

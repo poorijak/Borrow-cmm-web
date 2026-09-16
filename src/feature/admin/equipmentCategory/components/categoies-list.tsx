@@ -4,7 +4,7 @@ import TabsMenu from "@/components/shared/tabsMenu";
 import React, { useState } from "react";
 import { useGetCategories, useUpdateStatus } from "../hooks/useCategory";
 import { ActiveStatus, Categories } from "@/types";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import { getPublicUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -197,15 +197,6 @@ const CategoriesList = ({ status, page }: CategoriesListProps) => {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem>
-                <Link
-                  href={`category/${row.original.id}`}
-                  className="flex items-center gap-2"
-                >
-                  <Eye />
-                  ดูเพิ่มเติม
-                </Link>
-              </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => {
                   setIsModalUpsertOpen(true);
