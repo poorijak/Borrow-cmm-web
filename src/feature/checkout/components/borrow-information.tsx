@@ -15,7 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import {
   Popover,
   PopoverContent,

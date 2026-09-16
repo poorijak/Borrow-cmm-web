@@ -5,7 +5,7 @@ import { Separator } from "@/components/ui/separator";
 import { useAddToBag } from "@/feature/bag/hooks/useMyBag";
 import { getPublicUrl } from "@/lib/utils";
 import { ActiveStatus } from "@/types";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import React from "react";
 
 interface EquipmentCardProps {

@@ -5,7 +5,7 @@ import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { BorrowFormValues } from "@/schemas";
 import { Upload, X } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import React, { useEffect, useRef, useState } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 

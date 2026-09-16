@@ -30,7 +30,7 @@ import { useGetSubCategories } from "../../subCategory/hooks/useSubCate";
 import { useGetCategories } from "../../equipmentCategory/hooks/useCategory";
 import SubmitBtn from "@/components/shared/submit-btn";
 import { Trash2 } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import { Button } from "@/components/ui/button";
 import { useEquipment } from "../hooks/useEquipment";
 import { Label } from "@/components/ui/label";

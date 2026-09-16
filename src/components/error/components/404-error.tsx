@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { getPublicUrl } from "@/lib/utils";
 import { ArrowLeft } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import Link from "next/link";
 import React from "react";
 

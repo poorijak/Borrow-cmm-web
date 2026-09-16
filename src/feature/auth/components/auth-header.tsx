@@ -1,5 +1,5 @@
 import { Card, CardHeader } from "@/components/ui/card";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import React from "react";
 
 type AuthHeaderType = {

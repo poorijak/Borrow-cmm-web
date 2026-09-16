@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { cn, getPublicUrl } from "@/lib/utils";
 import { BagEquipmentItem, BagLabItem } from "@/types";
 import { Calendar, Minus, Plus, Sunrise, Sunset, Trash2 } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import { format } from "date-fns";
 import React from "react";
 import { th } from "date-fns/locale";

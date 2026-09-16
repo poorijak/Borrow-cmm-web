@@ -6,7 +6,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import SubmitBtn from "@/components/shared/submit-btn";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import { Icon } from "@iconify/react";
 import { useMutationCategory } from "../hooks/useCategory";
 import { categoryFormSchema, CategoryFormValue } from "@/schemas";

@@ -13,7 +13,7 @@ import {
   QuerySortType,
 } from "@/types";
 import { ColumnDef } from "@tanstack/react-table";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -98,7 +98,7 @@ const EquipmentList = ({
   } | null>(null);
 
   // hooks
-  const { data } = useGetEquipments(
+  const { data, isLoading } = useGetEquipments(
     undefined,
     page,
     categoryId,
@@ -220,7 +220,7 @@ const EquipmentList = ({
     {
       id: "children",
       header: () => null,
-      size: 1,
+      size: 50,
       cell: ({ row }) => (
         <Button
           variant="ghost"
@@ -253,7 +253,7 @@ const EquipmentList = ({
               />
             </div>
 
-            <span>{title}</span>
+            <span className="max-w-[200px] truncate">{title}</span>
           </div>
         );
       },
@@ -443,6 +443,7 @@ const EquipmentList = ({
         <DataTableContent
           data={equipments}
           columns={columns}
+          isLoading={isLoading}
           renderSubComponent={({ row }) => (
             <Card className="rounded-md">
               <CardHeader className="flex items-center justify-between">

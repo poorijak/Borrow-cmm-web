@@ -240,7 +240,11 @@ const RequestList = ({
           handleClearAll={handleClearAll}
           searchbarPlacehodler="ค้นหาจากชื่อผู้ยืม หรือรหัสนักศึกษา"
         />
-        <DataTableContent data={data?.data ?? []} columns={columns} />
+        <DataTableContent
+          data={data?.data ?? []}
+          columns={columns}
+          isLoading={isLoading}
+        />
       </DataTable>
       <Pagination
         page={page}
