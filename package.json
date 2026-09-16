@@ -43,6 +43,7 @@
     "react-hook-form": "^7.70.0",
     "react-icons": "^5.5.0",
     "shadcn": "^3.6.2",
+    "socket.io-client": "^4.8.3",
     "sonner": "^2.0.7",
     "swiper": "^12.1.0",
     "tailwind-merge": "^3.4.0",

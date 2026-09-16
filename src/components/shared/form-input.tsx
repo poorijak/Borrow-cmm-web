@@ -50,7 +50,7 @@ const InputForm = <T extends FieldValues>({
             <FormControl>
               {type === "input" ? (
                 <Input
-                  className="placeholder:text-xs"
+                  className="placeholder:text-xs text-sm"
                   placeholder={placeholder}
                   {...field}
                   type={inputTypeValue}
@@ -59,7 +59,7 @@ const InputForm = <T extends FieldValues>({
                 />
               ) : (
                 <Textarea
-                  className="placeholder:text-xs"
+                  className="placeholder:text-xs text-sm"
                   placeholder={placeholder}
                   {...field}
                   required={required}

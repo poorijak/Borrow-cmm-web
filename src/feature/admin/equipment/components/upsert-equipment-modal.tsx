@@ -60,25 +60,12 @@ const UpsetEquipmentModal = ({
   const [preview, setPreview] = useState<string | null>(null);
   const [isActiveTab, setIsActiveTab] = useState("รายละเอียด");
   const { mutate, isPending } = useEquipment();
+  const isCreate = !equipment;
 
   // fetching Data
   const { data: categoriesData } = useGetCategories(1, 99);
 
   const { data: subCategoryData } = useGetSubCategories(isCategoryId, 1, 999);
-
-  // tabs list
-  const tabsList = [
-    {
-      icon: <Icon icon="mynaui:one-circle" />,
-      title: "รายละเอียด",
-      value: "รายละเอียด",
-    },
-    {
-      icon: <Icon icon="mynaui:two-circle" />,
-      title: "จำนวนอุปกรณ์",
-      value: "จำนวนอุปกรณ์",
-    },
-  ];
 
   // var
   const imageSrc: string | undefined = preview
@@ -94,7 +81,6 @@ const UpsetEquipmentModal = ({
       ? {
           title: equipment.title,
           imageKey: equipment.mainImage,
-          totalStock: equipment.totalStock,
           status: equipment.status,
           subCategoryId: equipment.subCategory.id,
           mainCategoryId: equipment.mainCategory.id,
@@ -120,7 +106,6 @@ const UpsetEquipmentModal = ({
         title: equipment.title,
         imageKey: equipment.mainImage,
         imageFile: undefined,
-        totalStock: equipment.totalStock,
         status: equipment.status,
         subCategoryId: equipment.subCategory.id,
         mainCategoryId: equipment.mainCategory.id,
@@ -217,10 +202,12 @@ const UpsetEquipmentModal = ({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="flex flex-col min-h-[660px]">
+      <DialogContent className="flex min-h-[660px] flex-col">
         <DialogHeader>
           <DialogTitle>เพิ่มอุปกรณ์ใหม่</DialogTitle>
-          <DialogDescription className="sr-only">เพิ่มอุปกรณ์ใหม่</DialogDescription>
+          <DialogDescription className="sr-only">
+            เพิ่มอุปกรณ์ใหม่
+          </DialogDescription>
         </DialogHeader>
         <div className="flex flex-1 flex-col gap-4">
           {imageSrc ? (
@@ -265,19 +252,29 @@ const UpsetEquipmentModal = ({
             value={isActiveTab}
             onValueChange={setIsActiveTab}
           >
-            <TabsList className="text-muted-foreground mb-3 inline-flex h-8 w-full items-center justify-start rounded-none border-b bg-transparent p-0">
-              {tabsList.map((t, i) => (
+            {isCreate && (
+              <TabsList className="text-muted-foreground mb-3 inline-flex h-8 w-full items-center justify-start rounded-none border-b bg-transparent p-0">
                 <TabsTrigger
-                  key={i}
-                  value={t.value}
+                  value="รายละเอียด"
                   className="ring-offset-background focus-visible:ring-ring data-[state=active]:bg-background text-muted-foreground data-[state=active]:border-b-primary data-[state=active]:text-primary relative inline-flex h-8 items-center justify-center rounded-none border-b-2 border-b-transparent bg-transparent px-4 py-1 pt-2 pb-3 text-sm font-medium whitespace-nowrap shadow-none transition-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 data-[state=active]:font-semibold data-[state=active]:shadow-none"
                 >
-                  <span>{t.icon}</span>
-                  {t.title}
+                  <span>
+                    <Icon icon="mynaui:one-circle" />
+                  </span>
+                  รายละเอียด
                 </TabsTrigger>
-              ))}
-              <div className="flex-1 border-b border-transparent"></div>
-            </TabsList>
+                <TabsTrigger
+                  value="จำนวนอุปกรณ์"
+                  className="ring-offset-background focus-visible:ring-ring data-[state=active]:bg-background text-muted-foreground data-[state=active]:border-b-primary data-[state=active]:text-primary relative inline-flex h-8 items-center justify-center rounded-none border-b-2 border-b-transparent bg-transparent px-4 py-1 pt-2 pb-3 text-sm font-medium whitespace-nowrap shadow-none transition-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 data-[state=active]:font-semibold data-[state=active]:shadow-none"
+                >
+                  <span>
+                    <Icon icon="mynaui:two-circle" />
+                  </span>
+                  จำนวนอุปกรณ์
+                </TabsTrigger>
+                <div className="flex-1 border-b border-transparent"></div>
+              </TabsList>
+            )}
             <Form {...form}>
               <form
                 onSubmit={form.handleSubmit(handleSubmit)}
@@ -286,7 +283,7 @@ const UpsetEquipmentModal = ({
               >
                 <TabsContent
                   value="รายละเอียด"
-                  className="flex flex-1 flex-col justify-between mt-0 data-[state=inactive]:hidden"
+                  className="mt-0 flex flex-1 flex-col justify-between data-[state=inactive]:hidden"
                 >
                   <div>
                     <input
@@ -303,7 +300,9 @@ const UpsetEquipmentModal = ({
                         placeholder="ระบุชื่ออุปกรณ์และรุ่น..."
                         name="title"
                         className={cn(
-                          type === "equipmentPage" ? "col-span-2" : "col-span-1",
+                          type === "equipmentPage"
+                            ? "col-span-2"
+                            : "col-span-1",
                         )}
                         required
                       />
@@ -342,7 +341,9 @@ const UpsetEquipmentModal = ({
 
                       <div
                         className={cn(
-                          type === "equipmentPage" ? "col-span-1" : "col-span-1",
+                          type === "equipmentPage"
+                            ? "col-span-1"
+                            : "col-span-1",
                         )}
                       >
                         <Controller
@@ -386,7 +387,7 @@ const UpsetEquipmentModal = ({
                         placeholder="ระบุรายละเอียดสเปค..."
                       />
 
-                      {equipment && (
+                      {!isCreate && (
                         <Controller
                           name="status"
                           control={form.control}
@@ -397,7 +398,9 @@ const UpsetEquipmentModal = ({
                                 <Label>สถานะอุปกรณ์</Label>
                                 <Tabs
                                   value={field.value}
-                                  onValueChange={(value) => field.onChange(value)}
+                                  onValueChange={(value) =>
+                                    field.onChange(value)
+                                  }
                                   className="w-[400px]"
                                 >
                                   <TabsList>
@@ -424,103 +427,115 @@ const UpsetEquipmentModal = ({
                   </div>
                   <div className="mt-auto space-y-4 pt-4">
                     <Separator />
-                    <Button
-                      onClick={handleNext}
-                      type="button"
-                      className="w-full"
-                    >
-                      ต่อไป
-                    </Button>
-                  </div>
-                </TabsContent>
-                <TabsContent
-                  value="จำนวนอุปกรณ์"
-                  className="flex flex-1 flex-col justify-between mt-0 data-[state=inactive]:hidden"
-                >
-                  <div className="space-y-5">
-                    <input
-                      hidden
-                      accept="image/*"
-                      type="file"
-                      ref={fileInputRef}
-                      onChange={handleImageChange}
-                    />
-                    <InputForm
-                      inputTypeValue="number"
-                      label="สต๊อกทั้งหมด"
-                      control={form.control}
-                      name="totalStock"
-                      minValue={0}
-                      required
-                    />
-                    {(() => {
-                      if (!equipment) {
-                        const totalStock = form.watch("totalStock");
-                        const tagPreview =
-                          totalStock > 1
-                            ? `#1 - ${totalStock}`
-                            : totalStock === 1
-                              ? `# 1`
-                              : "-";
 
-                        return (
-                          <FormField
-                            control={form.control}
-                            name="tagName"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>
-                                  เลขกำกับอุปกรณ์
-                                  <span className="text-destructive">*</span>
-                                </FormLabel>
-                                <FormControl>
-                                  <InputGroup>
-                                    <InputGroupInput
-                                      placeholder="กรอกเลขกำกับอุปกรณ์"
-                                      {...field}
-                                    />
-                                    <InputGroupAddon align="inline-end">
-                                      <Separator
-                                        orientation="vertical"
-                                        className="h-9"
-                                      />
-                                      <p>{tagPreview}</p>
-                                    </InputGroupAddon>
-                                  </InputGroup>
-                                </FormControl>
-                                <p className="text-muted-foreground text-[12px]">
-                                  * ระบบจะเพิ่มหมายเลขกำกับอุปกรณ์ให้อัตโนมัติ
-                                  เช่น sonyr6-#1 ถึง sonyr6-#10
-                                </p>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        );
-                      }
-                      return null;
-                    })()}
-                  </div>
-
-                  <div className="mt-auto space-y-4 pt-4">
-                    <Separator />
-                    <div className="flex gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="w-1/3"
-                        onClick={() => setIsActiveTab("รายละเอียด")}
-                      >
-                        ย้อนกลับ
-                      </Button>
+                    {!isCreate ? (
                       <SubmitBtn
                         pending={isPending}
                         title="บันทึก"
-                        className="flex-1"
+                        className="flex-1 w-full"
                       />
-                    </div>
+                    ) : (
+                      <Button
+                        onClick={handleNext}
+                        type="button"
+                        className="w-full"
+                      >
+                        ต่อไป
+                      </Button>
+                    )}
                   </div>
                 </TabsContent>
+                {isCreate && (
+                  <TabsContent
+                    value="จำนวนอุปกรณ์"
+                    className="mt-0 flex flex-1 flex-col justify-between data-[state=inactive]:hidden"
+                  >
+                    <div className="space-y-5">
+                      <input
+                        hidden
+                        accept="image/*"
+                        type="file"
+                        ref={fileInputRef}
+                        onChange={handleImageChange}
+                      />
+                      <InputForm
+                        inputTypeValue="number"
+                        label="สต๊อกทั้งหมด"
+                        control={form.control}
+                        name="totalStock"
+                        minValue={0}
+                        required
+                      />
+                      {(() => {
+                        if (isCreate) {
+                          const totalStock = form.watch("totalStock") ?? 0;
+                          const tagPreview =
+                            totalStock > 1
+                              ? `#1 - ${totalStock}`
+                              : totalStock === 1
+                                ? `# 1`
+                                : "-";
+
+                          return (
+                            <FormField
+                              control={form.control}
+                              name="tagName"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>
+                                    เลขกำกับอุปกรณ์
+                                    <span className="text-destructive">*</span>
+                                  </FormLabel>
+                                  <FormControl>
+                                    <InputGroup>
+                                      <InputGroupInput
+                                        className="placeholder:text-xs"
+                                        placeholder="กรอกเลขกำกับอุปกรณ์"
+                                        {...field}
+                                      />
+                                      <InputGroupAddon align="inline-end">
+                                        <Separator
+                                          orientation="vertical"
+                                          className="h-9"
+                                        />
+                                        <p>{tagPreview}</p>
+                                      </InputGroupAddon>
+                                    </InputGroup>
+                                  </FormControl>
+                                  <p className="text-muted-foreground text-[12px]">
+                                    * ระบบจะเพิ่มหมายเลขกำกับอุปกรณ์ให้อัตโนมัติ
+                                    เช่น sonyr6-#1 ถึง sonyr6-#10
+                                  </p>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          );
+                        }
+                        return null;
+                      })()}
+                    </div>
+
+                    <div className="mt-auto space-y-4 pt-4">
+                      <Separator />
+                      <div className="flex gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="w-1/3"
+                          onClick={() => setIsActiveTab("รายละเอียด")}
+                        >
+                          ย้อนกลับ
+                        </Button>
+                        <SubmitBtn
+                          pending={isPending}
+                          title="บันทึก"
+                          className="flex-1"
+                        />
+                      </div>
+                    </div>
+                  </TabsContent>
+                )}
               </form>
             </Form>
           </Tabs>

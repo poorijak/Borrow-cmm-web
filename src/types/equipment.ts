@@ -1,4 +1,6 @@
-import { ActiveStatus } from "./status";
+import { ActiveStatus, EquipmentTagStatus } from "./status";
+
+export type { EquipmentTagStatus };
 
 export interface Equipment extends EquipmentItem {
   updatedAt: string;
@@ -12,8 +14,21 @@ export interface Equipment extends EquipmentItem {
   };
 }
 
+export type EquipmentTag = {
+  id: string;
+  tagCode: string;
+  status: EquipmentTagStatus;
+  createdAt?: string;
+  updatedAt?: string;
+  equipmentId?: string;
+};
+
+export interface EquipmentPagination extends Equipment {
+  equipmentTags?: EquipmentTag[];
+}
+
 export interface EquipmentResponse {
-  data: Equipment[];
+  data: EquipmentPagination[];
   meta: {
     totalCount: number;
     page: number;

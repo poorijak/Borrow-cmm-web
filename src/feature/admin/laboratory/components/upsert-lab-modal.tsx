@@ -39,19 +39,19 @@ const UpsertLabModal = ({ open, onOpenChange, lab }: UpsertLabModalProps) => {
     resolver: zodResolver(laboratoryFormSchema),
     defaultValues: lab
       ? {
-          name: lab.name,
-          labCode: lab.labCode,
-          imageKey: lab.image,
-          imageFile: undefined,
-          status: lab.status,
-        }
+        name: lab.name,
+        labCode: lab.labCode,
+        imageKey: lab.image,
+        imageFile: undefined,
+        status: lab.status,
+      }
       : {
-          name: "",
-          labCode: ":",
-          imageKey: "",
-          imageFile: undefined,
-          status: "active",
-        },
+        name: "",
+        labCode: ":",
+        imageKey: "",
+        imageFile: undefined,
+        status: "active",
+      },
   });
 
   useEffect(() => {

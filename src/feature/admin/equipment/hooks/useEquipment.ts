@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { ActiveStatus, EquipmentResponse, QuerySortType } from "@/types";
 import api from "@/lib/axios";
 import { useRouter } from "next/navigation";
+import { AwardIcon } from "lucide-react";
 
 export const useEquipment = () => {
   const queryClient = useQueryClient();
@@ -61,7 +62,6 @@ export const useGetEquipments = (
 export const useDeleteEquipment = () => {
   const queryClient = useQueryClient();
 
-
   return useMutation({
     mutationFn: async (id: string | undefined) => {
       const equipment = await api.delete(`/equipment/${id}`);
@@ -69,6 +69,24 @@ export const useDeleteEquipment = () => {
     },
     onSuccess: () => {
       toast.success("ลบอุปกรณ์สำเสร็จ");
+      queryClient.invalidateQueries({ queryKey: ["equipment"] });
+    },
+    onError: (err) => {
+      toast.error(err.message || "เกิดข้อผิดพลาด");
+    },
+  });
+};
+
+export const useDeleteEquipmentTag = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string | undefined) => {
+      const equipmentTag = await api.delete(`/equipment/equipmentTag/${id}`);
+      return equipmentTag;
+    },
+    onSuccess: () => {
+      toast.success("ลบรรหัสประจำอุปกรณ์ำเสร็จ");
       queryClient.invalidateQueries({ queryKey: ["equipment"] });
     },
     onError: (err) => {

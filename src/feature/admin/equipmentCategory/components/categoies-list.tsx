@@ -29,6 +29,7 @@ import Link from "next/link";
 import UpsertCategory from "./upsert-modal";
 import DeleleCategoryModal from "./delete-modal";
 import StatsuDropdown from "@/components/shared/dropdown-status";
+import { useCategorySocket } from "../hooks/useCategorySocket";
 
 interface CategoriesListProps {
   status: ActiveStatus;
@@ -37,10 +38,11 @@ interface CategoriesListProps {
 
 const CategoriesList = ({ status, page }: CategoriesListProps) => {
   const { data } = useGetCategories(page, undefined, status);
+  useCategorySocket();
   const [isModalUpsertOpen, setIsModalUpsertOpen] = useState(false);
   const [isDeleteModal, setIsDeleteModal] = useState(false);
   const [isSelected, setIsSelected] = useState<Categories | undefined>(
-    undefined
+    undefined,
   );
   const [isDeleteSelected, setIsDeleteSelected] = useState<{
     id: string;
@@ -95,8 +97,8 @@ const CategoriesList = ({ status, page }: CategoriesListProps) => {
         const id = row.original.id;
         const title = row.original.title;
         return (
-          <div className="flex items-center gap-3 ml-5 relative group">
-            <div className="relative size-10 shrink-0 group-hover:-translate-y-0.5 transition-transform duration-200">
+          <div className="group relative ml-5 flex items-center gap-3">
+            <div className="relative size-10 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5">
               <Image
                 className="rounded-sm border object-cover"
                 alt="preview image"
@@ -107,7 +109,7 @@ const CategoriesList = ({ status, page }: CategoriesListProps) => {
 
             <Link
               href={`category/${id}/equipment`}
-              className="font- hover:underline hover:text-primary group-hover:underline underline-offset-4 after:absolute after:inset-0 after:z-0 transition-colors duration-75 hover:underline-offset-4"
+              className="font- hover:text-primary underline-offset-4 transition-colors duration-75 group-hover:underline after:absolute after:inset-0 after:z-0 hover:underline hover:underline-offset-4"
             >
               {title}
             </Link>
@@ -120,9 +122,7 @@ const CategoriesList = ({ status, page }: CategoriesListProps) => {
       header: () => <div className="text-center">จำนวนอุปกรณ์</div>,
       size: 50,
       cell: ({ row }) => {
-        return (
-          <div className="text-center">{row.original.equipmentCount}</div>
-        );
+        return <div className="text-center">{row.original.equipmentCount}</div>;
       },
     },
     {
@@ -141,7 +141,7 @@ const CategoriesList = ({ status, page }: CategoriesListProps) => {
             option={[
               {
                 value: "active",
-              label: "เปิดใช้งาน",
+                label: "เปิดใช้งาน",
                 icon: (
                   <Icon
                     icon="icon-park-solid:check-one"

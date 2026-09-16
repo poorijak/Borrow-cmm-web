@@ -33,13 +33,13 @@ const UpsertCategory = ({
     resolver: zodResolver(categoryFormSchema),
     defaultValues: category
       ? {
-          title: category.title,
-          imageKey: category.mainImage,
-        }
+        title: category.title,
+        imageKey: category.mainImage,
+      }
       : {
-          title: "",
-          imageFile: undefined,
-        },
+        title: "",
+        imageFile: undefined,
+      },
     mode: "onSubmit",
   });
 

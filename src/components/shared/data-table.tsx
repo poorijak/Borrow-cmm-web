@@ -1,8 +1,11 @@
 import {
   ColumnDef,
+  ExpandedState,
   flexRender,
   getCoreRowModel,
+  getExpandedRowModel,
   getSortedRowModel,
+  Row,
   SortingState,
   useReactTable,
   VisibilityState,
@@ -42,6 +45,9 @@ interface DataTableProps<TData, TValue> {
   searchbar?: boolean;
   configBtn?: boolean;
   className?: string;
+  renderSubComponent?: (props: { row: Row<TData> }) => React.ReactNode;
+  getSubRows?: (row: TData) => TData[] | undefined;
+  getRowCanExpand?: (row: Row<TData>) => boolean;
 }
 
 export default function DataTableContent<TData, TValue>({
@@ -49,20 +55,30 @@ export default function DataTableContent<TData, TValue>({
   data,
   className,
   configBtn = false,
+  renderSubComponent,
+  getSubRows,
+  getRowCanExpand,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+  const [expanded, setExpanded] = useState<ExpandedState>({});
 
   const table = useReactTable({
     data,
     columns,
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
+    getSubRows: getSubRows ?? ((row: any) => row.children),
     getSortedRowModel: getSortedRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
+    getExpandedRowModel: getExpandedRowModel(),
+    onExpandedChange: setExpanded,
+    getRowCanExpand:
+      getRowCanExpand ?? (renderSubComponent ? () => true : undefined),
     state: {
       sorting,
       columnVisibility,
+      expanded,
     },
   });
   return (
@@ -123,16 +139,31 @@ export default function DataTableContent<TData, TValue>({
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id}>
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
+                <React.Fragment key={row.id}>
+                  <TableRow data-state={row.getIsSelected() && "selected"}>
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                  {row.getIsExpanded() && (
+                    <TableRow>
+                      <TableCell colSpan={row.getVisibleCells().length}>
+                        {renderSubComponent ? (
+                          renderSubComponent({ row })
+                        ) : (
+                          <div className="text-muted-foreground p-4 text-sm">
+                            Expanded content for row {row.id}
+                          </div>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </React.Fragment>
               ))
             ) : (
               <TableRow>
