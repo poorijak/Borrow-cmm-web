@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAddToBag } from "@/feature/bag/hooks/useMyBag";
+import { useLaboratorySocket } from "@/feature/admin/laboratory/hooks/useLaboratorySocket";
 
 interface LabContentProps {
   bookingDate?: string;
@@ -19,6 +20,7 @@ interface LabContentProps {
 const LabContent = ({ bookingDate, slot, user }: LabContentProps) => {
   const { data } = useGetLaboratory(bookingDate, slot);
   const { mutate, isPending } = useAddToBag();
+  useLaboratorySocket();
 
   const isFilterSelected = !!bookingDate && !!slot;
 

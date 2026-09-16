@@ -17,6 +17,7 @@ import EditSubCateModal from "./edit-sub-category-modal";
 import Pagination from "@/components/shared/pagination";
 import { useRouter, useSearchParams } from "next/navigation";
 import DeleleCategoryModal from "../../equipmentCategory/components/delete-modal";
+import { useSubCategorySocket } from "../../equipmentCategory/hooks/useCategorySocket";
 
 interface SubCategoryListProps {
   id: string;
@@ -42,7 +43,7 @@ const SubCategoryList = ({ id, page }: SubCategoryListProps) => {
   const router = useRouter();
   const sp = useSearchParams();
   const { data } = useGetSubCategories(id, page);
-
+  useSubCategorySocket();
   const meta = data?.meta;
   const subCategores = data?.data ?? [];
 

@@ -42,7 +42,7 @@ export default function DropdownStatus<T extends string>({
           <Badge
             style={{ backgroundColor: currentStatus?.style?.bgColor }}
             className={cn(
-              "rounded-md py-1 hover:cursor-pointer md:py-1.5",
+              "text-md rounded-md py-1 hover:cursor-pointer md:py-1.5",
               currentStatus?.clasName,
             )}
           >

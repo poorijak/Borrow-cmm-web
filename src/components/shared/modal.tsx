@@ -31,9 +31,10 @@ const Modal = ({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
           className={cn(
+            "flex flex-col",
             size === "sm" && "w-[445px]",
             size === "md" && "w-[500px]",
-            size === "lg" && "w-[600px]"
+            size === "lg" && "w-[600px]",
           )}
         >
           <DialogHeader>

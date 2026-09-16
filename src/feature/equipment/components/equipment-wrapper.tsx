@@ -5,6 +5,7 @@ import EquipmentHeader from "./equipment-header";
 import EquipmentContent from "./equipment-content";
 import { useGetEquipmentByCategoryId } from "../hooks/useEquipment";
 import { User } from "@/types";
+import { useEquipmentSocket } from "@/feature/admin/equipment/hooks/useEquipmentSocket";
 
 interface EquipmentWrapperProps {
   id: string;
@@ -13,6 +14,7 @@ interface EquipmentWrapperProps {
 
 const EquipmentWrapper = ({ id, user }: EquipmentWrapperProps) => {
   const { data } = useGetEquipmentByCategoryId(id);
+  useEquipmentSocket();
 
   return (
     <div>

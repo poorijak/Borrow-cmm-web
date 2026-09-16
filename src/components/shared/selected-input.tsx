@@ -47,9 +47,9 @@ export default function SelectedInput<T>({
     <div className="w-full">
       {label && (
         <Label className={cn(
-            "mb-2",
-            error && "text-destructive",
-          )}>
+          "mb-2",
+          error && "text-destructive",
+        )}>
           {label}
           {require && <span className="text-destructive">*</span>}
         </Label>
@@ -57,7 +57,7 @@ export default function SelectedInput<T>({
       <Select onValueChange={handleValueChange} value={currentValue}>
         <SelectTrigger
           className={cn(
-            "w-full",
+            "w-full data-[placeholder]:text-xs",
             error && "border-destructive focus:ring-destructive",
           )}
         >
@@ -66,7 +66,7 @@ export default function SelectedInput<T>({
           </SelectValue>
         </SelectTrigger>
 
-        <SelectContent>
+        <SelectContent className="placeholder:text-xs">
           {data?.map((item, i) => (
             <SelectItem key={i} value={getUniqueKey(item)}>
               {renderLabel(item)}

@@ -23,6 +23,7 @@ import Pagination from "@/components/shared/pagination";
 import { useRouter, useSearchParams } from "next/navigation";
 import UpsertLabModal from "./upsert-lab-modal";
 import DeleteLabModal from "./delete-lab-modal";
+import { useLaboratorySocket } from "../hooks/useLaboratorySocket";
 
 interface LaboratoryListProps {
   page: number;
@@ -32,6 +33,7 @@ interface LaboratoryListProps {
 
 const LaboratoryList = ({ page, status, search }: LaboratoryListProps) => {
   const { data } = useLaboratory(status, search, page, undefined);
+  useLaboratorySocket();
   const [isUpsertOpen, setIsUpsertOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isSelected, setIsSeleted] = useState<LaboratoryAdmin | undefined>(
