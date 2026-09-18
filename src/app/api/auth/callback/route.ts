@@ -1,13 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 
+function getOrigin(request: NextRequest): string {
+  const host =
+    request.headers.get("x-forwarded-host") || request.headers.get("host");
+  const proto =
+    request.headers.get("x-forwarded-proto") ||
+    (process.env.NODE_ENV === "production" ? "https" : "http");
+  if (host && !host.includes("0.0.0.0")) {
+    return `${proto}://${host}`;
+  }
+
+
+  return request.nextUrl.origin;
+}
+
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const code = searchParams.get("code");
-  const returnTo = searchParams.get("return_to") || "/";
+  const origin = getOrigin(request);
+
+  const code = request.nextUrl.searchParams.get("code");
+  const returnTo = request.nextUrl.searchParams.get("return_to") || "/";
 
   if (!code) {
     return NextResponse.redirect(
-      new URL("/auth/signin?error=MissingCode", request.url)
+      new URL("/auth/signin?error=MissingCode", origin)
     );
   }
 
@@ -26,7 +41,7 @@ export async function GET(request: NextRequest) {
       const errorData = await res.json().catch(() => ({}));
       console.error("Failed to exchange code:", errorData);
       return NextResponse.redirect(
-        new URL("/auth/signin?error=ExchangeFailed", request.url)
+        new URL("/auth/signin?error=ExchangeFailed", origin)
       );
     }
 
@@ -39,7 +54,9 @@ export async function GET(request: NextRequest) {
       !returnTo.startsWith("//") &&
       !returnTo.startsWith("/\\");
     const redirectTarget = isValidReturnTo ? returnTo : "/";
-    const response = NextResponse.redirect(new URL(redirectTarget, request.url));
+    const response = NextResponse.redirect(
+      new URL(redirectTarget, origin)
+    );
 
     if (accessToken) {
       response.cookies.set("accessToken", accessToken, {
@@ -65,7 +82,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("Error exchanging code:", error);
     return NextResponse.redirect(
-      new URL("/auth/signin?error=ServerError", request.url)
+      new URL("/auth/signin?error=ServerError", origin)
     );
   }
 }
