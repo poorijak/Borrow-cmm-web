@@ -44,7 +44,7 @@ const SubCategoryList = ({ id, page }: SubCategoryListProps) => {
   const sp = useSearchParams();
   const { data } = useGetSubCategories(id, page);
 
-  console.log(data);
+ 
 
   useSubCategorySocket();
   const meta = data?.meta;
