@@ -1,8 +1,29 @@
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { Slot } from "radix-ui"
+import * as React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { Slot } from "radix-ui";
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
+
+const BRAND = "var(--color-kumo-brand, oklch(0.5772 0.2324 260))";
+const DANGER = "var(--color-kumo-danger, oklch(0.577 0.245 27.325))";
+
+function getEmphasisStyle(
+  variant?: string | null,
+): React.CSSProperties | undefined {
+  const token =
+    variant === "default" || !variant
+      ? BRAND
+      : variant === "destructive"
+        ? DANGER
+        : undefined;
+  if (!token) return undefined;
+  return {
+    "--kumo-btn-ring": `color-mix(in oklch, ${token}, black 12%)`,
+    "--kumo-btn-bg": `color-mix(in oklch, ${token}, white 28%)`,
+    "--kumo-btn-grad-start": `color-mix(in oklch, ${token}, white 13%)`,
+    "--kumo-btn-grad-end": token,
+  } as React.CSSProperties;
+}
 
 const BRAND = "var(--color-kumo-brand, oklch(0.5772 0.2324 260))"
 const DANGER = "var(--color-kumo-danger, oklch(0.577 0.245 27.325))"
@@ -24,7 +45,7 @@ function getEmphasisStyle(variant?: string | null): React.CSSProperties | undefi
 }
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 disabled:text-[oklch(55.6%_0_0)] dark:disabled:text-[oklch(70.8%_0_0)] [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 disabled:text-[oklch(55.6%_0_0)] dark:disabled:text-[oklch(70.8%_0_0)] [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
   {
     variants: {
       variant: {
@@ -43,7 +64,7 @@ const buttonVariants = cva(
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",
         xs: "h-6 gap-1 rounded-md px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5",
+        sm: "h-8 text-xs rounded-md gap-1.5 px-3 has-[>svg]:px-2.5",
         lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
         icon: "size-9",
         "icon-xs": "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
@@ -55,8 +76,15 @@ const buttonVariants = cva(
       variant: "default",
       size: "default",
     },
-  }
-)
+  },
+);
+
+export interface ButtonProps
+  extends React.ComponentProps<"button">, VariantProps<typeof buttonVariants> {
+  asChild?: boolean;
+  loading?: boolean;
+  icon?: React.ReactNode;
+}
 
 export interface ButtonProps
   extends React.ComponentProps<"button">,
@@ -78,12 +106,10 @@ function Button({
   disabled,
   ...props
 }: ButtonProps) {
-  const Comp = asChild ? Slot.Root : "button"
-  const emphasisVars = getEmphasisStyle(variant)
+  const Comp = asChild ? Slot.Root : "button";
+  const emphasisVars = getEmphasisStyle(variant);
 
-  const mergedStyle = emphasisVars
-    ? { ...emphasisVars, ...style }
-    : style
+  const mergedStyle = emphasisVars ? { ...emphasisVars, ...style } : style;
 
   if (asChild) {
     return (
@@ -97,7 +123,7 @@ function Button({
       >
         {children}
       </Comp>
-    )
+    );
   }
 
   return (
@@ -112,7 +138,7 @@ function Button({
     >
       {loading ? (
         <svg
-          className="animate-spin size-4 text-current shrink-0"
+          className="size-4 shrink-0 animate-spin text-current"
           fill="none"
           viewBox="0 0 24 24"
         >
@@ -131,13 +157,13 @@ function Button({
           />
         </svg>
       ) : icon ? (
-        <span className="shrink-0 inline-flex items-center justify-center">
+        <span className="inline-flex shrink-0 items-center justify-center">
           {icon}
         </span>
       ) : null}
       {children}
     </Comp>
-  )
+  );
 }
 
-export { Button, buttonVariants }
+export { Button, buttonVariants };

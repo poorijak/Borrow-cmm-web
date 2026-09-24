@@ -2,12 +2,13 @@
 
 import { cn, getPublicUrl } from "@/lib/utils";
 import NextImage, { ImageProps } from "next/image";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { boolean } from "zod";
 
 const DEFAULT_FALLBACK = "/images/placeholder/placeholder-image.webp";
 
 export interface CustomImageProps extends Omit<ImageProps, "src"> {
-  src?: ImageProps["src"] | null;
+  src?: ImageProps["src"] | Blob | File | null;
   fallbackSrc?: string;
   showLoadingEffect?: boolean;
 }
@@ -22,41 +23,54 @@ const CustomImage = ({
   onError,
   ...props
 }: CustomImageProps) => {
-  const resolveSrc = useCallback(
-    (source?: ImageProps["src"] | null): ImageProps["src"] => {
-      if (!source) return fallbackSrc || DEFAULT_FALLBACK;
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
 
-      if (typeof source === "object") {
-        return source;
+  useEffect(() => {
+    if (typeof window !== "undefined" && src instanceof Blob) {
+      const url = URL.createObjectURL(src);
+      setBlobUrl(url);
+      return () => {
+        URL.revokeObjectURL(url);
+      };
+    }
+  }, [src]);
+
+  const resolveSrc = useMemo((): ImageProps["src"] => {
+    if (blobUrl) return blobUrl;
+
+    if (!src) return fallbackSrc || DEFAULT_FALLBACK;
+
+    if (typeof src === "object") {
+      if (src instanceof Blob) return fallbackSrc || DEFAULT_FALLBACK;
+      console.log("src", src);
+      return src;
+    }
+
+    if (typeof src === "string") {
+      if (src.trim() === "") return fallbackSrc || DEFAULT_FALLBACK;
+      if (
+        src.startsWith("blob:") ||
+        src.startsWith("data:") ||
+        src.startsWith("http://") ||
+        src.startsWith("https://") ||
+        src.startsWith("/")
+      ) {
+        return src;
       }
 
-      if (typeof source === "string") {
-        if (source.trim() === "") return fallbackSrc || DEFAULT_FALLBACK;
+      return getPublicUrl(src);
+    }
 
-        if (
-          source.startsWith("http://") ||
-          source.startsWith("https://") ||
-          source.startsWith("/")
-        ) {
-          return source;
-        }
+    return fallbackSrc || DEFAULT_FALLBACK;
+  }, [src, blobUrl, fallbackSrc]);
 
-        return getPublicUrl(source);
-      }
+  const [imgSrc, setImgSrc] = useState<ImageProps["src"]>(resolveSrc);
 
-      return fallbackSrc || DEFAULT_FALLBACK;
-    },
-    [fallbackSrc],
-  );
-
-  const [imgSrc, setImgSrc] = useState<ImageProps["src"]>(() =>
-    resolveSrc(src),
-  );
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [hasError, setHasError] = useState<boolean>(false);
 
   useEffect(() => {
-    setImgSrc(resolveSrc(src));
+    setImgSrc(resolveSrc);
     setHasError(false);
     setIsLoading(true);
   }, [src, fallbackSrc, resolveSrc]);
@@ -72,7 +86,7 @@ const CustomImage = ({
         className={cn(
           "transition-all duration-300",
           showLoadingEffect && isLoading
-            ? "scale-105 blur-sm grayscale"
+            ? "scale-105 blur-sm"
             : "blur-0 scale-100 grayscale-0",
           className,
         )}
@@ -91,7 +105,9 @@ const CustomImage = ({
         }}
       />
       {showLoadingEffect && isLoading && (
-        <div className="bg-muted/60 absolute inset-0 -z-10 animate-pulse"></div>
+        <div className="bg-muted absolute inset-0 overflow-hidden">
+          <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.5s_infinite] bg-linear-to-r from-transparent via-white/80"></div>
+        </div>
       )}
     </div>
   );

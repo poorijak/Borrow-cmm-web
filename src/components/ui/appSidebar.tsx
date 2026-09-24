@@ -29,7 +29,7 @@ export function AppSidebar({ type, user }: AppSidebar) {
   const currentPath = usePathname();
 
   return (
-    <Sidebar variant="floating" collapsible="icon">
+    <Sidebar variant="floating" collapsible="icon" className="z-50">
       <SidebarHeader className="p-5">
         <SidebarMenu>
           <SidebarMenuItem>

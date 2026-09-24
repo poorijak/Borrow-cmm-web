@@ -43,22 +43,14 @@ export const adminServices = [
           {
             title: "หมวดหมู่อุปกรณ์",
             href: "/admin/category",
-            // subItems: [
-            //   { title: "กล้อง", href: "/admin/equipmentCategory/camera" },
-            //   { title: "เลนส์", href: "/admin/equipmentCategory/lens" },
-            //   { title: "ไฟ", href: "/admin/equipmentCategory/light" },
-            //   {
-            //     title: "ไมโครโฟน",
-            //     href: "/admin/equipmentCategory/microphone",
-            //   },
-            //   { title: "ขาตั้งกล้อง", href: "/admin/equipmentCategory/tripod" },
-            //   { title: "ชุดพร้อมใช้", href: "/admin/equipmentCategory/sets" },
-            //   { title: "อื่นๆ", href: "/admin/equipmentCategory/others" },
-            // ],
           },
           {
             title: "อุปกรณ์",
             href: "/admin/equipment",
+          },
+          {
+            title: "เซ็ตอุปกรณ์",
+            href: "/admin/equipment-set",
           },
         ],
       },

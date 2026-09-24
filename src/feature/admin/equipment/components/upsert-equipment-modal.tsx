@@ -84,7 +84,7 @@ const UpsetEquipmentModal = ({
           status: equipment.status,
           subCategoryId: equipment.subCategory.id,
           mainCategoryId: equipment.mainCategory.id,
-          eqiupmentId: equipment.id,
+          equipmentId: equipment.id,
         }
       : {
           title: "",
@@ -110,7 +110,7 @@ const UpsetEquipmentModal = ({
         subCategoryId: equipment.subCategory.id,
         mainCategoryId: equipment.mainCategory.id,
         description: equipment.description ?? "",
-        eqiupmentId: equipment.id,
+        equipmentId: equipment.id,
       });
 
       setIsCategoryId(equipment.mainCategory.id);
@@ -432,7 +432,7 @@ const UpsetEquipmentModal = ({
                       <SubmitBtn
                         pending={isPending}
                         title="บันทึก"
-                        className="flex-1 w-full"
+                        className="w-full flex-1"
                       />
                     ) : (
                       <Button
@@ -468,7 +468,9 @@ const UpsetEquipmentModal = ({
                       />
                       {(() => {
                         if (isCreate) {
-                          const totalStock = form.watch("totalStock") ?? 0;
+                          const totalStock =
+                            Number(form.watch("totalStock")) ?? 0;
+
                           const tagPreview =
                             totalStock > 1
                               ? `#1 - ${totalStock}`

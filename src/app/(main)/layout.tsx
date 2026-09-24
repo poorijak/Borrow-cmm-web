@@ -11,10 +11,9 @@ interface MainLayoutProps {
 }
 
 const MainLayout = async ({ children }: MainLayoutProps) => {
-  const user: User = await getUser();
+  const user: User | null = await getUser();
 
   if (!user) redirect("/auth/signin");
-  
 
   return (
     <SidebarProvider>

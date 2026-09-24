@@ -25,6 +25,7 @@ const Modal = ({
   desc,
   size = "lg",
   children,
+  className,
 }: DialogProps) => {
   return (
     <div>
@@ -35,6 +36,7 @@ const Modal = ({
             size === "sm" && "w-[445px]",
             size === "md" && "w-[500px]",
             size === "lg" && "w-[600px]",
+            className,
           )}
         >
           <DialogHeader>

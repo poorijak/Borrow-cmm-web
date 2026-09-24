@@ -28,7 +28,7 @@ const EquipmentSection = () => {
           <Link href="/laboratory">
             <div className="absolute inset-0 z-0 bg-[url('/images/cmm/Lab_borrow.webp')] bg-cover bg-center transition-transform duration-500 group-hover:scale-110" />
 
-            <div className="absolute inset-0 z-10 bg-black/20 group-hover:bg-black/40" />
+            <div className="absolute inset-0 z-10 group-hover:bg-black/40" />
 
             <h2 className="absolute bottom-2 left-5 z-20 text-lg font-bold text-white">
               จองห้องปฏิบัติการ
