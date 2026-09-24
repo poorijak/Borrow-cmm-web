@@ -1,5 +1,10 @@
 import { EquipmentFormValue } from "@/schemas";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { upsertEquipment } from "../server/equipment";
 import { toast } from "sonner";
 import { ActiveStatus, EquipmentResponse, QuerySortType } from "@/types";
@@ -22,7 +27,20 @@ export const useEquipment = () => {
   });
 };
 
-export const useGetEquipments = (
+export interface GetEquipmentsParams {
+  limit?: number;
+  page?: number;
+  categoryId?: string;
+  subCategoryId?: string;
+  status?: ActiveStatus;
+  totalStock?: QuerySortType;
+  search?: string;
+}
+
+export function useGetEquipments(
+  params?: GetEquipmentsParams,
+): ReturnType<typeof useQuery<EquipmentResponse>>;
+export function useGetEquipments(
   limit?: number,
   page?: number,
   categoryId?: string,
@@ -30,10 +48,34 @@ export const useGetEquipments = (
   status?: ActiveStatus,
   totalStock?: QuerySortType,
   search?: string,
-) => {
+): ReturnType<typeof useQuery<EquipmentResponse>>;
+export function useGetEquipments(
+  limitOrParams?: number | GetEquipmentsParams,
+  pageArg?: number,
+  categoryIdArg?: string,
+  subCategoryIdArg?: string,
+  statusArg?: ActiveStatus,
+  totalStockArg?: QuerySortType,
+  searchArg?: string,
+) {
+  const isObject = typeof limitOrParams === "object" && limitOrParams !== null;
+  const { limit, page, categoryId, subCategoryId, status, totalStock, search } =
+    isObject
+      ? limitOrParams
+      : {
+          limit: limitOrParams,
+          page: pageArg,
+          categoryId: categoryIdArg,
+          subCategoryId: subCategoryIdArg,
+          status: statusArg,
+          totalStock: totalStockArg,
+          search: searchArg,
+        };
+
   return useQuery({
     queryKey: [
       "equipment",
+      limit,
       page,
       status,
       categoryId,
@@ -43,6 +85,7 @@ export const useGetEquipments = (
     ],
     queryFn: async () => {
       const params = {
+        limit,
         page,
         status,
         search,
@@ -55,6 +98,26 @@ export const useGetEquipments = (
         params,
       });
       return data;
+    },
+  });
+}
+
+export const useGetEquipmentsInfinite = (
+  params?: Omit<GetEquipmentsParams, "page">,
+) => {
+  return useInfiniteQuery({
+    queryKey: ["equipment", "infinite", params],
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
+      const { data } = await api.get<EquipmentResponse>("/equipment", {
+        params: { ...params, page: pageParam },
+      });
+      return data;
+    },
+
+    getNextPageParam: (lastPage) => {
+      const { page, totalPage } = lastPage.meta;
+      return page < totalPage ? page + 1 : undefined;
     },
   });
 };

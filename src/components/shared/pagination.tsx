@@ -21,6 +21,7 @@ const Pagination = ({
   totalPages,
   onPageChange,
 }: PaginationProps) => {
+  const displayTotalPages = Math.max(totalPages, 1);
   return (
     <div className="flex w-full items-center justify-between px-0 md:px-5">
       <div className="hidden md:flex">
@@ -31,7 +32,7 @@ const Pagination = ({
 
       <p className="text-muted-foreground">
         <span className="text-primary">{page}</span> จาก{" "}
-        <span className="text-primary">{totalPages}</span>
+        <span className="text-primary">{displayTotalPages}</span>
       </p>
       <div className="flex items-center justify-between gap-5">
         <div className="flex items-center gap-5">
@@ -58,7 +59,7 @@ const Pagination = ({
               <Button
                 size="icon"
                 variant="outline"
-                disabled={page === totalPages}
+                disabled={page >= totalPages}
                 onClick={() => onPageChange(page + 1)}
               >
                 <ChevronRight />
@@ -67,7 +68,7 @@ const Pagination = ({
             <Button
               size="icon"
               variant="outline"
-              disabled={page === totalPages}
+              disabled={page >= totalPages}
               onClick={() => onPageChange(totalPages)}
               className="hidden md:flex"
             >

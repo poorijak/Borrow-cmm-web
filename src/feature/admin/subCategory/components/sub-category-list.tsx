@@ -43,6 +43,9 @@ const SubCategoryList = ({ id, page }: SubCategoryListProps) => {
   const router = useRouter();
   const sp = useSearchParams();
   const { data } = useGetSubCategories(id, page);
+
+  console.log(data);
+
   useSubCategorySocket();
   const meta = data?.meta;
   const subCategores = data?.data ?? [];
@@ -76,7 +79,7 @@ const SubCategoryList = ({ id, page }: SubCategoryListProps) => {
       ),
       size: 50,
       cell: ({ row }) => {
-        return <div className="text-center">{row.original.equipmentCout}</div>;
+        return <div className="text-center">{row.original.equipmentCount}</div>;
       },
     },
     {

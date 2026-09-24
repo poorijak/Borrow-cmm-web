@@ -35,8 +35,8 @@ const SiteHeader = ({ user, type = "Student" }: SiteHeaderProps) => {
   return (
     <header
       className={cn(
-        "sticky top-0 z-10 w-full border-b",
-        type === "Admin" ? "bg-transparent md:border-none" : "bg-white",
+        "sticky top-0 z-50 w-full border-b bg-white",
+        type === "Admin" && "md:border-none",
       )}
     >
       <div className="flex h-16 items-center justify-between px-4">

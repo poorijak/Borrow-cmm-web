@@ -49,7 +49,7 @@ const SidebarMain = ({ currentPath, label, items }: SidebarMainProps) => {
       return currentPath === itemHref;
     }
 
-    return currentPath.startsWith(itemHref);
+    return currentPath === itemHref || currentPath.startsWith(`${itemHref}/`);
   };
 
   const renderMenuItems = (item: SidebarItem, isSub: boolean = false) => {
@@ -72,13 +72,12 @@ const SidebarMain = ({ currentPath, label, items }: SidebarMainProps) => {
                   className={cn(
                     "cursor-pointer",
                     isActive &&
-                      "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground  min-w-8 "
+                      "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground min-w-8",
                   )}
-                  
                 >
                   <Link href={item.href}>
                     <span>{item.title}</span>
-                    <ChevronRightIcon className="ml-auto  transition-transform group-data-[state=open]/collapsible:rotate-90" />
+                    <ChevronRightIcon className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-90" />
                   </Link>
                 </SidebarMenuSubButton>
               ) : (
@@ -107,7 +106,7 @@ const SidebarMain = ({ currentPath, label, items }: SidebarMainProps) => {
             asChild
             className={cn(
               isActive &&
-                "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground  min-w-8 "
+                "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground min-w-8",
             )}
           >
             <Link href={item.href}>{item.title}</Link>
@@ -117,7 +116,7 @@ const SidebarMain = ({ currentPath, label, items }: SidebarMainProps) => {
             tooltip={item.title}
             className={cn(
               isActive &&
-                "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground  min-w-8 duration-200 ease-linear"
+                "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground min-w-8 duration-200 ease-linear",
             )}
             asChild
           >

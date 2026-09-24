@@ -70,6 +70,9 @@ const UpsertCategory = ({
       ? getPublicUrl(category.mainImage)
       : undefined;
 
+    console.log(imageSrc);
+    
+
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
 

@@ -158,7 +158,27 @@ export default function DataTableContent<TData, TValue>({
             ) : table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
                 <React.Fragment key={row.id}>
-                  <TableRow data-state={row.getIsSelected() && "selected"}>
+                  <TableRow
+                    data-state={row.getIsSelected() && "selected"}
+                    className={cn(
+                      row.getCanExpand() && "cursor-pointer",
+                      row.getIsExpanded()
+                        ? "bg-muted hover:bg-muted"
+                        : "bg-white",
+                    )}
+                    onClick={(e) => {
+                      if (
+                        (e.target as HTMLElement).closest(
+                          "button, a, input, select, textarea, [role='menuitem']",
+                        )
+                      ) {
+                        return;
+                      }
+                      if (row.getCanExpand()) {
+                        row.toggleExpanded();
+                      }
+                    }}
+                  >
                     {row.getVisibleCells().map((cell) => (
                       <TableCell key={cell.id}>
                         {flexRender(
@@ -169,7 +189,7 @@ export default function DataTableContent<TData, TValue>({
                     ))}
                   </TableRow>
                   {row.getIsExpanded() && (
-                    <TableRow>
+                    <TableRow className="hover:bg-transparent">
                       <TableCell colSpan={row.getVisibleCells().length}>
                         {renderSubComponent ? (
                           renderSubComponent({ row })

@@ -1,0 +1,33 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
+import React, { useState } from "react";
+import UpsertEquipmentSetModal from "./upsert-equipment-set-modal";
+
+const EquipmentSetHeader = () => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  return (
+    <div className="flex items-center justify-between">
+      <header>
+        <div className="text-3xl font-bold">
+          <h2>เซ็ตอุปกรณ์</h2>
+        </div>
+      </header>
+      <Button size="lg" onClick={() => setIsModalOpen(true)}>
+        <span>
+          <Plus />
+        </span>
+        เพิ่มเซ็ตอุปกรณ์ใหม่
+      </Button>
+
+      <UpsertEquipmentSetModal
+        open={isModalOpen}
+        onOpenChange={setIsModalOpen}
+      />
+    </div>
+  );
+};
+
+export default EquipmentSetHeader;

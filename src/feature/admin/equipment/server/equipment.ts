@@ -56,10 +56,11 @@ export const upsertEquipment = async (equipmentData: EquipmentFormValue) => {
     tagName: equipmentData.tagName,
     imageKey,
     mainCategoryId: equipmentData.mainCategoryId,
+    equipmentId: equipmentData.equipmentId,
   };
 
-  const { data } = equipmentData.eqiupmentId
-    ? await api.patch(`equipment/${equipmentData.eqiupmentId}`, payload)
+  const { data } = equipmentData.equipmentId
+    ? await api.patch(`equipment/${equipmentData.equipmentId}`, payload)
     : await api.post("equipment", payload);
 
   return data;

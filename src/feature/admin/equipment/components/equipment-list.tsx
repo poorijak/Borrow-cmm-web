@@ -46,7 +46,6 @@ import { useGetCategories } from "../../equipmentCategory/hooks/useCategory";
 import { useGetSubCategoryAll } from "../../subCategory/hooks/useSubCate";
 import DataTableContent, { DataTable } from "@/components/shared/data-table";
 import DataTableToolsBar from "@/components/shared/data-table-toolsbar";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -57,6 +56,11 @@ import {
 } from "@/components/ui/table";
 import DeleteEquipmentTagModal from "./delete-equipment-tag-modal";
 import { useEquipmentSocket } from "../hooks/useEquipmentSocket";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface EquipmentListProps {
   categoryId?: string;
@@ -133,6 +137,7 @@ const EquipmentList = ({
     setIsOpenDeleteTag(open);
     if (!open) setSelectedTag(null);
   };
+
 
   const categoryOptions: CategoriesOptions[] =
     categories?.data.map((c) => ({
@@ -252,8 +257,13 @@ const EquipmentList = ({
                 src={getPublicUrl(row.original.mainImage)}
               />
             </div>
-
-            <span className="max-w-[200px] truncate">{title}</span>
+            {/* <span className="">{title}</span> */}
+            <Tooltip>
+              <TooltipTrigger>
+                <span className="max-w-[150px] truncate">{title}</span>
+              </TooltipTrigger>
+              <TooltipContent>{title}</TooltipContent>
+            </Tooltip>
           </div>
         );
       },
@@ -445,8 +455,8 @@ const EquipmentList = ({
           columns={columns}
           isLoading={isLoading}
           renderSubComponent={({ row }) => (
-            <Card className="rounded-md">
-              <CardHeader className="flex items-center justify-between">
+            <div className="space-y-4 p-4">
+              <div className="flex items-center justify-between">
                 <p className="text-lg font-bold">รหัสประจำอุปกรณ์</p>
                 <Button
                   size="sm"
@@ -459,17 +469,18 @@ const EquipmentList = ({
                 >
                   เพิ่มรหัสอุปกรณ์ใหม่
                 </Button>
-              </CardHeader>
-              <CardContent>
+              </div>
+              <div>
                 <Table>
                   <TableHeader>
-                    <TableRow>
+                    <TableRow className="hover:bg-transparent">
                       <TableHead className="text-muted-foreground">
                         รหัสอุปกรณ์
                       </TableHead>
                       <TableHead className="text-muted-foreground text-center">
                         สถานะ
                       </TableHead>
+                      <TableHead className="text-muted-foreground text-right" />
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -599,8 +610,8 @@ const EquipmentList = ({
                     })}
                   </TableBody>
                 </Table>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           )}
         />
       </DataTable>
