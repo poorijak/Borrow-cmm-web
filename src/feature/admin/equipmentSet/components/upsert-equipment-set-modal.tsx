@@ -460,7 +460,7 @@ const UpsertEquipmentSetModal = ({
                         </div>
                       </ScrollArea>
 
-                      <div className="space-y-4 pt-4">
+                      <div className="mt-auto space-y-4 pt-4">
                         <Button
                           type="button"
                           variant="outline"
