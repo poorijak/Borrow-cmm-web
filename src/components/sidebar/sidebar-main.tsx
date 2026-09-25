@@ -10,6 +10,7 @@ import {
   SidebarMenuItem,
   SidebarMenuSub,
   SidebarMenuSubButton,
+  useSidebar,
 } from "../ui/sidebar";
 import { ChevronRightIcon } from "lucide-react";
 import {
@@ -41,6 +42,8 @@ const SidebarMain = ({ currentPath, label, items }: SidebarMainProps) => {
     }
     return false;
   };
+
+  const { isMobile, setOpenMobile } = useSidebar();
 
   const isPathActive = (itemHref: string): boolean => {
     if (!itemHref) return false;
@@ -109,7 +112,14 @@ const SidebarMain = ({ currentPath, label, items }: SidebarMainProps) => {
                 "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground min-w-8",
             )}
           >
-            <Link href={item.href}>{item.title}</Link>
+            <Link
+              onClick={() => {
+                if (isMobile) setOpenMobile(false);
+              }}
+              href={item.href}
+            >
+              {item.title}
+            </Link>
           </SidebarMenuSubButton>
         ) : (
           <SidebarMenuButton
@@ -120,7 +130,12 @@ const SidebarMain = ({ currentPath, label, items }: SidebarMainProps) => {
             )}
             asChild
           >
-            <Link href={item.href}>
+            <Link
+              onClick={() => {
+                if (isMobile) setOpenMobile(false);
+              }}
+              href={item.href}
+            >
               {item.icon && <item.icon />}
               <span>{item.title}</span>
             </Link>

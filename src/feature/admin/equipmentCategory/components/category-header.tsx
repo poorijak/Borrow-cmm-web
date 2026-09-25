@@ -10,7 +10,7 @@ const CategoryHeader = () => {
 
   return (
     <div>
-      <div className="flex flex-col justify-between gap-4 space-y-5 md:flex-row md:items-center">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <header className="flex flex-col gap-4">
           <h2 className="text-3xl font-bold">หมวดหมู่อุปกรณ์</h2>
         </header>

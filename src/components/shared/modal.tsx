@@ -28,25 +28,23 @@ const Modal = ({
   className,
 }: DialogProps) => {
   return (
-    <div>
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent
-          className={cn(
-            "flex flex-col",
-            size === "sm" && "w-[445px]",
-            size === "md" && "w-[500px]",
-            size === "lg" && "w-[600px]",
-            className,
-          )}
-        >
-          <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>{desc}</DialogDescription>
-          </DialogHeader>
-          {children}
-        </DialogContent>
-      </Dialog>
-    </div>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        className={cn(
+          "flex flex-col",
+          size === "sm" && "w-[445px]",
+          size === "md" && "w-[500px]",
+          size === "lg" && "w-[600px]",
+          className,
+        )}
+      >
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{desc}</DialogDescription>
+        </DialogHeader>
+        {children}
+      </DialogContent>
+    </Dialog>
   );
 };
 

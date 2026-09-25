@@ -12,7 +12,7 @@ const page = async ({ searchParams }: CateogoriesPageProps) => {
   const page = parseInt((await searchParams).page || "1");
 
   return (
-    <div>
+    <div className="flex flex-col gap-4">
       <CategoryHeader />
       <CategoriesList status={status} page={page} />
     </div>
