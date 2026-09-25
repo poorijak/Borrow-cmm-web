@@ -251,7 +251,6 @@ const FindEquipmentModal = ({
   if (isMobile) {
     return (
       <Modal
-        className="h-[85hv] max-h-[85vh]"
         title="ค้นหาอุปกรณ์"
         open={open}
         onOpenChange={onOpenChange}

@@ -204,11 +204,11 @@ const UpsertEquipmentSetModal = ({
       <Dialog onOpenChange={onOpenChange} open={open}>
         <DialogContent
           className={cn(
-            "flex flex-col",
+            "flex flex-col gap-0",
             isCreate ? "min-h-[660px]" : "min-h-[520px]",
           )}
         >
-          <DialogHeader>
+          <DialogHeader className="mb-4">
             <DialogTitle>
               {isCreate ? "เพิ่มเซ็ตอุปกรณ์ใหม่" : "แก้ไขเซ็ตอุปกรณ์"}
             </DialogTitle>
@@ -219,43 +219,8 @@ const UpsertEquipmentSetModal = ({
 
           <div className="flex flex-1 flex-col gap-4">
             {/* Image upload area */}
-            {imageSrc ? (
-              <div className="relative h-48 w-full cursor-pointer overflow-hidden rounded-lg border">
-                <Image
-                  alt="Preview-equipment-set"
-                  src={imageSrc}
-                  fill
-                  unoptimized
-                  className="object-contain"
-                />
-                <div
-                  className="text-destructive absolute top-4 right-4"
-                  onClick={handleRemoveImage}
-                >
-                  <Trash2 size={20} />
-                </div>
-              </div>
-            ) : (
-              <div
-                className="flex items-center justify-center border border-dashed py-8 hover:cursor-pointer"
-                onClick={triggerFileInput}
-              >
-                <div className="flex flex-col items-center gap-3">
-                  <div className="flex items-center justify-center rounded-full">
-                    <Icon className="size-20" icon="fluent-color:image-48" />
-                  </div>
-                  <div className="flex flex-col gap-1 text-center text-xs">
-                    <p className="text-blue-800">
-                      Drop your image here or{" "}
-                      <span className="text-primary font-bold">upload</span>
-                    </p>
-                    <span className="text-muted-foreground/60 text-[10px]">
-                      Support PNG , JPG , JPEG , WEBP
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
+            {/* {isActiveTab === "รายละเอียด" &&
+              ()} */}
 
             {/* Tabs */}
             <Tabs
@@ -293,12 +258,53 @@ const UpsertEquipmentSetModal = ({
                   onChange={() => form.clearErrors()}
                   className="flex flex-1 flex-col"
                 >
-                  {/* Tab 1: รายละเอียด (Detail) */}
                   <TabsContent
                     value="รายละเอียด"
                     className="mt-0 flex flex-1 flex-col justify-between data-[state=inactive]:hidden"
                   >
                     <div className="space-y-4">
+                      {imageSrc ? (
+                        <div className="relative h-48 w-full cursor-pointer overflow-hidden rounded-lg border">
+                          <Image
+                            alt="Preview-equipment-set"
+                            src={imageSrc}
+                            fill
+                            unoptimized
+                            className="object-contain"
+                          />
+                          <div
+                            className="text-destructive absolute top-4 right-4"
+                            onClick={handleRemoveImage}
+                          >
+                            <Trash2 size={20} />
+                          </div>
+                        </div>
+                      ) : (
+                        <div
+                          className="flex items-center justify-center border border-dashed py-8 hover:cursor-pointer"
+                          onClick={triggerFileInput}
+                        >
+                          <div className="flex flex-col items-center gap-3">
+                            <div className="flex items-center justify-center rounded-full">
+                              <Icon
+                                className="size-20"
+                                icon="fluent-color:image-48"
+                              />
+                            </div>
+                            <div className="flex flex-col gap-1 text-center text-xs">
+                              <p className="text-blue-800">
+                                Drop your image here or{" "}
+                                <span className="text-primary font-bold">
+                                  upload
+                                </span>
+                              </p>
+                              <span className="text-muted-foreground/60 text-[10px]">
+                                Support PNG , JPG , JPEG , WEBP
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
                       <input
                         hidden
                         accept="image/*"
@@ -323,7 +329,7 @@ const UpsertEquipmentSetModal = ({
                       />
                     </div>
 
-                    <div className="mt-auto space-y-4 pt-4">
+                    <div className="mt-auto space-y-4">
                       <Separator />
                       {isCreate ? (
                         <Button
@@ -343,13 +349,12 @@ const UpsertEquipmentSetModal = ({
                     </div>
                   </TabsContent>
 
-                  {/* Tab 2: อุปกรณ์ (Equipment) - เฉพาะตอนสร้างใหม่ */}
                   {isCreate && (
                     <TabsContent
                       value="อุปกรณ์"
                       className="mt-0 flex flex-1 flex-col gap-4 data-[state=inactive]:hidden"
                     >
-                      <ScrollArea className="h-[180px]">
+                      <ScrollArea className="h-[370px]">
                         <div className="flex flex-col gap-3">
                           {newEqList && newEqList.length > 0 ? (
                             newEqList.map((eqSet, i) => (
@@ -371,7 +376,7 @@ const UpsertEquipmentSetModal = ({
                                       className="object-contain"
                                     />
                                   </div>
-                                  <span className="truncate text-sm font-medium">
+                                  <span className="text-xs font-medium md:text-sm">
                                     {eqSet.equipment.title}
                                   </span>
                                 </div>
@@ -446,7 +451,7 @@ const UpsertEquipmentSetModal = ({
                               </div>
                             ))
                           ) : (
-                            <div className="flex h-[200px] w-full flex-col items-center justify-center">
+                            <div className="flex h-[370px] w-full flex-col items-center justify-center">
                               <p className="text-muted-foreground text-sm">
                                 ไม่พบอุปกรณ์
                               </p>
