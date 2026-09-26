@@ -6,7 +6,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import SubmitBtn from "@/components/shared/submit-btn";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import { Icon } from "@iconify/react";
 import { useMutationCategory } from "../hooks/useCategory";
 import { categoryFormSchema, CategoryFormValue } from "@/schemas";
@@ -33,13 +33,13 @@ const UpsertCategory = ({
     resolver: zodResolver(categoryFormSchema),
     defaultValues: category
       ? {
-          title: category.title,
-          imageKey: category.mainImage,
-        }
+        title: category.title,
+        imageKey: category.mainImage,
+      }
       : {
-          title: "",
-          imageFile: undefined,
-        },
+        title: "",
+        imageFile: undefined,
+      },
     mode: "onSubmit",
   });
 
@@ -69,6 +69,9 @@ const UpsertCategory = ({
     : !existingRemove && category?.mainImage
       ? getPublicUrl(category.mainImage)
       : undefined;
+
+    console.log(imageSrc);
+    
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

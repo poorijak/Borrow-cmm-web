@@ -27,15 +27,15 @@ const UpsertCourseModal = ({
     resolver: zodResolver(courseFormSchema),
     defaultValues: data
       ? {
-          label: data.label,
-          code: data.code,
-          courseId: data.id,
-        }
+        label: data.label,
+        code: data.code,
+        courseId: data.id,
+      }
       : {
-          label: "",
-          code: "",
-          courseId: "",
-        },
+        label: "",
+        code: "",
+        courseId: "",
+      },
     mode: "onSubmit",
   });
 

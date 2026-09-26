@@ -2,15 +2,15 @@
 
 import { useGetCategories } from "@/feature/admin/equipmentCategory/hooks/useCategory";
 import { getPublicUrl } from "@/lib/utils";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import Link from "next/link";
 import React from "react";
+import { useCategorySocket } from "@/feature/admin/equipmentCategory/hooks/useCategorySocket";
 
 const CategorySelector = () => {
   const { data } = useGetCategories();
+  useCategorySocket();
   const categories = data?.data ?? [];
-
-
 
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -32,6 +32,7 @@ const CategorySelector = () => {
                 fill
                 unoptimized
                 loading="lazy"
+                showLoadingEffect={false}
                 className="object-contain object-right"
               />
             </div>

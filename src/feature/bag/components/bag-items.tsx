@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useGetMyBag, useSelectAllItem } from "../hooks/useMyBag";
+import { useMyBagSocket } from "../hooks/useMyBagSocket";
 import { Card } from "@/components/ui/card";
 import BagItemCard from "./bag-item-card";
 import { Separator } from "@/components/ui/separator";
@@ -17,6 +18,7 @@ interface BagItemsProps {
 
 const BagItems = ({ userId }: BagItemsProps) => {
   const { data } = useGetMyBag(userId);
+  useMyBagSocket(userId);
 
   const equipmentItems = data?.equipmentItems ?? [];
   const labItems = data?.labItems ?? [];

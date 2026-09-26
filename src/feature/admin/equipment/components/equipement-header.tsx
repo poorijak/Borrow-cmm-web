@@ -14,7 +14,7 @@ const EquipmentHeader = ({ type, mainCateId }: EquipmentHeaderProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
-    <div className="flex items-center justify-between">
+    <div className="flex flex-col justify-between gap-4 md:flex-row md:gap-0">
       <header>
         <div className="text-3xl font-bold">
           {type === "equipmentPage" ? (

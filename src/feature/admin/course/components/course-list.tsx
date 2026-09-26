@@ -37,7 +37,7 @@ const CourseList = ({ search, status, page, courseId }: CourseListProps) => {
   const [isUpsertOpen, setIsUpsertOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isSelected, setIsSelected] = useState<Course | undefined>(undefined);
-  const { data } = useCourse(status, search, courseId, page, undefined);
+  const { data, isLoading } = useCourse(status, search, courseId, page, undefined);
   const { mutate } = useUpdateStatus();
 
   const courses = data?.data ?? [];
@@ -206,7 +206,11 @@ const CourseList = ({ search, status, page, courseId }: CourseListProps) => {
         <div className="w-80">
           <DataTableSearch placeholder="ค้นหารายวิชา เช่น Web Development, CMM123" />
         </div>
-        <DataTableContent data={courses} columns={columns} />
+        <DataTableContent
+          data={courses}
+          columns={columns}
+          isLoading={isLoading}
+        />
         <Pagination
           totalPages={data?.meta.totalPage ?? 1}
           total={data?.meta.totalCount}

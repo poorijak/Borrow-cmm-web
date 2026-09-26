@@ -114,7 +114,11 @@ const OrderTable = ({ page, status }: OrderTableProps) => {
       <TabsMenu tabItems={tabItems} defaultValue={status || "all"} />
 
       <DataTable>
-        <DataTableContent data={data?.data ?? []} columns={columns} />
+        <DataTableContent
+          data={data?.data ?? []}
+          columns={columns}
+          isLoading={isLoading}
+        />
       </DataTable>
 
       <Pagination

@@ -20,7 +20,7 @@ const DeleleCategoryModal = ({
   onOpenChange,
   data,
 }: DeleleCategoryModalProps) => {
-  const { mutate, isPending, isSuccess } = useDeleteSubCategory();
+  const { mutate, isPending, isSuccess } = useDeleteCategory();
 
   const handleDeleteCategory = () => {
     mutate(data.id);
