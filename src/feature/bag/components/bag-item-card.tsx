@@ -73,6 +73,21 @@ const BagItemCard = ({ equipmentItem, labItem, userId }: BagItemCardProps) => {
     }
   };
 
+  const getFormattedDate = () => {
+    if (labItem?.date) {
+      return format(labItem.date, "PPP", { locale: th });
+    }
+
+    if (equipmentItem?.borrowDate && equipmentItem?.returnDate) {
+      if (equipmentItem.borrowDate === equipmentItem.returnDate) {
+        return format(equipmentItem.borrowDate, "PPP", { locale: th });
+      }
+      return `${format(equipmentItem.borrowDate, "d MMMM", { locale: th })} - ${format(equipmentItem.returnDate, "PPP", { locale: th })}`;
+    }
+
+    return "-";
+  };
+
   return (
     <div className="flex flex-col justify-between gap-3 pr-4">
       <div className="flex items-center justify-between">
@@ -153,14 +168,14 @@ const BagItemCard = ({ equipmentItem, labItem, userId }: BagItemCardProps) => {
         </div>
       </div>
 
-      {labItem && (
-        <div className="ml-10 flex flex-col gap-2 text-sm">
-          <h3 className="font-bold">รายละเอียด</h3>
-          <div className="flex items-center gap-3">
-            <p className="flex items-center gap-2">
-              <Calendar size={15} className="text-muted-foreground" />
-              {format(labItem!.date, "PPP", { locale: th })}
-            </p>
+      <div className="ml-10 flex flex-col gap-2 text-sm">
+        <h3 className="font-bold">รายละเอียด</h3>
+        <div className="flex items-center gap-3">
+          <p className="flex items-center gap-2">
+            <Calendar size={15} className="text-muted-foreground" />
+            {getFormattedDate()}
+          </p>
+          {labItem && (
             <div>
               {labItem?.slot === "afternoon" ? (
                 <div className="flex items-center gap-2">
@@ -174,9 +189,9 @@ const BagItemCard = ({ equipmentItem, labItem, userId }: BagItemCardProps) => {
                 </div>
               )}
             </div>
-          </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 };

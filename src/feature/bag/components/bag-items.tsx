@@ -48,10 +48,7 @@ const BagItems = ({ userId }: BagItemsProps) => {
   const hasSelectedEquipment = equipmentItems.filter((item) => item.isSelected);
   const hasSelectedLab = labItems.filter((item) => item.isSelected);
 
-
   const canNext = hasSelectedEquipment.length > 0 || hasSelectedLab.length > 0;
-
-  console.log(canNext);
 
   const getSelectedCount = (type: "lab" | "equipment") => {
     const items = type === "equipment" ? equipmentItems : labItems;

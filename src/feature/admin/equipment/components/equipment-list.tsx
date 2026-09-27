@@ -111,6 +111,7 @@ const EquipmentList = ({
     totalStock,
     search,
   );
+  
   const { data: categories } = useGetCategories();
   const { data: subCategories } = useGetSubCategoryAll();
 

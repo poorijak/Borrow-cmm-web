@@ -45,8 +45,9 @@ export const getStatusConfig = (status: string) => {
     // 🟣 กำลังใช้ของ / รับของไปแล้ว
     case "picked_up":
     case "used":
+    case "in_progress":
       return {
-        label: "กำลังใช้ของ",
+        label: "กำลังใช้งาน",
         color: "bg-[#EEE6FF] text-[#5F16BC] border-[#5F16BC]/20",
         icon: <Timer size={14} className="text-[#5F16BC]" />,
       };
