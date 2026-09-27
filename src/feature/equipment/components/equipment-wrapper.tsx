@@ -7,13 +7,19 @@ import { useGetEquipmentByCategoryId } from "../hooks/useEquipment";
 import { User } from "@/types";
 import { useEquipmentSocket } from "@/feature/admin/equipment/hooks/useEquipmentSocket";
 
+import { useSearchParams } from "next/navigation";
+
 interface EquipmentWrapperProps {
   id: string;
   user: User | null;
 }
 
 const EquipmentWrapper = ({ id, user }: EquipmentWrapperProps) => {
-  const { data } = useGetEquipmentByCategoryId(id);
+  const sp = useSearchParams();
+  const startDate = sp.get("startDate");
+  const endDate = sp.get("endDate");
+  
+  const { data } = useGetEquipmentByCategoryId(id, startDate, endDate);
   useEquipmentSocket();
 
   return (
