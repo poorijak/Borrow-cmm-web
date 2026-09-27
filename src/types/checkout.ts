@@ -14,20 +14,24 @@ export const LabStatus = {
 } as const;
 
 export const ReqStatus = {
-  PENDING: "pending",
-  PROCESSING: "processing",
+  PENDING_TEACHER: "pending_teacher",
+  PENDING_STAFF: "pending_staff",
   APPROVED: "approved",
+  IN_PROGRESS: "in_progress",
+  COMPLETED: "completed",
   REJECTED: "rejected",
   PARTIALLY_APPROVED: "partially_approved",
-  COMPLETED: "completed",
   CANCELED: "canceled",
 } as const;
 
 export const EqStatus = {
-  PENDING: "pending",
+  PENDING_TEACHER: "pending_teacher",
+  PENDING_STAFF: "pending_staff",
   APPROVED: "approved",
   REJECTED: "rejected",
+  EXPIRED: "expired",
   PICKED_UP: "picked_up",
+  OVERDUE: "overDue",
   RETURNED: "returned",
 } as const;
 
@@ -56,14 +60,15 @@ export interface equipmentItemDetail {
   teacherId: string;
   purpose: string;
   additionalItems: string | null;
-  borrowDate: string | Date;
-  returnDate: string | Date;
+  borrowDate?: string | Date;
+  returnDate?: string | Date;
   actualReturnDate?: string | Date | null;
-  approvedById?: string | null;
-  approvedAt?: string | Date | null;
-  rejectedById?: string | null;
-  rejectedAt?: string | Date | null;
-  remark?: string | null;
+  teacherApprovedAt?: string | Date | null;
+  teacherRejectedAt?: string | Date | null;
+  staffId?: string | null;
+  staffApprovedAt?: string | Date | null;
+  staffRejectedAt?: string | Date | null;
+  rejectReason?: string | null;
   equipmentRequestItems: EquipmentRequestItem[];
 }
 
@@ -81,6 +86,12 @@ export interface LabBookingDetail {
   teacherId: string;
   usageDetails: string;
   memberNames: string;
+  teacherApprovedAt?: string | Date | null;
+  teacherRejectedAt?: string | Date | null;
+  staffId?: string | null;
+  staffApprovedAt?: string | Date | null;
+  staffRejectedAt?: string | Date | null;
+  rejectReason?: string | null;
   labBookings: LabBooking[]; // ต้องเป็น Array ตาม Schema (1:N)
 }
 
@@ -91,17 +102,8 @@ export interface LabBooking {
   bookingDate: string | Date;
   slot: LaboratorySortType; // 'morning' | 'afternoon'
   status: LabStatus;
-  reservedAt: string | Date;
+  reservedAt?: string | Date;
   expiresAt: string | Date;
-
-  // รองรับ null จากการ Query
-  teacherId: string | null;
-  teacherApprovedAt: string | Date | null;
-  teacherRejectedAt: string | Date | null;
-
-  staffId: string | null;
-  staffApprovedAt: string | Date | null;
-  staffRejectedAt: string | Date | null;
 
   laboratory?: Laboratory; // สำหรับดึงชื่อห้องแล็บ
 }

@@ -56,7 +56,6 @@ const BorrowInformation = ({
       </h1>
       <Separator className="my-5" />
 
-
       <div className="flex flex-col-reverse gap-10 md:grid md:grid-cols-8">
         <div className="col-span-1 grid grid-cols-2 gap-5 md:col-span-5">
           <div className="col-span-2 md:col-span-1">
@@ -191,85 +190,9 @@ const BorrowInformation = ({
               />
             </>
           )}
-          {isEquipmentInfo && (
-            <div className="space-y-2">
-              <Label>
-                วันที่ยืม - กำหนดส่งคืน <span className="text-red-500">*</span>
-              </Label>
-              <Controller
-                control={control}
-                name="equipment.borrowRange"
-                render={({ field, fieldState }) => (
-                  <div className="flex flex-col gap-2">
-                    <Popover>
-                      <PopoverTrigger
-                        asChild
-                        className={cn(
-                          "w-fit",
-                          fieldState.error &&
-                            "border-destructive focus:ring-destructive",
-                        )}
-                      >
-                        <Button
-                          variant="outline"
-                          size="lg"
-                          className="justify-start text-left font-normal"
-                        >
-                          <CalendarIcon
-                            className={cn(
-                              fieldState.error && "text-destructive",
-                            )}
-                          />
-                          {field.value?.from ? (
-                            field.value.to ? (
-                              <>
-                                {format(field.value.from, "dd MMM yyyy", {
-                                  locale: th,
-                                })}{" "}
-                                -{" "}
-                                {format(field.value.to, "dd MMM yyyy", {
-                                  locale: th,
-                                })}
-                              </>
-                            ) : (
-                              format(field.value.from, "dd MMM yyyy", {
-                                locale: th,
-                              })
-                            )
-                          ) : (
-                            <span
-                              className={cn(
-                                fieldState.error && "text-destructive",
-                              )}
-                            >
-                              เลือกวันที่ยืม-คืน
-                            </span>
-                          )}
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto" align="start">
-                        <Calendar
-                          mode="range"
-                          defaultMonth={field.value?.from}
-                          selected={field.value}
-                          onSelect={field.onChange}
-                          numberOfMonths={2}
-                        />
-                      </PopoverContent>
-                    </Popover>
-                    {fieldState.error && (
-                      <span className="ml-1 text-[11px] font-medium text-red-500">
-                        *กรุณาเลือกวันที่ยืม-คืน
-                      </span>
-                    )}
-                  </div>
-                )}
-              />
-            </div>
-          )}
         </div>
         <div className="col-span-1 flex flex-col gap-4 md:col-span-3">
-          <h1 className="text-xl text-primary font-bold">
+          <h1 className="text-primary text-xl font-bold">
             {isLabInfo ? "ห้องปฏิบัติการ" : "อุปกรณ์"}
           </h1>
           <Separator />

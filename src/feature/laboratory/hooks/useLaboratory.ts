@@ -16,7 +16,6 @@ export const useGetLaboratory = (
             slot,
           },
         });
-
         return data;
       } else {
         const { data } = await api.get<Laboratory[]>("/laboratory");

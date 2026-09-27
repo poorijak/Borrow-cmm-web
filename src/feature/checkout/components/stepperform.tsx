@@ -125,8 +125,6 @@ const StepperForm = ({ user }: StepperFormProps) => {
     }
   };
 
-  console.log(activeStep);
-
   const handleSubmit = (data: BorrowFormValues) => {
     console.log("submit", data);
 
