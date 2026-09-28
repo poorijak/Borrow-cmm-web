@@ -130,7 +130,7 @@ const EquipmentContent = ({ data, userId, isLoading }: EquipmentContentProps) =>
   };
 
   return (
-    <div className="w-full max-w-7xl min-w-0 space-y-10 mt-6">
+    <div className="w-full max-w-7xl min-w-0 overflow-x-hidden space-y-6 mt-6">
       {/* Date Picker */}
       <div className="mt-4">
         <Popover>
@@ -163,7 +163,7 @@ const EquipmentContent = ({ data, userId, isLoading }: EquipmentContentProps) =>
               defaultMonth={date?.from}
               selected={date}
               onSelect={handlePickDate}
-              numberOfMonths={2}
+              numberOfMonths={typeof window !== "undefined" && window.innerWidth < 768 ? 1 : 2}
               locale={th}
               disabled={disabledDates}
             />
@@ -171,14 +171,12 @@ const EquipmentContent = ({ data, userId, isLoading }: EquipmentContentProps) =>
         </Popover>
       </div>
 
-      <div
-        className="border-border col-span-1 space-y-5 rounded-md border"
-      ></div>
+      <div className="border-border h-px w-full rounded-md border-t" />
 
       {/* Toolbar */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 w-full min-w-0">
-        {/* Subcategory Tabs */}
-        <div className="flex flex-1 min-w-0 items-center gap-1 overflow-x-auto scrollbar-none pb-2 md:pb-0">
+      <div className="flex flex-col gap-3 w-full min-w-0">
+        {/* Subcategory Tabs — always scrollable horizontally */}
+        <div className="flex items-center gap-1 overflow-x-auto scrollbar-none w-full">
           {isLoading ? (
             Array.from({ length: 4 }).map((_, i) => (
               <Skeleton key={i} className="h-8 w-24 rounded-full" />
@@ -211,7 +209,7 @@ const EquipmentContent = ({ data, userId, isLoading }: EquipmentContentProps) =>
         </div>
 
         {/* Search */}
-        <div className="relative w-full md:w-72 shrink-0">
+        <div className="relative w-full">
           <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
             <Icon icon="lucide:search" className="text-muted-foreground w-4 h-4" />
           </div>
@@ -226,7 +224,7 @@ const EquipmentContent = ({ data, userId, isLoading }: EquipmentContentProps) =>
       </div>
 
       {/* Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
         {isLoading ? (
           Array.from({ length: 8 }).map((_, i) => (
             <Card key={i} className="relative flex h-[380px] flex-col justify-between rounded-lg">
