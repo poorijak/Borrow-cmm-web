@@ -1,7 +1,24 @@
+"use client";
+
 import { CategoryDetailResponse } from "@/types";
-import React from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import EquipmentCard from "./equipment-card";
-import SwiperWrapper from "@/components/shared/swiper-wrapper";
+import { Icon } from "@iconify/react";
+import { Input } from "@/components/ui/input";
+import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { format, parseISO } from "date-fns";
+import { th } from "date-fns/locale";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { DateRange } from "react-day-picker";
+import { addDays, startOfToday, isBefore, isAfter } from "date-fns";
+import { CalendarIcon } from "lucide-react";
 
 interface EquipmentContentProps {
   data: CategoryDetailResponse | undefined;
@@ -9,39 +26,215 @@ interface EquipmentContentProps {
 }
 
 const EquipmentContent = ({ data, userId }: EquipmentContentProps) => {
-  const subCategory = data?.category?.subCategory ?? [];
+  const subCategories = data?.category?.subCategory ?? [];
+
+  const sp = useSearchParams();
+  const router = useRouter();
+  const pathName = usePathname();
+
+  const selectedSub = sp.get("category") || "all";
+  const searchParam = sp.get("search") || "";
+  
+  const date: DateRange | undefined = useMemo(() => {
+    const startDate = sp.get("startDate");
+    const endDate = sp.get("endDate");
+    if (!startDate && !endDate) return undefined;
+    return {
+      from: startDate ? parseISO(startDate) : undefined,
+      to: endDate ? parseISO(endDate) : undefined,
+    };
+  }, [sp.get("startDate"), sp.get("endDate")]);
+
+  const [localSearch, setLocalSearch] = useState(searchParam);
+
+  const updateParams = (key: string, value: string | undefined) => {
+    const newParams = new URLSearchParams(sp.toString());
+    if (value) {
+      newParams.set(key, value);
+    } else {
+      newParams.delete(key);
+    }
+    router.push(`${pathName}?${newParams.toString()}`, { scroll: false });
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (localSearch !== searchParam) {
+        updateParams("search", localSearch || undefined);
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [localSearch]);
+
+  const handlePickDate = (selectedDate: DateRange | undefined) => {
+    const newParams = new URLSearchParams(sp.toString());
+    if (selectedDate?.from) {
+      newParams.set("startDate", format(selectedDate.from, "yyyy-MM-dd"));
+    } else {
+      newParams.delete("startDate");
+    }
+    
+    if (selectedDate?.to) {
+      newParams.set("endDate", format(selectedDate.to, "yyyy-MM-dd"));
+    } else {
+      newParams.delete("endDate");
+    }
+    router.push(`${pathName}?${newParams.toString()}`, { scroll: false });
+  };
+
+  const filteredEquipments = useMemo(() => {
+    let equipments = [];
+    if (selectedSub === "all") {
+      equipments = subCategories.flatMap((s) => s.equipments);
+    } else {
+      const targetSub = subCategories.find((s) => s.id === selectedSub);
+      equipments = targetSub ? targetSub.equipments : [];
+    }
+
+    if (searchParam) {
+      equipments = equipments.filter((e) =>
+        e.title.toLowerCase().includes(searchParam.toLowerCase())
+      );
+    }
+
+    // Remove duplicates
+    const uniqueEquipments = Array.from(new Map(equipments.map(e => [e.id, e])).values());
+
+    return uniqueEquipments;
+  }, [subCategories, selectedSub, searchParam]);
+
+  const today = startOfToday();
+  const maxAdvanceDate = addDays(today, 3);
+
+  const disabledDates = (day: Date) => {
+    // Cannot select past dates
+    if (isBefore(day, today)) return true;
+    
+    if (date?.from) {
+      // When picking end date:
+      // Cannot be before start date
+      if (isBefore(day, date.from)) return true;
+      // Max borrow duration is 3 days (so max end date is start date + 2 days)
+      if (isAfter(day, addDays(date.from, 2))) return true;
+      return false;
+    }
+
+    // When picking start date:
+    // Max advance booking is 3 days from today
+    if (isAfter(day, maxAdvanceDate)) return true;
+
+    return false;
+  };
 
   return (
-    <div className="w-full">
-      {subCategory?.map(
-        (s) =>
-          s.equipments.length > 1 && (
-            <div key={s.id} className="mb-10 max-w-7xl space-y-5">
-              <div className="bg-primary/90 w-fit rounded-md px-5 py-3">
-                <h2 className="text-2xl font-bold text-white">{s.title}</h2>
-              </div>
-              <div className="w-full">
-                <SwiperWrapper>
-                  {s.equipments.map((e) => {
-                    return (
-                      <div key={e.id} className="col-span-1 md:col-span-2">
-                        <EquipmentCard
-                          userId={userId}
-                          id={e.id}
-                          title={e.title}
-                          totalStock={e.totalStock}
-                          image={e.mainImage}
-                          availableQty={e.availableQty}
-                          description={e.description}
-                          status={e.status}
-                        />
-                      </div>
-                    );
-                  })}
-                </SwiperWrapper>
-              </div>
+    <div className="w-full max-w-7xl min-w-0 space-y-10 mt-6">
+      {/* Date Picker */}
+      <div className="mt-4">
+        <Popover>
+          <PopoverTrigger asChild>
+            <div className="relative w-max">
+              <Button variant="outline" size="lg" className="w-[300px] justify-start text-left font-normal border-muted-foreground/30">
+                <CalendarIcon className="mr-2 h-4 w-4" />
+                {date?.from ? (
+                  date.to ? (
+                    <>
+                      {format(date.from, "LLL dd, y", { locale: th })} -{" "}
+                      {format(date.to, "LLL dd, y", { locale: th })}
+                    </>
+                  ) : (
+                    format(date.from, "PPP", { locale: th })
+                  )
+                ) : (
+                  <span className="text-muted-foreground">เลือกวันยืมและคืน</span>
+                )}
+              </Button>
+              <Badge className="absolute -top-3 -left-2 -rotate-3 px-2 py-0.5 text-xs z-10 pointer-events-none">
+                ช่วงเวลาที่ต้องการใช้งาน
+              </Badge>
             </div>
-          ),
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0" align="start">
+            <Calendar
+              initialFocus
+              mode="range"
+              defaultMonth={date?.from}
+              selected={date}
+              onSelect={handlePickDate}
+              numberOfMonths={2}
+              locale={th}
+              disabled={disabledDates}
+            />
+          </PopoverContent>
+        </Popover>
+      </div>
+
+      <div
+        className="border-border col-span-1 space-y-5 rounded-md border"
+      ></div>
+
+      {/* Toolbar */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 w-full min-w-0">
+        {/* Subcategory Tabs */}
+        <div className="flex flex-1 min-w-0 items-center gap-1 overflow-x-auto scrollbar-none pb-2 md:pb-0">
+          <button
+            onClick={() => updateParams("category", undefined)}
+            className={`whitespace-nowrap px-4 py-1 rounded-full text-sm font-medium transition-colors ${selectedSub === "all"
+              ? "bg-primary text-primary-foreground"
+              : "text-muted-foreground hover:bg-secondary/50"
+              }`}
+          >
+            ทั้งหมด
+          </button>
+          {subCategories.map((s) => (
+            <button
+              key={s.id}
+              onClick={() => updateParams("category", s.id)}
+              className={`whitespace-nowrap px-4 py-1 rounded-full text-sm font-medium transition-colors ${selectedSub === s.id
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:bg-secondary/50"
+                }`}
+            >
+              {s.title}
+            </button>
+          ))}
+        </div>
+
+        {/* Search */}
+        <div className="relative w-full md:w-72 shrink-0">
+          <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+            <Icon icon="lucide:search" className="text-muted-foreground w-4 h-4" />
+          </div>
+          <Input
+            type="text"
+            placeholder="ค้นหาอุปกรณ์"
+            value={localSearch}
+            onChange={(e) => setLocalSearch(e.target.value)}
+            className="pl-9 h-10 w-full rounded-md bg-background"
+          />
+        </div>
+      </div>
+
+      {/* Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {filteredEquipments.map((e) => (
+          <EquipmentCard
+            key={e.id}
+            userId={userId}
+            id={e.id}
+            title={e.title}
+            totalStock={e.totalStock}
+            image={e.mainImage}
+            availableQty={e.availableQty}
+            description={e.description}
+            status={e.status}
+          />
+        ))}
+      </div>
+
+      {filteredEquipments.length === 0 && (
+        <div className="py-20 text-center text-muted-foreground">
+          ไม่พบอุปกรณ์ที่ค้นหา
+        </div>
       )}
     </div>
   );
