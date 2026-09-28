@@ -19,13 +19,13 @@ const EquipmentWrapper = ({ id, user }: EquipmentWrapperProps) => {
   const startDate = sp.get("startDate");
   const endDate = sp.get("endDate");
   
-  const { data } = useGetEquipmentByCategoryId(id, startDate, endDate);
+  const { data, isLoading } = useGetEquipmentByCategoryId(id, startDate, endDate);
   useEquipmentSocket();
 
   return (
     <div>
       <EquipmentHeader title={data?.category?.title} />
-      <EquipmentContent data={data} userId={user!.id} />
+      <EquipmentContent data={data} userId={user!.id} isLoading={isLoading} />
     </div>
   );
 };
