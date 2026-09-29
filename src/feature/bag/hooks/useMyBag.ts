@@ -1,5 +1,6 @@
 import api from "@/lib/axios";
-import { BorrowBag, LaboratorySortType } from "@/types";
+import { BorrowBag } from "../types";
+import { LaboratorySortType } from "@/common/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -50,7 +51,8 @@ export const useAddToBag = () => {
       userId: string;
       equipmentId?: string;
       labId?: string;
-      date?: string;
+      startDate?: string;
+      endDate?: string;
       slot?: LaboratorySortType;
     }) => {
       const { data } = await api.post<BorrowBag>("/bag/addToBag", payload);
@@ -105,18 +107,16 @@ export const useUpdateItemCount = () => {
         (oldData: BorrowBag | undefined) => {
           if (!oldData) return oldData;
 
-          const equipmentItems = oldData.equipmentItems
-            .map((item) => {
-              if (item.id !== variable.itemId) return item;
+          const equipmentItems = oldData.equipmentItems.map((item) => {
+            if (item.id !== variable.itemId) return item;
 
-              const newCount =
-                variable.action === "inc"
-                  ? item.itemCount + 1
-                  : item.itemCount - 1;
+            const newCount =
+              variable.action === "inc"
+                ? item.itemCount + 1
+                : Math.max(1, item.itemCount - 1);
 
-              return { ...item, itemCount: newCount };
-            })
-            .filter((Item) => Item.itemCount > 0);
+            return { ...item, itemCount: newCount };
+          });
 
           const totals = recalcTotal(equipmentItems, oldData.labItems);
 

@@ -1,6 +1,6 @@
 import LabHeader from "@/feature/admin/laboratory/components/lab-header";
 import LaboratoryList from "@/feature/admin/laboratory/components/lab-list";
-import type { ActiveStatus } from "@/types";
+import type { ActiveStatus } from "@/common/types";
 import React from "react";
 
 interface LaboratoryPageProps {

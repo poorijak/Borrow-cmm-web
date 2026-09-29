@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea"; // ถ้ามี shadcn t
 import React, { useEffect, useState } from "react";
 import { useUpdateRequest } from "../hooks/useApproval";
 import { toast } from "sonner";
-import { ApproveRequest } from "@/types";
+import { ApproveRequest } from "@/common/types";
 
 interface ApprovalModalProps {
   token: string;

@@ -1,6 +1,6 @@
 import EquipmentHeader from "@/feature/admin/equipment/components/equipement-header";
 import EquipmentList from "@/feature/admin/equipment/components/equipment-list";
-import { ActiveStatus, QuerySortType } from "@/types";
+import { ActiveStatus, QuerySortType } from "@/common/types";
 import React from "react";
 
 interface EquipmentPageProps {

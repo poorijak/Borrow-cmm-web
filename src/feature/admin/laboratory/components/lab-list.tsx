@@ -9,7 +9,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Icon } from "@iconify/react";
-import { ActiveStatus, LaboratoryAdmin } from "@/types";
+import { ActiveStatus } from "@/common/types";
+import { LaboratoryAdmin } from "@/feature/laboratory/types";
 import { ChevronsUpDown, EllipsisVertical, Pencil, Trash2 } from "lucide-react";
 import React, { useState } from "react";
 import { useLaboratory, useUpdateStatus } from "../hooks/useLaboratory";

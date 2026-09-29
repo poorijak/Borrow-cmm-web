@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { ApproveRequest, FindRequestApprovalResponse } from "@/types";
+import { ApproveRequest } from "@/common/types";
+import { FindRequestApprovalResponse } from "../types";
 import { Badge } from "@/components/ui/badge";
 import {
   Calendar,

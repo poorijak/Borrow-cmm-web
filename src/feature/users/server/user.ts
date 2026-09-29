@@ -1,6 +1,6 @@
 // feature/users/server/user.ts
 import api from "@/lib/axios";
-import { User } from "@/types";
+import { User } from "../types";
 import { cookies } from "next/headers";
 
 export async function getUser() {

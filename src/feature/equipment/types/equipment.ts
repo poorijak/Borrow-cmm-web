@@ -1,4 +1,4 @@
-import { ActiveStatus, EquipmentTagStatus } from "./status";
+import { ActiveStatus, EquipmentTagStatus } from "@/common/types";
 
 export type { EquipmentTagStatus };
 
@@ -18,8 +18,6 @@ export type EquipmentTag = {
   id: string;
   tagCode: string;
   status: EquipmentTagStatus;
-  createdAt?: string;
-  updatedAt?: string;
   equipmentId?: string;
 };
 
@@ -44,6 +42,7 @@ export type EquipmentItem = {
   totalStock: number;
   borrowedQty: number;
   availableQty: number;
+  isAvailable?: boolean;
   status: ActiveStatus;
   subCategoryId?: string;
 };

@@ -6,7 +6,7 @@ import SubmitBtn from "@/components/shared/submit-btn";
 import { Form } from "@/components/ui/form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { subCategoryFormSchema, subCategoryValue } from "@/schemas";
-import { SubCategories } from "@/types";
+import { SubCategories } from "../types";
 import { Save } from "lucide-react";
 import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";

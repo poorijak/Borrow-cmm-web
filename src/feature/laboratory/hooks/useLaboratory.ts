@@ -1,5 +1,6 @@
 import api from "@/lib/axios";
-import { Laboratory, LaboratorySortType } from "@/types";
+import { Laboratory } from "../types";
+import { LaboratorySortType } from "@/common/types";
 import { useQuery } from "@tanstack/react-query";
 
 export const useGetLaboratory = (

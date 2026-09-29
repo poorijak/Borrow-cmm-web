@@ -3,7 +3,8 @@
 import TabsMenu from "@/components/shared/tabsMenu";
 import React, { useState } from "react";
 import { useGetCategories, useUpdateStatus } from "../hooks/useCategory";
-import { ActiveStatus, Categories } from "@/types";
+import { ActiveStatus } from "@/common/types";
+import { Categories } from "../types";
 import Image from "@/components/custom/image";
 import { getPublicUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";

@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { cn, getPublicUrl } from "@/lib/utils";
-import { BagEquipmentItem, BagLabItem } from "@/types";
+import { BagEquipmentItem, BagLabItem } from "../types";
 import { Calendar, Minus, Plus, Sunrise, Sunset, Trash2 } from "lucide-react";
 import Image from "@/components/custom/image";
 import { format } from "date-fns";
@@ -140,7 +140,7 @@ const BagItemCard = ({ equipmentItem, labItem, userId }: BagItemCardProps) => {
                 onClick={handleDecrementCount}
                 variant="outline"
                 size="icon-xs"
-                disabled={isPending}
+                disabled={isPending || (equipmentItem?.itemCount ?? 0) <= 1}
               >
                 <Minus />
               </Button>
@@ -162,6 +162,7 @@ const BagItemCard = ({ equipmentItem, labItem, userId }: BagItemCardProps) => {
             size="icon-xs"
             className="border-destructive text-destructive"
             onClick={handleDeleteBagItem}
+            disabled={isPending}
           >
             <Trash2 />
           </Button>

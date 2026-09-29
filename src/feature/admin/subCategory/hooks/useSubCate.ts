@@ -5,7 +5,7 @@ import {
   CategoriesResponse,
   SubCategories,
   SubCategoriesResponse,
-} from "@/types";
+} from "../types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 

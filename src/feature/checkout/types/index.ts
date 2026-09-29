@@ -1,14 +1,13 @@
-import { Equipment, EquipmentItem } from "./equipment";
-import { Laboratory } from "./laboratory";
-import { LaboratorySortType } from "./params";
+import { EquipmentItem } from "@/feature/equipment/types";
+import { Laboratory } from "@/feature/laboratory/types";
+import { LaboratorySortType } from "@/common/types";
 
-// จัดกลุ่ม Enum ให้ตรงกับ Schema จริง (แก้จาก userd เป็น used)
 export const LabStatus = {
   PENDING_TEACHER: "pending_teacher",
   PENDING_STAFF: "pending_staff",
   APPROVED: "approved",
   REJECTED: "rejected",
-  USED: "used", //
+  USED: "used",
   NO_SHOW: "no_show",
   EXPIRED: "expired",
 } as const;
@@ -75,14 +74,14 @@ export interface equipmentItemDetail {
 export interface EquipmentRequestItem {
   id: string;
   quantity: number;
-  equipmentId: string; // เพิ่มฟิลด์ ID
-  equipment: EquipmentItem; // ข้อมูลอุปกรณ์สำหรับแสดงผลใน PDF
+  equipmentId: string;
+  equipment: EquipmentItem;
 }
 
 export interface LabBookingDetail {
   id: string;
   status: LabStatus;
-  subjectId: string; // ใช้ s ตัวเล็ก
+  subjectId: string;
   teacherId: string;
   usageDetails: string;
   memberNames: string;
@@ -92,7 +91,7 @@ export interface LabBookingDetail {
   staffApprovedAt?: string | Date | null;
   staffRejectedAt?: string | Date | null;
   rejectReason?: string | null;
-  labBookings: LabBooking[]; // ต้องเป็น Array ตาม Schema (1:N)
+  labBookings: LabBooking[];
 }
 
 export interface LabBooking {
@@ -100,10 +99,9 @@ export interface LabBooking {
   laboratoryId: string;
   detailId: string;
   bookingDate: string | Date;
-  slot: LaboratorySortType; // 'morning' | 'afternoon'
+  slot: LaboratorySortType;
   status: LabStatus;
   reservedAt?: string | Date;
   expiresAt: string | Date;
-
-  laboratory?: Laboratory; // สำหรับดึงชื่อห้องแล็บ
+  laboratory?: Laboratory;
 }

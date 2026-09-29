@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 import SidebarMain from "../sidebar/sidebar-main";
 import { adminServices, studentService } from "../sidebar/sidebar-list";
 import SideFooter from "../sidebar/sidebar-footer";
-import { User } from "@/types";
+import { User } from "@/feature/users/types";
 
 interface AppSidebar {
   type: "Admin" | "Student";

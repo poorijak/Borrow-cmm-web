@@ -10,7 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { User } from "@/types";
+import { User } from "@/feature/users/types";
 import { cn } from "@/lib/utils";
 import { useSignout } from "@/feature/auth/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";

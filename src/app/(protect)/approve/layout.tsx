@@ -1,6 +1,6 @@
 import { hasRole } from "@/feature/users/permission/user";
 import { getUser } from "@/feature/users/server/user";
-import { ROLES } from "@/types";
+import { ROLES } from "@/feature/users/types";
 import { redirect } from "next/navigation";
 import React from "react";
 

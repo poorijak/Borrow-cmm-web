@@ -2,9 +2,9 @@ import api from "@/lib/axios";
 import type { CategoryFormValue, CategoryRequest } from "@/schemas";
 import {
   ActiveStatus,
-  CategoriesResponse,
   uploadImageResponse,
-} from "@/types";
+} from "@/common/types";
+import { CategoriesResponse } from "../types";
 
 export const upsertCategory = async (categoryData: CategoryFormValue) => {
   let imageKey = categoryData.imageKey;

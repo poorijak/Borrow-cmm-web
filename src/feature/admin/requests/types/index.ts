@@ -1,9 +1,9 @@
-import { Course } from "./course";
-import { User } from "./user";
-import { EquipmentStatus, LabStatus, RequestStatus } from "./checkout";
-import { Equipment } from "./equipment";
-import { Laboratory } from "./laboratory";
-import { LaboratorySortType } from "./params";
+import { Course } from "@/feature/admin/course/types";
+import { User } from "@/feature/users/types";
+import { EquipmentStatus, LabStatus, RequestStatus } from "@/feature/checkout/types";
+import { Equipment } from "@/feature/equipment/types";
+import { Laboratory } from "@/feature/laboratory/types";
+import { LaboratorySortType } from "@/common/types";
 
 export interface BorrowRequestTableItem {
   id: string;

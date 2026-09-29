@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/axios";
-import { BorrowRequestResponse, EquipmentStatus, LabStatus, RequestQueryType } from "@/types";
+import { BorrowRequestResponse, RequestQueryType } from "../types";
 
 export const useGetMyRequests = (params: {
   page?: number;

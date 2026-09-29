@@ -3,7 +3,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import React, { useState } from "react";
 import { useGetSubCategories } from "../hooks/useSubCate";
-import { Categories, SubCategories } from "@/types";
+import { Categories, SubCategories } from "../types";
 import { Button } from "@/components/ui/button";
 import { ChevronsUpDown, EllipsisVertical, Pencil, Trash2 } from "lucide-react";
 import {

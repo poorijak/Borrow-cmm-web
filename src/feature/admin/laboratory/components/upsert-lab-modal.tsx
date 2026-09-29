@@ -9,7 +9,7 @@ import { getPublicUrl } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Icon } from "@iconify/react";
 import { laboratoryFormSchema, LaboratoryFormValue } from "@/schemas";
-import { Laboratory } from "@/types";
+import { Laboratory } from "@/feature/laboratory/types";
 import { Save, Trash2 } from "lucide-react";
 import Image from "@/components/custom/image";
 import React, { useEffect, useRef, useState } from "react";

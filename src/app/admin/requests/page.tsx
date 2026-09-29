@@ -1,7 +1,7 @@
 import React from "react";
 import RequestHeader from "@/feature/admin/requests/components/list/request-header";
 import RequestList from "@/feature/admin/requests/components/list/request-list";
-import { RequestQueryType } from "@/types";
+import { RequestQueryType } from "@/feature/admin/requests/types";
 
 interface RequestPageProps {
   searchParams: Promise<{

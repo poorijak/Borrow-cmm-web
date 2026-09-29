@@ -1,4 +1,4 @@
-import { User } from "@/types";
+import { User } from "../types";
 
 export const hasRole = (user: User | null, targetRole: string[] | string) => {
   if (!user?.role) return false;

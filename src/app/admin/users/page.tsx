@@ -1,6 +1,6 @@
 import StudentList from "@/feature/admin/users/components/student-list";
 import UserHeader from "@/feature/admin/users/components/user-header";
-import { QuerySortType } from "@/types";
+import { QuerySortType } from "@/common/types";
 import React from "react";
 
 interface StudentPageProps {
