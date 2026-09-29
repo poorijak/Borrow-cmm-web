@@ -55,19 +55,19 @@ const EquipmentContent = ({
   const selectedSub = sp.get("category") || "all";
   const searchParam = sp.get("search") || "";
 
-  const startDate = sp.get("startDate");
-  const endDate = sp.get("endDate");
+  const bookingDate = sp.get("bookingDate") || sp.get("startDate");
+  const returnDate = sp.get("returnDate") || sp.get("endDate");
 
   const [localSearch, setLocalSearch] = useState(searchParam);
   const [debounceValue] = useDebounce({ value: localSearch, delay: 300 });
 
   const date: DateRange | undefined = useMemo(() => {
-    if (!startDate && !endDate) return undefined;
+    if (!bookingDate && !returnDate) return undefined;
     return {
-      from: startDate ? parseISO(startDate) : undefined,
-      to: endDate ? parseISO(endDate) : undefined,
+      from: bookingDate ? parseISO(bookingDate) : undefined,
+      to: returnDate ? parseISO(returnDate) : undefined,
     };
-  }, [startDate, endDate]);
+  }, [bookingDate, returnDate]);
 
   useEffect(() => {
     if (debounceValue === searchParam) return;
@@ -100,16 +100,18 @@ const EquipmentContent = ({
   const handlePickDate = (selectedDate: DateRange | undefined) => {
     const newParams = new URLSearchParams(sp.toString());
     if (selectedDate?.from) {
-      newParams.set("startDate", format(selectedDate.from, "yyyy-MM-dd"));
+      newParams.set("bookingDate", format(selectedDate.from, "yyyy-MM-dd"));
     } else {
-      newParams.delete("startDate");
+      newParams.delete("bookingDate");
     }
 
     if (selectedDate?.to) {
-      newParams.set("endDate", format(selectedDate.to, "yyyy-MM-dd"));
+      newParams.set("returnDate", format(selectedDate.to, "yyyy-MM-dd"));
     } else {
-      newParams.delete("endDate");
+      newParams.delete("returnDate");
     }
+    newParams.delete("startDate");
+    newParams.delete("endDate");
     router.push(`${pathName}?${newParams.toString()}`, { scroll: false });
   };
 
@@ -277,8 +279,8 @@ const EquipmentContent = ({
                 availableQty={e.availableQty}
                 description={e.description}
                 status={e.status}
-                startDate={date?.from?.toISOString()}
-                endDate={date?.to?.toISOString()}
+                bookingDate={date?.from?.toISOString()}
+                returnDate={date?.to?.toISOString()}
               />
             ))}
       </div>

@@ -16,13 +16,13 @@ interface EquipmentWrapperProps {
 
 const EquipmentWrapper = ({ id, user }: EquipmentWrapperProps) => {
   const sp = useSearchParams();
-  const startDate = sp.get("startDate");
-  const endDate = sp.get("endDate");
+  const bookingDate = sp.get("bookingDate") || sp.get("startDate");
+  const returnDate = sp.get("returnDate") || sp.get("endDate");
 
   const { data, isLoading } = useGetEquipmentByCategoryId(
     id,
-    startDate,
-    endDate,
+    bookingDate,
+    returnDate,
   );
   useEquipmentSocket();
 

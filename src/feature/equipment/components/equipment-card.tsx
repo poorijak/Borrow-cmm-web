@@ -20,6 +20,8 @@ interface EquipmentCardProps {
   status: ActiveStatus;
   startDate?: string;
   endDate?: string;
+  bookingDate?: string;
+  returnDate?: string;
 }
 
 const EquipmentCard = ({
@@ -33,19 +35,24 @@ const EquipmentCard = ({
   status,
   startDate,
   endDate,
+  bookingDate,
+  returnDate,
 }: EquipmentCardProps) => {
   const { mutate, isPending } = useAddToBag();
+
+  const finalStartDate = bookingDate || startDate;
+  const finalEndDate = returnDate || endDate;
 
   const handleAddToBag = () => {
     mutate({
       userId,
       equipmentId: id,
-      startDate,
-      endDate,
+      startDate: finalStartDate,
+      endDate: finalEndDate,
     });
   };
 
-  const isMissingDate = !startDate || !endDate;
+  const isMissingDate = !finalStartDate || !finalEndDate;
   const disable =
     status === "inactive" || totalStock <= 0 || isPending || isMissingDate;
 
