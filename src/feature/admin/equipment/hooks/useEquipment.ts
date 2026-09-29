@@ -7,7 +7,8 @@ import {
 } from "@tanstack/react-query";
 import { upsertEquipment } from "../server/equipment";
 import { toast } from "sonner";
-import { ActiveStatus, EquipmentResponse, QuerySortType } from "@/types";
+import { ActiveStatus, QuerySortType } from "@/common/types";
+import { EquipmentResponse } from "@/feature/equipment/types";
 import api from "@/lib/axios";
 import { useRouter } from "next/navigation";
 import { AwardIcon } from "lucide-react";

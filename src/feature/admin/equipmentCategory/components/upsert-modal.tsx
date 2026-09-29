@@ -10,7 +10,7 @@ import Image from "@/components/custom/image";
 import { Icon } from "@iconify/react";
 import { useMutationCategory } from "../hooks/useCategory";
 import { categoryFormSchema, CategoryFormValue } from "@/schemas";
-import { Categories } from "@/types";
+import { Categories } from "../types";
 import { getPublicUrl } from "@/lib/utils";
 
 type UpsertCategoryProsp = {

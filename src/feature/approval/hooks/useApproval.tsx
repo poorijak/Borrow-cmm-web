@@ -1,6 +1,7 @@
 import api from "@/lib/axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ApproveRequest, FindRequestApprovalResponse } from "@/types";
+import { ApproveRequest } from "@/common/types";
+import { FindRequestApprovalResponse } from "../types";
 
 export const useGetRequest = (token: string) => {
   return useQuery({

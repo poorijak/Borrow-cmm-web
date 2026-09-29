@@ -1,4 +1,4 @@
-import { EquipmentStatus, LabStatus, RequestStatus } from "@/types";
+import { EquipmentStatus, LabStatus, RequestStatus } from "@/feature/checkout/types";
 
 export const formatEqupmentStatus = (status: EquipmentStatus) => {
   switch (status) {

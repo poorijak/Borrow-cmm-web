@@ -3,7 +3,7 @@
 import React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ColumnDef } from "@tanstack/react-table";
-import { BorrowRequestTableItem } from "@/types";
+import { BorrowRequestTableItem } from "../types";
 import { useGetMyRequests } from "../hooks/useMyRequest";
 import DataTableContent, { DataTable } from "@/components/shared/data-table";
 import TabsMenu from "@/components/shared/tabsMenu";

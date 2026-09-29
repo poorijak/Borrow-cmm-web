@@ -6,9 +6,9 @@ import {
 } from "@/schemas";
 import {
   ActiveStatus,
-  EquipmentSetResponse,
   uploadImageResponse,
-} from "@/types";
+} from "@/common/types";
+import { EquipmentSetResponse } from "../types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 

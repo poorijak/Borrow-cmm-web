@@ -6,7 +6,8 @@ import { useGetStudent, useUpdateRole } from "../hooks/useUser";
 import DataTableContent, { DataTable } from "@/components/shared/data-table";
 import DataTableToolsBar from "@/components/shared/data-table-toolsbar";
 import Pagination from "@/components/shared/pagination";
-import { QuerySortType, User } from "@/types"; // เปลี่ยน Staff เป็น Student type
+import { QuerySortType } from "@/common/types";
+import { User } from "@/feature/users/types";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Image from "@/components/custom/image";
 import { ColumnDef } from "@tanstack/react-table";

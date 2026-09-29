@@ -1,6 +1,6 @@
 import EquipmentSetHeader from "@/feature/admin/equipmentSet/components/equipment-set-header";
 import EquipmentSetList from "@/feature/admin/equipmentSet/components/equipment-set-list";
-import { ActiveStatus } from "@/types";
+import { ActiveStatus } from "@/common/types";
 import React from "react";
 
 interface EquipmentSetPageProps {

@@ -27,7 +27,7 @@ import { format } from "date-fns";
 import { th } from "date-fns/locale";
 import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { BagEquipmentItem, BagLabItem } from "@/types";
+import { BagEquipmentItem, BagLabItem } from "@/feature/bag/types";
 import { cn, getPublicUrl } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
 

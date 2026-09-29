@@ -1,6 +1,6 @@
 import CourseHeader from "@/feature/admin/course/components/course-header";
 import CourseList from "@/feature/admin/course/components/course-list";
-import { ActiveStatus } from "@/types";
+import { ActiveStatus } from "@/common/types";
 import React from "react";
 
 interface CoursePageProps {

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { NextRequest } from "next/server";
 import { decodeJwt } from "jose";
-import { jwtPayload, ROLES } from "@/types";
+import { jwtPayload } from "@/feature/auth/types";
+import { ROLES } from "@/feature/users/types";
 
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;

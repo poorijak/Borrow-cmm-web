@@ -1,10 +1,7 @@
 import api from "@/lib/axios";
 import { LaboratoryFormValue, LaboratoryRequest } from "@/schemas";
-import {
-  ActiveStatus,
-  LaboratoryResponse,
-  uploadImageResponse,
-} from "@/types";
+import { ActiveStatus, uploadImageResponse } from "@/common/types";
+import { LaboratoryResponse } from "@/feature/laboratory/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 

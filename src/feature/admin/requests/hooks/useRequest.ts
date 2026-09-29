@@ -5,12 +5,11 @@ import api from "@/lib/axios";
 import {
   BorrowRequestDetail,
   BorrowRequestResponse,
-  Course,
-  EquipmentStatus,
-  LabStatus,
   RequestQueryType,
-  User,
-} from "@/types";
+} from "../types";
+import { EquipmentStatus, LabStatus } from "@/feature/checkout/types";
+import { Course } from "@/feature/admin/course/types";
+import { User } from "@/feature/users/types";
 
 export const useGetRequests = (params: {
   page?: number;

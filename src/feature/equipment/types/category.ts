@@ -1,5 +1,5 @@
 import { EquipmentItem } from "./equipment";
-import { ActiveStatus } from "./status";
+import { ActiveStatus } from "@/common/types";
 
 export type CreateCategoryFormInput = {
   file: File;
@@ -45,7 +45,7 @@ export type SubCategoryWithEquipment = {
   id: string;
   title: string;
   status: ActiveStatus;
-  equipments: EquipmentItem[];
+  equipment: EquipmentItem[];
 };
 
 export interface CategoryDetailResponse {
@@ -53,6 +53,6 @@ export interface CategoryDetailResponse {
     id: string;
     title: string;
     mainImage: string | null;
-    subCategory: SubCategoryWithEquipment[];
+    equipmentSubCategories: SubCategoryWithEquipment[];
   } | null;
 }

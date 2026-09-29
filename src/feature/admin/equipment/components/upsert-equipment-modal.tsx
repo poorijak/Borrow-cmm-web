@@ -23,7 +23,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { equipmentFormSchema, EquipmentFormValue } from "@/schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Equipment } from "@/types";
+import { Equipment } from "@/feature/equipment/types";
 import { cn, getPublicUrl } from "@/lib/utils";
 import SelectedInput from "@/components/shared/selected-input";
 import { useGetSubCategories } from "../../subCategory/hooks/useSubCate";

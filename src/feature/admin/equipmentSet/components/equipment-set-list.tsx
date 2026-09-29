@@ -10,12 +10,12 @@ import {
 import DropdownStatus from "@/components/shared/dropdown-status";
 import UpsertEquipmentSetModal from "./upsert-equipment-set-modal";
 import DeleteEquipmentSetModal from "./delete-equipment-set-modal";
+import { ActiveStatus } from "@/common/types";
 import {
-  ActiveStatus,
   EquipmentInSetItem,
   EquipmentSet,
   EquipmentSetItemDetail,
-} from "@/types";
+} from "../types";
 import { ColumnDef } from "@tanstack/react-table";
 import Image from "@/components/custom/image";
 import {

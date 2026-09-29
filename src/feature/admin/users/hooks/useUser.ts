@@ -1,5 +1,6 @@
 import api from "@/lib/axios";
-import { QuerySortType, Role, StaffResponse, User, UserResponse } from "@/types";
+import { QuerySortType } from "@/common/types";
+import { Role, StaffResponse, User, UserResponse } from "@/feature/users/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 

@@ -1,8 +1,5 @@
-// 1. กำหนด Enum สำหรับช่วงเวลา
+import { LaboratorySortType } from "@/common/types";
 
-import { LaboratorySortType } from "./params";
-
-// 2. ข้อมูลอุปกรณ์ภายในรายการ
 export interface EquipmentInBag {
   id: string;
   mainImage: string;
@@ -40,7 +37,6 @@ export interface BagLabItem {
   laboratory: LaboratoryInBag;
 }
 
-// 6. ตัวแม่: ข้อมูลกระเป๋า (Root Object)
 export interface BorrowBag {
   id: string;
   itemCount: number;

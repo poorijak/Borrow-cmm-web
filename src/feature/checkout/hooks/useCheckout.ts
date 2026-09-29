@@ -1,12 +1,9 @@
 import api from "@/lib/axios";
 import { BorrowFormValues, BorrowValues } from "@/schemas";
-import {
-  borrowRequest,
-  Course,
-  CourseList,
-  uploadImageResponse,
-  User,
-} from "@/types";
+import { borrowRequest } from "../types";
+import { uploadImageResponse } from "@/common/types";
+import { Course, CourseList } from "@/feature/admin/course/types";
+import { User } from "@/feature/users/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";

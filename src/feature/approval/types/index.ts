@@ -1,8 +1,7 @@
-import { EqStatus, EquipmentStatus, LabStatus, RequestStatus } from "./checkout";
-import { EquipmentItem } from "./equipment";
-import { Laboratory } from "./laboratory";
-import { LaboratorySortType } from "./params";
-
+import { EquipmentStatus, LabStatus, RequestStatus } from "@/feature/checkout/types";
+import { EquipmentItem } from "@/feature/equipment/types";
+import { Laboratory } from "@/feature/laboratory/types";
+import { LaboratorySortType } from "@/common/types";
 
 export interface FindRequestApprovalResponse {
   request: BorrowRequestApproval;
@@ -10,7 +9,6 @@ export interface FindRequestApprovalResponse {
   labDetail: LabDetailApproval | null;
 }
 
-// ข้อมูลพื้นฐานของผู้ยืม
 export interface BorrowRequestApproval {
   id: string;
   userId: string;
@@ -23,12 +21,11 @@ export interface BorrowRequestApproval {
   status: RequestStatus;
 }
 
-type subjectDetailType = {
+export type subjectDetailType = {
   code: string;
   label: string;
 };
 
-// รายละเอียดอุปกรณ์
 export interface EquipmentDetailApproval {
   id: string;
   subjectDetail: subjectDetailType;
@@ -47,7 +44,6 @@ export interface EquipmentRequestItemApproval {
   equipment: EquipmentItem;
 }
 
-// รายละเอียดห้องแล็บ
 export interface LabDetailApproval {
   id: string;
   subjectDetail: subjectDetailType;

@@ -3,7 +3,7 @@ import LabContent from "@/feature/laboratory/components/lab-content";
 import LabFilterBtn from "@/feature/laboratory/components/lab-filte-btn";
 import LabHeader from "@/feature/laboratory/components/lab-header";
 import { getUser } from "@/feature/users/server/user";
-import { LaboratorySortType } from "@/types";
+import { LaboratorySortType } from "@/common/types";
 import React, { Suspense } from "react";
 
 interface LaboratoryPageProps {

@@ -6,12 +6,14 @@ import React, { useState } from "react";
 import { useGetEquipments } from "../hooks/useEquipment";
 import {
   ActiveStatus,
+  EquipmentTagStatus,
+  QuerySortType,
+} from "@/common/types";
+import {
   Equipment,
   EquipmentPagination,
   EquipmentTag,
-  EquipmentTagStatus,
-  QuerySortType,
-} from "@/types";
+} from "@/feature/equipment/types";
 import { ColumnDef } from "@tanstack/react-table";
 import Image from "@/components/custom/image";
 import {

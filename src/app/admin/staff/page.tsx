@@ -1,6 +1,6 @@
 import StaffList from "@/feature/admin/users/components/staff-list";
 import UserHeader from "@/feature/admin/users/components/user-header";
-import { QuerySortType } from "@/types";
+import { QuerySortType } from "@/common/types";
 import React from "react";
 
 interface StaffPageProps {
