@@ -42,6 +42,7 @@ const StepperForm = ({ user }: StepperFormProps) => {
     email: "",
     educationLevel: "",
     idCardImageFile: undefined,
+    usedUserProfile: true,
   };
 
   const initialStep2Values = {
@@ -72,6 +73,8 @@ const StepperForm = ({ user }: StepperFormProps) => {
   });
 
   const handleNextState = async () => {
+    console.log("Step 1 Values:", form.getValues("step1"));
+
     let isStepValid = false;
 
     if (activeStep === 0) {
@@ -127,8 +130,6 @@ const StepperForm = ({ user }: StepperFormProps) => {
   };
 
   const handleSubmit = (data: BorrowFormValues) => {
-    console.log("submit", data);
-
     mutate(data, {
       onSuccess: () => {
         form.reset({

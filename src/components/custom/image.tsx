@@ -42,7 +42,6 @@ const CustomImage = ({
 
     if (typeof src === "object") {
       if (src instanceof Blob) return fallbackSrc || DEFAULT_FALLBACK;
-      console.log("src", src);
       return src;
     }
 

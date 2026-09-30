@@ -145,14 +145,25 @@ export default function DataTableContent<TData, TValue>({
             {isLoading ? (
               Array.from({ length: loadingRows ?? 5 }).map((_, index) => (
                 <TableRow key={index}>
-                  {table.getVisibleLeafColumns().map((colunm) => (
-                    <TableCell key={colunm.id} className="py-4">
-                      <Skeleton
-                        style={{ width: colunm.getSize() }}
-                        className="h-5 w-full"
-                      />
-                    </TableCell>
-                  ))}
+                  {table.getVisibleLeafColumns().map((colunm) => {
+                    const meta = colunm.columnDef.meta as
+                      { align?: "left" | "center" | "right" } | undefined;
+                    const isCenter = meta?.align === "center";
+                    const isRight = meta?.align === "right";
+
+                    return (
+                      <TableCell key={colunm.id} className="py-4">
+                        <Skeleton
+                          style={{ width: colunm.getSize() }}
+                          className={cn(
+                            "h-5 w-full",
+                            isCenter && "mx-auto",
+                            isRight && "ml-auto",
+                          )}
+                        />
+                      </TableCell>
+                    );
+                  })}
                 </TableRow>
               ))
             ) : table.getRowModel().rows?.length ? (

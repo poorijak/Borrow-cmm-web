@@ -1,6 +1,6 @@
 import api from "@/lib/axios";
 import { BorrowFormValues, BorrowValues } from "@/schemas";
-import { borrowRequest } from "../types";
+import { borrowRequest, UserProfile } from "../types";
 import { uploadImageResponse } from "@/common/types";
 import { Course, CourseList } from "@/feature/admin/course/types";
 import { User } from "@/feature/users/types";
@@ -34,7 +34,8 @@ export const useMutateCheckout = () => {
 
   return useMutation({
     mutationFn: async (data: BorrowFormValues) => {
-      let imageKey: string | undefined;
+      let imageKey: string | undefined =
+        data.step1.idCardImageKey?.trim() || undefined;
       const imageFile = data.step1.idCardImageFile;
 
       if (imageFile) {
@@ -78,6 +79,17 @@ export const useMutateCheckout = () => {
     },
     onError: (err) => {
       toast.error(err.message || "เกิดข้อผิดพลาด");
+    },
+  });
+};
+
+export const useGetUserProfile = () => {
+  return useQuery({
+    queryKey: ["userProfile"],
+    queryFn: async () => {
+      const { data } = await api.get<UserProfile>("/user/userProfile");
+
+      return data;
     },
   });
 };

@@ -14,9 +14,10 @@ import Link from "next/link";
 
 interface BagItemsProps {
   userId?: string;
+  onOpenChange?: (open: boolean) => void;
 }
 
-const BagItems = ({ userId }: BagItemsProps) => {
+const BagItems = ({ userId, onOpenChange }: BagItemsProps) => {
   const { data } = useGetMyBag(userId);
   useMyBagSocket(userId);
 
@@ -128,7 +129,11 @@ const BagItems = ({ userId }: BagItemsProps) => {
             </Card>
           )}
           {canNext ? (
-            <Button className="w-full" asChild>
+            <Button
+              className="w-full"
+              asChild
+              onClick={() => onOpenChange?.(false)}
+            >
               <Link href="/checkout">ถัดไป</Link>
             </Button>
           ) : (
