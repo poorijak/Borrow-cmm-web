@@ -6,8 +6,8 @@ const page = async () => {
   const user = await getUser();
 
   return (
-    <div className="mt-5">
-      <h1 className="pb-5 text-3xl font-bold">กระเป๋าของฉัน</h1>
+    <div>
+      <h1 className="pb-3 text-3xl font-bold">กระเป๋าของฉัน</h1>
       <BagItems userId={user?.id} />
     </div>
   );

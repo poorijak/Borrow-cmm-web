@@ -8,7 +8,7 @@ import { Upload, X } from "lucide-react";
 import Image from "@/components/custom/image";
 import React, { useEffect, useRef, useState } from "react";
 import { Controller, useFormContext } from "react-hook-form";
-import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useGetUserProfile } from "../hooks/useCheckout";
 import PreviewImageModal from "@/components/shared/preview-image-modal";
 
@@ -21,6 +21,7 @@ const UserInformation = () => {
   const {
     control,
     setValue,
+    getValues,
     watch,
     formState: { errors },
   } = useFormContext<BorrowFormValues>();
@@ -28,30 +29,26 @@ const UserInformation = () => {
   const { data } = useGetUserProfile();
 
   const toggle = watch("step1.usedUserProfile");
-
   const idCardFile = watch("step1.idCardImageFile");
+  const idCardImageKey = watch("step1.idCardImageKey");
 
+  const isInitializedRef = useRef(false);
+
+  // Auto-fill on initial load when data is available
   useEffect(() => {
-    if (toggle && data) {
-      setValue("step1.fullName", data.fullName ?? "", { shouldDirty: true });
-      setValue("step1.studentId", data.studentId ?? "", { shouldDirty: true });
-      setValue("step1.phone", data.phone ?? "", { shouldDirty: true });
-      setValue("step1.email", data.email ?? "", { shouldDirty: true });
-      setValue("step1.educationLevel", data.educationLevel ?? "", {
-        shouldDirty: true,
-      });
-      setValue("step1.idCardImageKey", data.idCardImage ?? "");
-    } else if (!toggle && data) {
-      setValue("step1.fullName", "");
-      setValue("step1.studentId", "");
-      setValue("step1.phone", "");
-      setValue("step1.email", "");
-      setValue("step1.educationLevel", "");
-      setValue("step1.idCardImageFile", undefined);
-      setValue("step1.idCardImageKey", "");
+    if (data && !isInitializedRef.current) {
+      const currentFullName = getValues("step1.fullName");
+      if (!currentFullName) {
+        setValue("step1.fullName", data.fullName ?? "");
+        setValue("step1.studentId", data.studentId ?? "");
+        setValue("step1.phone", data.phone ?? "");
+        setValue("step1.email", data.email ?? "");
+        setValue("step1.educationLevel", data.educationLevel ?? "");
+        setValue("step1.idCardImageKey", data.idCardImage ?? "");
+      }
+      isInitializedRef.current = true;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [toggle, data]);
+  }, [data, setValue, getValues]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -61,17 +58,17 @@ const UserInformation = () => {
       setPreview({ url: url, fileName: idCardFile.name });
 
       return () => URL.revokeObjectURL(url);
-    } else if (toggle && data?.idCardImage) {
-      const fileName = data.idCardImage.split("image/");
+    } else if (idCardImageKey) {
+      const fileName = idCardImageKey.split("image/")[1] || "id-card-image";
 
       setPreview({
-        url: getPublicUrl(data.idCardImage),
-        fileName: fileName[1],
+        url: getPublicUrl(idCardImageKey),
+        fileName: fileName,
       });
     } else {
       setPreview(null);
     }
-  }, [idCardFile, data?.idCardImage, toggle]);
+  }, [idCardFile, idCardImageKey]);
 
   const triggerInputRef = () => {
     if (fileInputRef.current) {
@@ -138,16 +135,6 @@ const UserInformation = () => {
       <h1 className="text-2xl font-bold">กรอกข้อมูลผู้ยืม</h1>
 
       <Separator className="my-5" />
-      <div className="my-5 flex gap-2">
-        <Switch
-          id="userProfile"
-          checked={toggle}
-          onCheckedChange={(val) => setValue("step1.usedUserProfile", val)}
-        />
-        <label className="text-sm" htmlFor="userProfile">
-          {data ? "ใช้ข้อมูลที่บันทึกไว้" : "บันทึกข้อมูลไว้ใช้ภายหน้า"}
-        </label>
-      </div>
       <div className="grid grid-cols-2 gap-5">
         <InputForm
           control={control}
@@ -213,7 +200,9 @@ const UserInformation = () => {
         />
 
         <div className="col-span-2 flex flex-col gap-3">
-          <h3 className="text-sm font-bold">แนบรูปบัตรนักศึกษา</h3>
+          <h3 className="text-sm">
+            แนบรูปบัตรนักศึกษา <span className="text-red-500">*</span>
+          </h3>
           <span className="text-muted-foreground text-xs">
             ชื่อ-นามสกุล ผู้ขอใช้ห้อง ต้องตรงกับบนบัตรนักศึกษา
           </span>
@@ -232,7 +221,7 @@ const UserInformation = () => {
               </div>
               <p
                 onClick={() => setIsOpenPreview(true)}
-                className="text-primary max-w-40 w-fit truncate text-sm hover:cursor-pointer"
+                className="text-primary w-fit max-w-40 truncate text-sm hover:cursor-pointer"
               >
                 {preview.fileName}
               </p>
@@ -269,6 +258,22 @@ const UserInformation = () => {
               *{String(errors.step1.idCardImageFile.message)}
             </p>
           )}
+        </div>
+
+        <div className="col-span-2 flex items-center gap-2 pt-2">
+          <Checkbox
+            id="userProfile"
+            checked={Boolean(toggle)}
+            onCheckedChange={(val) =>
+              setValue("step1.usedUserProfile", Boolean(val))
+            }
+          />
+          <label
+            htmlFor="userProfile"
+            className="text-muted-foreground cursor-pointer text-sm select-none"
+          >
+            บันทึกข้อมูลนี้ไว้ในโปรไฟล์สำหรับการยืมครั้งถัดไป
+          </label>
         </div>
       </div>
       <PreviewImageModal

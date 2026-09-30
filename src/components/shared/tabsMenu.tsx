@@ -1,42 +1,83 @@
 import React from "react";
-import { Tabs, TabsList, TabsTrigger } from "../ui/tabs";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "../ui/tabs";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 
-interface TabItem {
+export interface TabItem {
   name: string;
   value: string;
-  key: string;
-  href: string;
+  key?: string;
+  href?: string;
+  badge?: React.ReactNode | number | string;
 }
 
 interface TabsMenuProps {
   tabItems: TabItem[];
   defaultValue?: string;
+  value?: string;
+  onValueChange?: (value: string) => void;
+  className?: string;
+  children?: React.ReactNode;
 }
 
-const TabsMenu = ({ tabItems, defaultValue }: TabsMenuProps) => {
+const TabsMenu = ({
+  tabItems,
+  defaultValue,
+  value,
+  onValueChange,
+  className,
+  children,
+}: TabsMenuProps) => {
   return (
-    <div className="w-full">
+    <div className={cn("w-full", className)}>
       <Tabs
         defaultValue={defaultValue || tabItems[0]?.value}
-        className="w-full border-b"
+        value={value}
+        onValueChange={onValueChange}
+        className="w-full"
       >
-        <TabsList className="relative flex-wrap -mb-px h-auto  justify-start rounded-none border-b border-slate-200 bg-transparent p-0">
-          {tabItems.map((tab) => (
-            <TabsTrigger
-              key={tab.value}
-              value={tab.value}
-              className="relative w-full rounded-none border-b-2  border-transparent bg-transparent px-5 py-3 text-sm font-medium text-slate-500 shadow-none transition-none 
-              data-[state=active]:border-b-blue-500 data-[state=active]:text-blue-600 data-[state=active]:shadow-none"
-              asChild
-            >
-              <Link href={tab.href}>{tab.name}</Link>
-            </TabsTrigger>
-          ))}
+        <TabsList className="relative -mb-px flex h-auto w-full flex-wrap justify-start rounded-none border-b border-slate-200 bg-transparent p-0">
+          {tabItems.map((tab) => {
+            const content = (
+              <span className="flex items-center gap-2">
+                {tab.name}
+                {tab.badge !== undefined && (
+                  <span className="flex size-5 items-center justify-center rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                    {tab.badge}
+                  </span>
+                )}
+              </span>
+            );
+
+            if (tab.href) {
+              return (
+                <TabsTrigger
+                  key={tab.value}
+                  value={tab.value}
+                  className="relative rounded-none border-b-2 border-transparent bg-transparent px-5 py-3 text-sm font-medium text-slate-500 shadow-none transition-none data-[state=active]:border-b-blue-500 data-[state=active]:text-blue-600 data-[state=active]:shadow-none"
+                  asChild
+                >
+                  <Link href={tab.href}>{content}</Link>
+                </TabsTrigger>
+              );
+            }
+
+            return (
+              <TabsTrigger
+                key={tab.value}
+                value={tab.value}
+                className="relative rounded-none border-b-2 border-transparent bg-transparent px-5 py-3 text-sm font-medium text-slate-500 shadow-none transition-none data-[state=active]:border-b-blue-500 data-[state=active]:text-blue-600 data-[state=active]:shadow-none"
+              >
+                {content}
+              </TabsTrigger>
+            );
+          })}
         </TabsList>
+        {children}
       </Tabs>
     </div>
   );
 };
 
+export { TabsContent };
 export default TabsMenu;
