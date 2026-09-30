@@ -138,3 +138,19 @@
     transform: translateX(100%);
   }
 }
+
+
+@keyframes ring-shrink {
+  0% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+
+  100% {
+    /* สิ้นสุด: บีบลงมาเหลือ ring หนา 2px */
+    box-shadow: 0 0 0 2px var(--primary);
+  }
+}
+
+.animate-ring-shrink {
+  animation: ring-shrink 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

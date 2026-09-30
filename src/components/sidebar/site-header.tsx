@@ -71,10 +71,9 @@ const SiteHeader = ({ user, type = "Student" }: SiteHeaderProps) => {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
                     align="end"
-                    className="h-[800px] w-[550px] space-y-5 p-5"
+                    className="h-fit w-[550px] space-y-5 p-5"
                   >
                     <h3 className="text-xl font-bold">กระเป๋าของฉัน</h3>
-                    <Separator />
                     <BagItems userId={user.id} onOpenChange={setOpenBag} />
                   </DropdownMenuContent>
                 </DropdownMenu>
