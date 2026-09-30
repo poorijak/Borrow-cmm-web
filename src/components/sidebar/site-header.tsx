@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { SidebarTrigger } from "../ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { ShoppingBag } from "lucide-react";
@@ -26,6 +26,7 @@ interface SiteHeaderProps {
 }
 
 const SiteHeader = ({ user, type = "Student" }: SiteHeaderProps) => {
+  const [openBag, setOpenBag] = useState(false);
   const { mutate: signOut } = useSignout();
 
   const { data } = useGetMyBag(user.id);
@@ -57,7 +58,7 @@ const SiteHeader = ({ user, type = "Student" }: SiteHeaderProps) => {
                 </div>
               )
             : type === "Student" && (
-                <DropdownMenu>
+                <DropdownMenu open={openBag} onOpenChange={setOpenBag}>
                   <DropdownMenuTrigger>
                     <div className="relative">
                       <ShoppingBag className="text-muted-foreground size-5" />
@@ -74,7 +75,7 @@ const SiteHeader = ({ user, type = "Student" }: SiteHeaderProps) => {
                   >
                     <h3 className="text-xl font-bold">กระเป๋าของฉัน</h3>
                     <Separator />
-                    <BagItems userId={user.id} />
+                    <BagItems userId={user.id} onOpenChange={setOpenBag} />
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}

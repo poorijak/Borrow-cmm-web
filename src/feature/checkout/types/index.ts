@@ -105,3 +105,16 @@ export interface LabBooking {
   expiresAt: string | Date;
   laboratory?: Laboratory;
 }
+
+export interface UserProfile {
+  id: string;
+  userId: string;
+  fullName?: string | null;
+  studentId?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  educationLevel?: string | null;
+  idCardImage?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}

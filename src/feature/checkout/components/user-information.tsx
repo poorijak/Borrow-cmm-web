@@ -2,18 +2,22 @@ import InputForm from "@/components/shared/form-input";
 import SelectedInput from "@/components/shared/selected-input";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { cn } from "@/lib/utils";
+import { cn, getPublicUrl } from "@/lib/utils";
 import { BorrowFormValues } from "@/schemas";
 import { Upload, X } from "lucide-react";
 import Image from "@/components/custom/image";
 import React, { useEffect, useRef, useState } from "react";
 import { Controller, useFormContext } from "react-hook-form";
+import { Switch } from "@/components/ui/switch";
+import { useGetUserProfile } from "../hooks/useCheckout";
+import PreviewImageModal from "@/components/shared/preview-image-modal";
 
 const UserInformation = () => {
   const [preview, setPreview] = useState<{
     url: string;
     fileName: string;
   } | null>(null);
+  const [isOpenPreview, setIsOpenPreview] = useState(false);
   const {
     control,
     setValue,
@@ -21,7 +25,33 @@ const UserInformation = () => {
     formState: { errors },
   } = useFormContext<BorrowFormValues>();
 
+  const { data } = useGetUserProfile();
+
+  const toggle = watch("step1.usedUserProfile");
+
   const idCardFile = watch("step1.idCardImageFile");
+
+  useEffect(() => {
+    if (toggle && data) {
+      setValue("step1.fullName", data.fullName ?? "", { shouldDirty: true });
+      setValue("step1.studentId", data.studentId ?? "", { shouldDirty: true });
+      setValue("step1.phone", data.phone ?? "", { shouldDirty: true });
+      setValue("step1.email", data.email ?? "", { shouldDirty: true });
+      setValue("step1.educationLevel", data.educationLevel ?? "", {
+        shouldDirty: true,
+      });
+      setValue("step1.idCardImageKey", data.idCardImage ?? "");
+    } else if (!toggle && data) {
+      setValue("step1.fullName", "");
+      setValue("step1.studentId", "");
+      setValue("step1.phone", "");
+      setValue("step1.email", "");
+      setValue("step1.educationLevel", "");
+      setValue("step1.idCardImageFile", undefined);
+      setValue("step1.idCardImageKey", "");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toggle, data]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -31,10 +61,17 @@ const UserInformation = () => {
       setPreview({ url: url, fileName: idCardFile.name });
 
       return () => URL.revokeObjectURL(url);
+    } else if (toggle && data?.idCardImage) {
+      const fileName = data.idCardImage.split("image/");
+
+      setPreview({
+        url: getPublicUrl(data.idCardImage),
+        fileName: fileName[1],
+      });
     } else {
       setPreview(null);
     }
-  }, [idCardFile]);
+  }, [idCardFile, data?.idCardImage, toggle]);
 
   const triggerInputRef = () => {
     if (fileInputRef.current) {
@@ -64,6 +101,7 @@ const UserInformation = () => {
       setValue("step1.idCardImageFile", undefined as any, {
         shouldDirty: true,
       });
+      setValue("step1.idCardImageKey", "", { shouldDirty: true });
       return;
     }
   };
@@ -94,10 +132,22 @@ const UserInformation = () => {
       label: "ปริญญาเอก",
     },
   ];
+
   return (
     <div className="spac-y-4">
       <h1 className="text-2xl font-bold">กรอกข้อมูลผู้ยืม</h1>
+
       <Separator className="my-5" />
+      <div className="my-5 flex gap-2">
+        <Switch
+          id="userProfile"
+          checked={toggle}
+          onCheckedChange={(val) => setValue("step1.usedUserProfile", val)}
+        />
+        <label className="text-sm" htmlFor="userProfile">
+          {data ? "ใช้ข้อมูลที่บันทึกไว้" : "บันทึกข้อมูลไว้ใช้ภายหน้า"}
+        </label>
+      </div>
       <div className="grid grid-cols-2 gap-5">
         <InputForm
           control={control}
@@ -140,8 +190,6 @@ const UserInformation = () => {
               (item) => item.label === field.value,
             );
 
-            console.log(currentValue);
-
             return (
               <div>
                 <SelectedInput
@@ -170,19 +218,27 @@ const UserInformation = () => {
             ชื่อ-นามสกุล ผู้ขอใช้ห้อง ต้องตรงกับบนบัตรนักศึกษา
           </span>
           {preview && preview.url.length > 0 ? (
-            <div className="border-border group flex w-fit items-center gap-3 rounded-md border p-3">
-              <div className="relative aspect-square size-5 rounded-md">
+            <div className="border-border group flex h-9 w-fit items-center gap-3 rounded-md border px-3">
+              <div
+                onClick={() => setIsOpenPreview(true)}
+                className="relative aspect-square size-5 overflow-hidden rounded-md hover:cursor-pointer"
+              >
                 <Image
                   src={preview.url}
                   fill
-                  className="rounded-xs object-cover"
+                  className="rounded-md object-cover"
                   alt="preview-url"
                 />
               </div>
-              <p className="text-sm">{preview.fileName}</p>
+              <p
+                onClick={() => setIsOpenPreview(true)}
+                className="text-primary max-w-40 w-fit truncate text-sm hover:cursor-pointer"
+              >
+                {preview.fileName}
+              </p>
               <X
                 onClick={handleRemoveImage}
-                className="text-muted-foreground hover:text-primary size-5 transition-colors duration-75 hover:cursor-pointer"
+                className="text-muted-foreground hover:text-primary size-4 transition-colors duration-75 hover:cursor-pointer"
               />
             </div>
           ) : (
@@ -197,7 +253,9 @@ const UserInformation = () => {
               <div
                 onClick={triggerInputRef}
                 className={cn(
-                  "text-primary border-border flex w-24 items-center justify-center gap-2 rounded-sm border p-2 text-sm hover:cursor-pointer" , errors.step1?.idCardImageFile?.message && "border-destructive text-destructive"
+                  "text-primary border-border flex h-9 w-24 items-center justify-center gap-2 rounded-md border text-sm hover:cursor-pointer",
+                  errors.step1?.idCardImageFile?.message &&
+                    "border-destructive text-destructive",
                 )}
               >
                 <Upload size={14} />
@@ -213,6 +271,11 @@ const UserInformation = () => {
           )}
         </div>
       </div>
+      <PreviewImageModal
+        open={isOpenPreview}
+        onOpenChange={setIsOpenPreview}
+        previewImageUrl={idCardFile || preview?.url}
+      />
     </div>
   );
 };

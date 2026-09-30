@@ -55,19 +55,19 @@ const EquipmentContent = ({
   const selectedSub = sp.get("category") || "all";
   const searchParam = sp.get("search") || "";
 
-  const startDate = sp.get("startDate");
-  const endDate = sp.get("endDate");
+  const bookingDate = sp.get("bookingDate") || sp.get("startDate");
+  const returnDate = sp.get("returnDate") || sp.get("endDate");
 
   const [localSearch, setLocalSearch] = useState(searchParam);
   const [debounceValue] = useDebounce({ value: localSearch, delay: 300 });
 
   const date: DateRange | undefined = useMemo(() => {
-    if (!startDate && !endDate) return undefined;
+    if (!bookingDate && !returnDate) return undefined;
     return {
-      from: startDate ? parseISO(startDate) : undefined,
-      to: endDate ? parseISO(endDate) : undefined,
+      from: bookingDate ? parseISO(bookingDate) : undefined,
+      to: returnDate ? parseISO(returnDate) : undefined,
     };
-  }, [startDate, endDate]);
+  }, [bookingDate, returnDate]);
 
   useEffect(() => {
     if (debounceValue === searchParam) return;
@@ -100,16 +100,18 @@ const EquipmentContent = ({
   const handlePickDate = (selectedDate: DateRange | undefined) => {
     const newParams = new URLSearchParams(sp.toString());
     if (selectedDate?.from) {
-      newParams.set("startDate", format(selectedDate.from, "yyyy-MM-dd"));
+      newParams.set("bookingDate", format(selectedDate.from, "yyyy-MM-dd"));
     } else {
-      newParams.delete("startDate");
+      newParams.delete("bookingDate");
     }
 
     if (selectedDate?.to) {
-      newParams.set("endDate", format(selectedDate.to, "yyyy-MM-dd"));
+      newParams.set("returnDate", format(selectedDate.to, "yyyy-MM-dd"));
     } else {
-      newParams.delete("endDate");
+      newParams.delete("returnDate");
     }
+    newParams.delete("startDate");
+    newParams.delete("endDate");
     router.push(`${pathName}?${newParams.toString()}`, { scroll: false });
   };
 
@@ -251,10 +253,8 @@ const EquipmentContent = ({
                 key={index}
                 className="relative flex h-full flex-col justify-between rounded-lg py-3 md:py-6"
               >
+                <Skeleton className="h-45 min-w-full rounded-t-md rounded-b-none -mt-3 md:-mt-6 md:h-[300px]" />
                 <CardContent className="flex flex-1 flex-col gap-3 px-3 pt-1 md:px-6">
-                  <div className="flex w-full items-center justify-center rounded-md p-5 md:mb-3">
-                    <Skeleton className="aspect-square size-36 rounded-md md:size-40" />
-                  </div>
                   <Skeleton className="h-5 w-3/4 md:h-6" />
                   <Skeleton className="h-3 w-1/2 md:h-4" />
 
@@ -277,8 +277,8 @@ const EquipmentContent = ({
                 availableQty={e.availableQty}
                 description={e.description}
                 status={e.status}
-                startDate={date?.from?.toISOString()}
-                endDate={date?.to?.toISOString()}
+                bookingDate={date?.from?.toISOString()}
+                returnDate={date?.to?.toISOString()}
               />
             ))}
       </div>
