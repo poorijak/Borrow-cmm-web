@@ -4,7 +4,8 @@ import React from "react";
 import { useGetMyBag, useSelectAllItem } from "../hooks/useMyBag";
 import { useMyBagSocket } from "../hooks/useMyBagSocket";
 import { Card } from "@/components/ui/card";
-import BagItemCard from "./bag-item-card";
+import BagItemCard, { BagItemCardSkeleton } from "./bag-item-card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ShoppingBag } from "lucide-react";
@@ -19,40 +20,63 @@ interface BagItemsProps {
 }
 
 const BagItems = ({ userId, onOpenChange }: BagItemsProps) => {
-  const { data } = useGetMyBag(userId);
-  useMyBagSocket(userId);
+  const { data, isLoading } = useGetMyBag();
+  useMyBagSocket();
 
   const equipmentItems = data?.equipmentItems ?? [];
+  const equipmentSetItems = data?.equipmentSetItems ?? [];
+  const bagEquipmentDisplay = [...equipmentItems, ...equipmentSetItems];
   const labItems = data?.labItems ?? [];
-  const isEmpty = equipmentItems.length === 0 && labItems.length === 0;
+  const isEmpty = bagEquipmentDisplay.length === 0 && labItems.length === 0;
   const { mutate: selectedAll } = useSelectAllItem();
 
   const handleSelectItemAll = (type: "lab" | "equipment") => {
-    selectedAll({
-      bagId: data?.id,
-      type,
-      userId,
-    });
+    if (type === "equipment") {
+      if (equipmentItems.length > 0) {
+        selectedAll({
+          bagId: data?.id,
+          type: "equipment",
+          userId,
+        });
+      }
+      if (equipmentSetItems.length > 0) {
+        selectedAll({
+          bagId: data?.id,
+          type: "equipmentSet",
+          userId,
+        });
+      }
+    } else {
+      selectedAll({
+        bagId: data?.id,
+        type: "lab",
+        userId,
+      });
+    }
   };
 
   const isAllSelected = (type: "lab" | "equipment") => {
     if (type === "equipment") {
-      return equipmentItems.every((item) => item.isSelected);
+      return (
+        bagEquipmentDisplay.length > 0 &&
+        bagEquipmentDisplay.every((item) => item.isSelected)
+      );
     } else {
-      return labItems.every((item) => item.isSelected);
+      return labItems.length > 0 && labItems.every((item) => item.isSelected);
     }
   };
 
-  const hasEquipment = equipmentItems.length > 0;
-  const hasLab = labItems.length > 0;
+  const hasEquipment = bagEquipmentDisplay.length > 0;
 
-  const hasSelectedEquipment = equipmentItems.filter((item) => item.isSelected);
+  const hasSelectedEquipment = bagEquipmentDisplay.filter(
+    (item) => item.isSelected,
+  );
   const hasSelectedLab = labItems.filter((item) => item.isSelected);
 
   const canNext = hasSelectedEquipment.length > 0 || hasSelectedLab.length > 0;
 
   const getSelectedCount = (type: "lab" | "equipment") => {
-    const items = type === "equipment" ? equipmentItems : labItems;
+    const items = type === "equipment" ? bagEquipmentDisplay : labItems;
     const selected = items.filter((i) => i.isSelected).length;
     return `${selected}/${items.length}`;
   };
@@ -61,7 +85,7 @@ const BagItems = ({ userId, onOpenChange }: BagItemsProps) => {
     {
       name: "อุปกรณ์",
       value: "equipment",
-      badge: equipmentItems.length,
+      badge: bagEquipmentDisplay.length,
     },
     {
       name: "ห้องปฏิบัติการ",
@@ -72,8 +96,34 @@ const BagItems = ({ userId, onOpenChange }: BagItemsProps) => {
 
   return (
     <>
-      {isEmpty ? (
-        <div className="mt-24 flex h-full w-full items-center justify-center overflow-hidden md:-mt-24">
+      {isLoading ? (
+        <div className="flex min-h-0 flex-1 flex-col gap-4">
+          <div className="flex justify-between gap-6 pt-3">
+            <Skeleton className="h-6 w-7/12" />
+            <Skeleton className="h-6 w-5/12" />
+          </div>
+          <Separator />
+          <Card className="rounded-md p-5 shadow-none">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-6 w-24" />
+                <Skeleton className="h-4 w-20" />
+              </div>
+              <ScrollArea className="h-[480px]">
+                <div className="space-y-5">
+                  {[1, 2, 3].map((i) => (
+                    <div key={i} className="mb-5 space-y-5">
+                      <BagItemCardSkeleton />
+                      <Separator />
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+            </div>
+          </Card>
+        </div>
+      ) : isEmpty ? (
+        <div className="flex h-[500px] w-full items-center justify-center overflow-hidden">
           <div className="flex size-40 flex-col items-center justify-center gap-2 rounded-full bg-slate-100 p-5">
             <ShoppingBag className="text-muted-foreground" size={50} />
             <p className="text-muted-foreground text-sm font-medium">
@@ -84,11 +134,12 @@ const BagItems = ({ userId, onOpenChange }: BagItemsProps) => {
       ) : (
         <div className="flex min-h-0 flex-1 flex-col gap-4">
           <TabsMenu
+            stretch
             tabItems={tabItems}
             defaultValue={hasEquipment ? "equipment" : "lab"}
           >
             <TabsContent value="equipment" className="mt-3">
-              {equipmentItems.length >= 1 ? (
+              {bagEquipmentDisplay.length >= 1 ? (
                 <Card className="rounded-md p-5 shadow-none">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
@@ -109,9 +160,9 @@ const BagItems = ({ userId, onOpenChange }: BagItemsProps) => {
                       </Button>
                     </div>
                     <ScrollArea className="h-[480px]">
-                      {equipmentItems.map((item) => (
+                      {bagEquipmentDisplay.map((item) => (
                         <div key={item.id} className="mb-5 space-y-5">
-                          <BagItemCard equipmentItem={item} userId={userId} />
+                          <BagItemCard equipmentItem={item} />
                           <Separator />
                         </div>
                       ))}
@@ -147,7 +198,7 @@ const BagItems = ({ userId, onOpenChange }: BagItemsProps) => {
                     <ScrollArea className="h-[480px]">
                       {labItems.map((item) => (
                         <div key={item.id} className="mb-5 space-y-5">
-                          <BagItemCard labItem={item} userId={userId} />
+                          <BagItemCard labItem={item} />
                           <Separator />
                         </div>
                       ))}
@@ -164,7 +215,7 @@ const BagItems = ({ userId, onOpenChange }: BagItemsProps) => {
 
           {canNext ? (
             <Button
-              className="w-full mt-auto"
+              className="mt-auto w-full"
               asChild
               onClick={() => onOpenChange?.(false)}
             >

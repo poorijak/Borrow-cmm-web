@@ -4,11 +4,29 @@ import {
   Briefcase,
   Building,
   Clipboard,
+  LucideIcon,
   User2,
   UserMinus,
 } from "lucide-react";
 
-export const studentService = [
+export interface SidebarSubItem {
+  title: string;
+  href: string;
+}
+
+export interface SidebarItem {
+  title: string;
+  href: string;
+  icon: LucideIcon;
+  subItems?: SidebarSubItem[];
+}
+
+export interface SidebarGroup {
+  label: string;
+  items: SidebarItem[];
+}
+
+export const studentService: SidebarGroup[] = [
   {
     label: "บริการ",
     items: [
@@ -16,6 +34,16 @@ export const studentService = [
         title: "ยืม/คืนอุปกรณ์",
         href: "/equipment",
         icon: Box,
+        subItems: [
+          {
+            title: "อุปกรณ์",
+            href: "/equipment",
+          },
+          {
+            title: "เซ็ตอุปกรณ์",
+            href: "/equipment-set",
+          },
+        ],
       },
       {
         title: "จองห้องปฏิบัติการ",
@@ -26,7 +54,7 @@ export const studentService = [
   },
 ];
 
-export const adminServices = [
+export const adminServices: SidebarGroup[] = [
   {
     label: "บริการ",
     items: [

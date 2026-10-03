@@ -12,6 +12,7 @@ export const useSignout = () => {
     onSuccess: () => {
       toast.success("ออกจากระบบสำเร็จ");
       queryClient.invalidateQueries({ queryKey: ["users"] });
+      queryClient.clear();
       router.push("/auth/signin");
     },
     onError: (err) => {

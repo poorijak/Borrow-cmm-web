@@ -9,3 +9,4 @@ export * from "@/feature/bag/types";
 export * from "@/feature/checkout/types";
 export * from "@/feature/approval/types";
 export * from "@/feature/admin/requests/types";
+export * from "@/feature/equipment-set/types";

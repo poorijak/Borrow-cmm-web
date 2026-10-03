@@ -62,7 +62,7 @@ const Stepper = ({
   };
 
   return (
-    <div className="w-full px-3 pt-5 md:px-20 md:py-15">
+    <div className="w-full px-0 pt-5 md:px-20 md:py-15">
       <div className="flex w-full items-start">
         {steps.map((item, i) => (
           <React.Fragment key={i}>
