@@ -13,7 +13,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { format, parseISO, sub } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { th } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -249,38 +249,38 @@ const EquipmentContent = ({
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {isDataLoading
           ? Array.from({ length: 8 }).map((_, index) => (
-              <Card
-                key={index}
-                className="relative flex h-full flex-col justify-between rounded-lg py-3 md:py-6"
-              >
-                <Skeleton className="-mt-3 h-45 min-w-full rounded-t-md rounded-b-none md:-mt-6 md:h-[300px]" />
-                <CardContent className="flex flex-1 flex-col gap-3 px-3 pt-1 md:px-6">
-                  <Skeleton className="h-5 w-3/4 md:h-6" />
-                  <Skeleton className="h-3 w-1/2 md:h-4" />
+            <Card
+              key={index}
+              className="relative flex h-full flex-col justify-between rounded-lg py-3 md:py-6"
+            >
+              <Skeleton className="-mt-3 h-45 min-w-full rounded-t-md rounded-b-none md:-mt-6 md:h-[300px]" />
+              <CardContent className="flex flex-1 flex-col gap-3 px-3 pt-1 md:px-6">
+                <Skeleton className="h-5 w-3/4 md:h-6" />
+                <Skeleton className="h-3 w-1/2 md:h-4" />
 
-                  <div className="mt-auto pt-3">
-                    <Separator />
-                  </div>
+                <div className="mt-auto pt-3">
+                  <Separator />
+                </div>
 
-                  <Skeleton className="h-9 w-full rounded-sm" />
-                </CardContent>
-              </Card>
-            ))
+                <Skeleton className="h-9 w-full rounded-sm" />
+              </CardContent>
+            </Card>
+          ))
           : filteredEquipments.map((e) => (
-              <EquipmentCard
-                key={e.id}
-                userId={userId}
-                id={e.id}
-                title={e.title}
-                totalStock={e.totalStock}
-                image={e.mainImage}
-                availableQty={e.availableQty}
-                description={e.description}
-                status={e.status}
-                bookingDate={date?.from?.toISOString()}
-                returnDate={date?.to?.toISOString()}
-              />
-            ))}
+            <EquipmentCard
+              key={e.id}
+              userId={userId}
+              id={e.id}
+              title={e.title}
+              totalStock={e.totalStock}
+              image={e.mainImage}
+              availableQty={e.availableQty}
+              description={e.description}
+              status={e.status}
+              bookingDate={date?.from?.toISOString()}
+              returnDate={date?.to?.toISOString()}
+            />
+          ))}
       </div>
 
       {!isDataLoading && filteredEquipments.length === 0 && (
