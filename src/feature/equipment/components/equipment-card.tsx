@@ -34,7 +34,7 @@ const EquipmentCard = ({
   availableQty,
   status,
   startDate,
-endDate,
+  endDate,
   bookingDate,
   returnDate,
 }: EquipmentCardProps) => {
@@ -70,7 +70,7 @@ endDate,
           {availableQty}/{totalStock}
         </label>
       </Badge>
-      <CardContent className="flex flex-1 flex-col gap-3 px-3 pt-1 md:px-6">
+      <CardContent className="flex flex-1 flex-col gap-3 px-3 pt-1 md:px-3">
         <div className="flex w-full items-center justify-center rounded-md p-5 md:mb-3">
           <div className="relative aspect-square size-36 md:size-40">
             <Image
