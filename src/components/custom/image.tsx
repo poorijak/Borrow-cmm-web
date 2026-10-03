@@ -42,7 +42,6 @@ const CustomImage = ({
 
     if (typeof src === "object") {
       if (src instanceof Blob) return fallbackSrc || DEFAULT_FALLBACK;
-      console.log("src", src);
       return src;
     }
 
@@ -105,7 +104,7 @@ const CustomImage = ({
         }}
       />
       {showLoadingEffect && isLoading && (
-        <div className="bg-muted absolute inset-0 overflow-hidden">
+        <div className="bg-muted absolute inset-0 overflow-hidden rounded-md">
           <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.5s_infinite] bg-linear-to-r from-transparent via-white/80"></div>
         </div>
       )}

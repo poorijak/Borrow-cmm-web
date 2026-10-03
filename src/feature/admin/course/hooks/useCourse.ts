@@ -1,6 +1,7 @@
 import api from "@/lib/axios";
 import { CourseFormValue } from "@/schemas";
-import { ActiveStatus, CourseResponse } from "@/types";
+import { ActiveStatus } from "@/common/types";
+import { CourseResponse } from "../types";
 import {
   QueryClient,
   useMutation,

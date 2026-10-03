@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { SidebarTrigger } from "../ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { ShoppingBag } from "lucide-react";
@@ -10,7 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { User } from "@/types";
+import { User } from "@/feature/users/types";
 import { cn } from "@/lib/utils";
 import { useSignout } from "@/feature/auth/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -26,9 +26,10 @@ interface SiteHeaderProps {
 }
 
 const SiteHeader = ({ user, type = "Student" }: SiteHeaderProps) => {
+  const [openBag, setOpenBag] = useState(false);
   const { mutate: signOut } = useSignout();
 
-  const { data } = useGetMyBag(user.id);
+  const { data } = useGetMyBag();
 
   const isMobile = useIsMobile();
 
@@ -57,7 +58,7 @@ const SiteHeader = ({ user, type = "Student" }: SiteHeaderProps) => {
                 </div>
               )
             : type === "Student" && (
-                <DropdownMenu>
+                <DropdownMenu open={openBag} onOpenChange={setOpenBag}>
                   <DropdownMenuTrigger>
                     <div className="relative">
                       <ShoppingBag className="text-muted-foreground size-5" />
@@ -70,11 +71,10 @@ const SiteHeader = ({ user, type = "Student" }: SiteHeaderProps) => {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
                     align="end"
-                    className="h-[800px] w-[550px] space-y-5 p-5"
+                    className="max-h-fit min-h-[550px] w-[550px] space-y-5 p-5"
                   >
                     <h3 className="text-xl font-bold">กระเป๋าของฉัน</h3>
-                    <Separator />
-                    <BagItems userId={user.id} />
+                    <BagItems onOpenChange={setOpenBag} />
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}

@@ -6,7 +6,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { cn, getPublicUrl } from "@/lib/utils";
 import { Search, X, XIcon } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   useGetEquipments,
   useGetEquipmentsInfinite,
@@ -20,7 +20,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
-import { Equipment, EquipmentInSetItem } from "@/types";
+import { Equipment } from "@/feature/equipment/types";
+import { EquipmentInSetItem } from "../types";
 import { useCategorySocket } from "../../equipmentCategory/hooks/useCategorySocket";
 import { useEquipmentSocket } from "../../equipment/hooks/useEquipmentSocket";
 
@@ -44,7 +45,7 @@ const FindEquipmentModal = ({
   const [selectedCategory, setSelectedCategory] = useState("");
 
   const [selectedEquipmentList, setSelectedEquipmentList] = useState<
-    Equipment[]
+  Equipment[]
   >([]);
 
   const {
@@ -142,7 +143,7 @@ const FindEquipmentModal = ({
               </button>
             ))}
       </div>
-      <ScrollArea className="md:min-h-0 md:flex-1 flex-none h-[400px]">
+      <ScrollArea className="h-[400px] flex-none md:min-h-0 md:flex-1">
         <div className="flex flex-col gap-4">
           {isLoading ? (
             Array.from({ length: 4 }).map((_, i) => (
@@ -250,11 +251,7 @@ const FindEquipmentModal = ({
 
   if (isMobile) {
     return (
-      <Modal
-        title="ค้นหาอุปกรณ์"
-        open={open}
-        onOpenChange={onOpenChange}
-      >
+      <Modal title="ค้นหาอุปกรณ์" open={open} onOpenChange={onOpenChange}>
         <div className="flex flex-col">{findEquipmentContent}</div>
       </Modal>
     );

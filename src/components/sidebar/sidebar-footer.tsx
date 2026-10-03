@@ -2,7 +2,7 @@
 
 import React from "react";
 import { SidebarFooter, SidebarMenu, SidebarMenuItem } from "../ui/sidebar";
-import { User } from "@/types";
+import { User } from "@/feature/users/types";
 import { Button } from "../ui/button";
 import { Home, LogOut } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";

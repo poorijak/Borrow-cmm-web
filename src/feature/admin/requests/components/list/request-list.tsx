@@ -5,10 +5,9 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ColumnDef } from "@tanstack/react-table";
 import {
   BorrowRequestTableItem,
-  EquipmentStatus,
-  LabStatus,
   RequestQueryType,
-} from "@/types";
+} from "../../types";
+import { EquipmentStatus, LabStatus } from "@/feature/checkout/types";
 import {
   useGetAllCourse,
   useGetInstructors,

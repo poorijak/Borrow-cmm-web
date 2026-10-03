@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { TriangleAlert } from "lucide-react";
 import React, { useEffect } from "react";
 import SubmitBtn from "@/components/shared/submit-btn";
-import { EquipmentSet } from "@/types";
+import { EquipmentSet } from "../types";
 import { useDeleteEquipmentSet } from "../hooks/useEquipmentSet";
 
 type DeleteEquipmentSetProps = {

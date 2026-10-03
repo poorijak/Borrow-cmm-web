@@ -4,7 +4,7 @@ import { io, Socket } from "socket.io-client";
 
 const SOCKET_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
-export const useMyBagSocket = (userId?: string) => {
+export const useMyBagSocket = () => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -19,11 +19,11 @@ export const useMyBagSocket = (userId?: string) => {
     socket.on("bag:updated", (data) => {
       console.log("Realtime bag update received:", data);
 
-      queryClient.invalidateQueries({ queryKey: ["bag", userId] });
+      queryClient.invalidateQueries({ queryKey: ["bag"] });
     });
 
     return () => {
       socket.disconnect();
     };
-  }, [queryClient, userId]);
+  }, [queryClient]);
 };

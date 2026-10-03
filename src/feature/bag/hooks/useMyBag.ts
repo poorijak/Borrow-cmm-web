@@ -1,5 +1,6 @@
 import api from "@/lib/axios";
-import { BorrowBag, LaboratorySortType } from "@/types";
+import { BorrowBag } from "../types";
+import { LaboratorySortType } from "@/common/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -7,36 +8,38 @@ type UpdateBageCount = {
   itemId?: string;
   action?: "inc" | "dec";
   userId?: string;
-  type?: "lab" | "equipment";
+  type?: "lab" | "equipment" | "equipmentSet";
 };
 
 type SelectedBagItems = {
   itemId?: string;
   bagId?: string;
-  type: "lab" | "equipment";
+  type: "lab" | "equipment" | "equipmentSet";
   userId?: string;
 };
 
 const recalcTotal = (
   equipmentItems: BorrowBag["equipmentItems"],
   labItems: BorrowBag["labItems"],
+  equipmentSetItems: BorrowBag["equipmentSetItems"] = [],
 ) => {
   const equipmentSum = equipmentItems.reduce(
     (sum, item) => sum + item.itemCount,
     0,
   );
+  const setSum = equipmentSetItems?.length || 0;
 
   return {
-    totalQty: equipmentSum + labItems.length,
-    itemCount: equipmentItems.length + labItems.length,
+    totalQty: equipmentSum + labItems.length + setSum,
+    itemCount: equipmentItems.length + labItems.length + setSum,
   };
 };
 
-export const useGetMyBag = (userId?: string) => {
+export const useGetMyBag = (_userId?: string) => {
   return useQuery({
-    queryKey: ["bag", userId],
+    queryKey: ["bag"],
     queryFn: async () => {
-      const { data } = await api.get<BorrowBag>(`/bag/${userId}`);
+      const { data } = await api.get<BorrowBag>("/bag/me");
       return data;
     },
   });
@@ -47,10 +50,12 @@ export const useAddToBag = () => {
 
   return useMutation({
     mutationFn: async (payload: {
-      userId: string;
+      userId?: string;
       equipmentId?: string;
+      equipmentSetId?: string;
       labId?: string;
-      date?: string;
+      startDate?: string;
+      endDate?: string;
       slot?: LaboratorySortType;
     }) => {
       const { data } = await api.post<BorrowBag>("/bag/addToBag", payload);
@@ -60,9 +65,11 @@ export const useAddToBag = () => {
       toast.success(
         v.equipmentId
           ? "เพิ่มอุปกรณ์ลงในกระเป๋า!"
-          : "เพิ่มห้องปฏิบัติการใหม่ลงในกระเป๋า!",
+          : v.equipmentSetId
+            ? "เพิ่มเซ็ตอุปกรณ์ลงในกระเป๋า"
+            : "เพิ่มห้องปฏิบัติการใหม่ลงในกระเป๋า!",
       );
-      queryClient.invalidateQueries({ queryKey: ["bag", v.userId] });
+      queryClient.invalidateQueries({ queryKey: ["bag"] });
     },
     onError: (err) => {
       toast.error(err.message || "เกิดข้อผิดพลาด");
@@ -78,10 +85,7 @@ export const useUpdateItemCount = () => {
     Error,
     UpdateBageCount,
     {
-      prevBagItem: [
-        queryKey: readonly unknown[],
-        data: BorrowBag | undefined,
-      ][];
+      prevBagItem?: BorrowBag;
     }
   >({
     mutationFn: async (params) => {
@@ -93,32 +97,32 @@ export const useUpdateItemCount = () => {
 
       return data;
     },
-    onMutate: async (variable, context) => {
-      await queryClient.cancelQueries({ queryKey: ["bag", variable.userId] });
+    onMutate: async (variable) => {
+      await queryClient.cancelQueries({ queryKey: ["bag"] });
 
-      const prevBagItem = queryClient.getQueriesData<BorrowBag>({
-        queryKey: ["bag", variable.userId],
-      });
+      const prevBagItem = queryClient.getQueryData<BorrowBag>(["bag"]);
 
       queryClient.setQueryData<BorrowBag>(
-        ["bag", variable.userId],
+        ["bag"],
         (oldData: BorrowBag | undefined) => {
           if (!oldData) return oldData;
 
-          const equipmentItems = oldData.equipmentItems
-            .map((item) => {
-              if (item.id !== variable.itemId) return item;
+          const equipmentItems = oldData.equipmentItems.map((item) => {
+            if (item.id !== variable.itemId) return item;
 
-              const newCount =
-                variable.action === "inc"
-                  ? item.itemCount + 1
-                  : item.itemCount - 1;
+            const newCount =
+              variable.action === "inc"
+                ? item.itemCount + 1
+                : Math.max(1, item.itemCount - 1);
 
-              return { ...item, itemCount: newCount };
-            })
-            .filter((Item) => Item.itemCount > 0);
+            return { ...item, itemCount: newCount };
+          });
 
-          const totals = recalcTotal(equipmentItems, oldData.labItems);
+          const totals = recalcTotal(
+            equipmentItems,
+            oldData.labItems,
+            oldData.equipmentSetItems,
+          );
 
           return {
             ...oldData,
@@ -129,18 +133,15 @@ export const useUpdateItemCount = () => {
       );
       return { prevBagItem };
     },
-    onError: (err, variables, context) => {
+    onError: (err, _variables, context) => {
       if (context?.prevBagItem) {
-        queryClient.setQueryData(
-          ["bag", variables.userId],
-          context.prevBagItem,
-        );
+        queryClient.setQueryData(["bag"], context.prevBagItem);
       }
       toast.error(err.message || "เกิดข้อผิดพลาด");
     },
 
-    onSettled: (variable) => {
-      queryClient.invalidateQueries({ queryKey: ["bag", variable.userId] });
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["bag"] });
     },
   });
 };
@@ -153,31 +154,30 @@ export const useDeleteBagItem = () => {
     Error,
     UpdateBageCount,
     {
-      prevBagItem: [
-        queryKey: readonly unknown[],
-        data: BorrowBag | undefined,
-      ][];
+      prevBagItem?: BorrowBag;
     }
   >({
     mutationFn: async (param) => {
       const { type, itemId } = param;
 
-      const { data } =
+      const endpoint =
         type === "lab"
-          ? await api.delete(`/bag/lab/${itemId}`)
-          : await api.delete(`/bag/equipment/${itemId}`);
+          ? `/bag/lab/${itemId}`
+          : type === "equipmentSet"
+            ? `/bag/set/${itemId}`
+            : `/bag/equipment/${itemId}`;
+
+      const { data } = await api.delete(endpoint);
 
       return data;
     },
-    onMutate: async (variables, context) => {
-      await queryClient.cancelQueries({ queryKey: ["bag", variables.userId] });
+    onMutate: async (variables) => {
+      await queryClient.cancelQueries({ queryKey: ["bag"] });
 
-      const prevBagItem = queryClient.getQueriesData<BorrowBag>({
-        queryKey: ["bag", variables.userId],
-      });
+      const prevBagItem = queryClient.getQueryData<BorrowBag>(["bag"]);
 
       queryClient.setQueryData<BorrowBag>(
-        ["bag", variables.userId],
+        ["bag"],
         (oldData: BorrowBag | undefined) => {
           if (!oldData) return oldData;
 
@@ -186,11 +186,33 @@ export const useDeleteBagItem = () => {
               return item.id !== variables.itemId;
             });
 
-            const totals = recalcTotal(equipmentItems, oldData.labItems);
+            const totals = recalcTotal(
+              equipmentItems,
+              oldData.labItems,
+              oldData.equipmentSetItems,
+            );
 
             return {
               ...oldData,
               equipmentItems,
+              ...totals,
+            };
+          } else if (variables.type === "equipmentSet") {
+            const equipmentSetItems = (oldData.equipmentSetItems ?? []).filter(
+              (item) => {
+                return item.id !== variables.itemId;
+              },
+            );
+
+            const totals = recalcTotal(
+              oldData.equipmentItems,
+              oldData.labItems,
+              equipmentSetItems,
+            );
+
+            return {
+              ...oldData,
+              equipmentSetItems,
               ...totals,
             };
           } else {
@@ -198,7 +220,11 @@ export const useDeleteBagItem = () => {
               return item.id !== variables.itemId;
             });
 
-            const totals = recalcTotal(oldData.equipmentItems, labItems);
+            const totals = recalcTotal(
+              oldData.equipmentItems,
+              labItems,
+              oldData.equipmentSetItems,
+            );
 
             return {
               ...oldData,
@@ -211,12 +237,9 @@ export const useDeleteBagItem = () => {
 
       return { prevBagItem };
     },
-    onError: (err, variables, context) => {
+    onError: (err, _variables, context) => {
       if (context?.prevBagItem) {
-        queryClient.setQueryData(
-          ["bag", variables.userId],
-          context.prevBagItem,
-        );
+        queryClient.setQueryData(["bag"], context.prevBagItem);
       }
       toast.error(err.message || "เกิดข้อผิดพลาด");
     },
@@ -238,18 +261,15 @@ export const useSelectItem = () => {
         const { data } = await api.patch(`/bag/${type}/${itemId}/select`);
         return data;
       },
-      onMutate: async (variables, context) => {
+      onMutate: async (variables) => {
         await queryClient.cancelQueries({
-          queryKey: ["bag", variables.userId],
+          queryKey: ["bag"],
         });
 
-        const prevBagItem = queryClient.getQueryData<BorrowBag>([
-          "bag",
-          variables.userId,
-        ]);
+        const prevBagItem = queryClient.getQueryData<BorrowBag>(["bag"]);
 
         queryClient.setQueryData<BorrowBag>(
-          ["bag", variables.userId],
+          ["bag"],
           (oldData: BorrowBag | undefined) => {
             if (!oldData) return oldData;
 
@@ -257,6 +277,17 @@ export const useSelectItem = () => {
               return {
                 ...oldData,
                 equipmentItems: oldData.equipmentItems.map((item) =>
+                  item.id === variables.itemId
+                    ? { ...item, isSelected: !item.isSelected }
+                    : item,
+                ),
+              };
+            }
+
+            if (variables.type === "equipmentSet") {
+              return {
+                ...oldData,
+                equipmentSetItems: (oldData.equipmentSetItems ?? []).map((item) =>
                   item.id === variables.itemId
                     ? { ...item, isSelected: !item.isSelected }
                     : item,
@@ -281,18 +312,15 @@ export const useSelectItem = () => {
 
         return { prevBagItem };
       },
-      onError: (err, variables, context) => {
+      onError: (err, _variables, context) => {
         if (context?.prevBagItem) {
-          queryClient.setQueryData(
-            ["bag", variables.userId],
-            context.prevBagItem,
-          );
+          queryClient.setQueryData(["bag"], context.prevBagItem);
         }
         toast.error(err.message || "เกิดข้อผิดพลาด");
       },
 
-      onSettled: (variable) => {
-        queryClient.invalidateQueries({ queryKey: ["bag", variable.userId] });
+      onSettled: () => {
+        queryClient.invalidateQueries({ queryKey: ["bag"] });
       },
     },
   );
@@ -309,20 +337,15 @@ export const useSelectAllItem = () => {
         const { data } = await api.patch(`/bag/${type}/${bagId}/select-all`);
         return data;
       },
-      onMutate: async (variables, context) => {
+      onMutate: async (variables) => {
         await queryClient.cancelQueries({
-          queryKey: ["bag", variables.userId],
+          queryKey: ["bag"],
         });
 
-        console.log(variables);
-
-        const prevBagItem = queryClient.getQueryData<BorrowBag>([
-          "bag",
-          variables.userId,
-        ]);
+        const prevBagItem = queryClient.getQueryData<BorrowBag>(["bag"]);
 
         queryClient.setQueryData<BorrowBag>(
-          ["bag", variables.userId],
+          ["bag"],
           (oldData: BorrowBag | undefined) => {
             if (!oldData) return oldData;
 
@@ -337,6 +360,22 @@ export const useSelectAllItem = () => {
                   ...item,
                   isSelected: !allSelected,
                 })),
+              };
+            }
+
+            if (variables.type === "equipmentSet") {
+              const allSelected = (oldData.equipmentSetItems ?? []).every(
+                (item) => item.isSelected,
+              );
+
+              return {
+                ...oldData,
+                equipmentSetItems: (oldData.equipmentSetItems ?? []).map(
+                  (item) => ({
+                    ...item,
+                    isSelected: !allSelected,
+                  }),
+                ),
               };
             }
 
@@ -360,18 +399,15 @@ export const useSelectAllItem = () => {
 
         return { prevBagItem };
       },
-      onError: (err, variables, context) => {
+      onError: (err, _variables, context) => {
         if (context?.prevBagItem) {
-          queryClient.setQueryData(
-            ["bag", variables.userId],
-            context.prevBagItem,
-          );
+          queryClient.setQueryData(["bag"], context.prevBagItem);
         }
         toast.error(err.message || "เกิดข้อผิดพลาด");
       },
 
-      onSettled: (variable) => {
-        queryClient.invalidateQueries({ queryKey: ["bag", variable.userId] });
+      onSettled: () => {
+        queryClient.invalidateQueries({ queryKey: ["bag"] });
       },
     },
   );

@@ -1,6 +1,6 @@
 import CategoriesList from "@/feature/admin/equipmentCategory/components/categoies-list";
 import CategoryHeader from "@/feature/admin/equipmentCategory/components/category-header";
-import { ActiveStatus } from "@/types";
+import { ActiveStatus } from "@/common/types";
 import React from "react";
 
 interface CateogoriesPageProps {

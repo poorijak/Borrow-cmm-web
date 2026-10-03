@@ -17,10 +17,24 @@ const EquipmentSection = () => {
               src="/images/cmm/Equipment_cate.webp"
               fill
               unoptimized
-              className="object-contain transition-transform duration-200 group-hover:scale-110" // ใช้ object-cover ถ้าอยากให้รูปเต็มพื้นที่โดยไม่สนสัดส่วน
+              className="object-contain transition-transform duration-200 group-hover:scale-110"
             />
             <h2 className="absolute bottom-2 left-5 text-lg font-bold">
               ยืมอุปกรณ์
+            </h2>
+          </Link>
+        </div>
+        <div className="group relative aspect-square h-48 w-full cursor-pointer overflow-hidden rounded-lg border md:w-[450px]">
+          <Link href="/equipment-set">
+            <Image
+              alt="Preview-category"
+              src="/images/cmm/SET_PHOTO_1.webp"
+              fill
+              unoptimized
+              className="object-contain scale-80 transition-transform duration-200 group-hover:scale-90"
+            />
+            <h2 className="absolute bottom-2 left-5 text-lg font-bold text-white mix-blend-difference">
+              ยืมเซ็ตอุปกรณ์
             </h2>
           </Link>
         </div>

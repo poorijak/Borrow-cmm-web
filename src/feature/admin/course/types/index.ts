@@ -1,4 +1,4 @@
-import { ActiveStatus } from "./status";
+import { ActiveStatus } from "@/common/types";
 
 export interface Course {
   id: string;

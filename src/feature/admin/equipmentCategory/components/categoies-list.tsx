@@ -3,7 +3,8 @@
 import TabsMenu from "@/components/shared/tabsMenu";
 import React, { useState } from "react";
 import { useGetCategories, useUpdateStatus } from "../hooks/useCategory";
-import { ActiveStatus, Categories } from "@/types";
+import { ActiveStatus } from "@/common/types";
+import { Categories } from "../types";
 import Image from "@/components/custom/image";
 import { getPublicUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,7 @@ interface CategoriesListProps {
 }
 
 const CategoriesList = ({ status, page }: CategoriesListProps) => {
-  const { data } = useGetCategories(page, undefined, status);
+  const { data, isLoading } = useGetCategories(page, undefined, status);
   useCategorySocket();
   const [isModalUpsertOpen, setIsModalUpsertOpen] = useState(false);
   const [isDeleteModal, setIsDeleteModal] = useState(false);
@@ -120,6 +121,7 @@ const CategoriesList = ({ status, page }: CategoriesListProps) => {
     {
       accessorKey: "equipmentCount",
       header: () => <div className="text-center">จำนวนอุปกรณ์</div>,
+      meta: { align: "center" },
       size: 50,
       cell: ({ row }) => {
         return <div className="text-center">{row.original.equipmentCount}</div>;
@@ -229,7 +231,12 @@ const CategoriesList = ({ status, page }: CategoriesListProps) => {
   return (
     <div className="space-y-5">
       <TabsMenu tabItems={tabs} />
-      <DataTable columns={columns} data={categories} searchbar={false} />
+      <DataTable
+        columns={columns}
+        data={categories}
+        searchbar={false}
+        isLoading={isLoading}
+      />
       <Pagination
         page={page}
         total={meta?.total}

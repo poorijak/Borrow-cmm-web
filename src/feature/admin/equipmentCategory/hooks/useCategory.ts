@@ -7,7 +7,8 @@ import {
 import { upsertCategory } from "../server/category";
 import { toast } from "sonner";
 import { CategoryFormValue } from "@/schemas";
-import { ActiveStatus, CategoriesResponse } from "@/types";
+import { ActiveStatus } from "@/common/types";
+import { CategoriesResponse } from "../types";
 import api from "@/lib/axios";
 import { number } from "zod";
 

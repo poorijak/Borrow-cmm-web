@@ -4,7 +4,7 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { useAddToBag } from "@/feature/bag/hooks/useMyBag";
 import { getPublicUrl } from "@/lib/utils";
-import { ActiveStatus } from "@/types";
+import { ActiveStatus } from "@/common/types";
 import Image from "@/components/custom/image";
 import React from "react";
 import { useSearchParams } from "next/navigation";
@@ -18,6 +18,10 @@ interface EquipmentCardProps {
   totalStock: number;
   availableQty: number;
   status: ActiveStatus;
+  startDate?: string;
+  endDate?: string;
+  bookingDate?: string;
+  returnDate?: string;
 }
 
 const EquipmentCard = ({
@@ -29,39 +33,52 @@ const EquipmentCard = ({
   totalStock,
   availableQty,
   status,
+  startDate,
+endDate,
+  bookingDate,
+  returnDate,
 }: EquipmentCardProps) => {
   const { mutate, isPending } = useAddToBag();
-  const sp = useSearchParams();
-  const startDate = sp.get("startDate");
-  const endDate = sp.get("endDate");
+
+  const finalStartDate = bookingDate || startDate;
+  const finalEndDate = returnDate || endDate;
 
   const handleAddToBag = () => {
     mutate({
       userId,
       equipmentId: id,
+      startDate: finalStartDate,
+      endDate: finalEndDate,
     });
   };
 
-  const isMissingDate = !startDate || !endDate;
-  const disable = status === "inactive" || totalStock <= 0 || isPending || isMissingDate;
+  const isMissingDate = !finalStartDate || !finalEndDate;
+  const disable =
+    status === "inactive" || totalStock <= 0 || isPending || isMissingDate;
+
+  const getButtonText = () => {
+    if (status === "inactive" && totalStock <= 0) return "ไม่พร้อมใช้งาน";
+    if (isMissingDate) return "กรุณาเลือกวันใช้งาน";
+
+    return "ใส่กระเป๋า";
+  };
 
   return (
-    <Card className="relative flex h-full flex-col justify-between rounded-lg">
-      <Badge className="absolute right-3 top-3 z-10 rounded-sm px-3 py-1">
+    <Card className="relative flex h-full flex-col justify-between rounded-lg py-3 shadow-none md:py-6">
+      <Badge className="absolute top-3 right-3 z-10 rounded-sm px-3 py-1">
         <label className="flex items-center gap-2 text-xs text-white">
-          <span className="hidden text-white/85 md:flex">จำนวนคงเหลือ</span>{" "}
           {availableQty}/{totalStock}
         </label>
       </Badge>
       <CardContent className="flex flex-1 flex-col gap-3 px-3 pt-1 md:px-6">
-        <div className="bg-primary/5 mb-1 flex w-full items-center justify-center rounded-md p-5 md:mb-3">
-          <div className="relative aspect-square size-28 md:size-40">
+        <div className="flex w-full items-center justify-center rounded-md p-5 md:mb-3">
+          <div className="relative aspect-square size-36 md:size-40">
             <Image
               src={getPublicUrl(image)}
               fill
               alt="Preview Equipment"
-              className="object-cover"
-              sizes="(max-width: 768px) 50vw, (max-width: 1024px) 25vw, 20vw"
+              className="object-contain"
+              sizes="(max-width: 768px) 60vw, (max-width: 1024px) 25vw, 20vw"
             />
           </div>
         </div>
@@ -73,21 +90,15 @@ const EquipmentCard = ({
         <div className="mt-auto pt-3">
           <Separator />
         </div>
-      </CardContent>
 
-      <CardFooter>
         <Button
           className="w-full rounded-sm"
           disabled={disable}
           onClick={handleAddToBag}
         >
-          {status === "inactive" || totalStock <= 0
-            ? "ไม่พร้อมใช้งาน"
-            : isMissingDate
-            ? "กรุณาเลือกวันใช้งาน"
-            : "ใส่กระเป๋า"}
+          {getButtonText()}
         </Button>
-      </CardFooter>
+      </CardContent>
     </Card>
   );
 };

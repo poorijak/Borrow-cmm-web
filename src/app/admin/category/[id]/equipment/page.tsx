@@ -4,7 +4,7 @@ import EquipmentList from "@/feature/admin/equipment/components/equipment-list";
 import SubCategoryForm from "@/feature/admin/subCategory/components/sub-category-form";
 import SubCategoryList from "@/feature/admin/subCategory/components/sub-category-list";
 import SubHeader from "@/feature/admin/subCategory/components/sub-header";
-import { ActiveStatus } from "@/types";
+import { ActiveStatus } from "@/common/types";
 import React from "react";
 
 interface CategoryDetailPageProps {

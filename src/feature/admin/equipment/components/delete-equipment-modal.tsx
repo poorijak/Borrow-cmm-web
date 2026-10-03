@@ -4,7 +4,7 @@ import { TriangleAlert } from "lucide-react";
 import React, { useEffect } from "react";
 import SubmitBtn from "@/components/shared/submit-btn";
 import { useDeleteEquipment } from "../hooks/useEquipment";
-import { Equipment } from "@/types";
+import { Equipment } from "@/feature/equipment/types";
 
 type DeleteEquipmentProps = {
   open: boolean;
