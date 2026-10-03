@@ -141,7 +141,7 @@ const UserInformation = () => {
           name="step1.fullName"
           label="ชื่อ-นามสกุล"
           required
-          className="col-span-1"
+          className="col-span-2 md:col-span-1"
           placeholder="สมชาย ใจดี"
         />
         <InputForm
@@ -149,7 +149,7 @@ const UserInformation = () => {
           name="step1.studentId"
           label="รหัสนักศึกษา"
           required
-          className="col-span-1"
+          className="col-span-2 md:col-span-1"
           placeholder="66080xxx"
         />
         <InputForm
@@ -157,7 +157,7 @@ const UserInformation = () => {
           name="step1.phone"
           label="เบอร์โทรศัพท์"
           required
-          className="col-span-1"
+          className="col-span-2 md:col-span-1"
           placeholder="081-xxx-xxxx"
         />
         <InputForm
@@ -165,7 +165,7 @@ const UserInformation = () => {
           name="step1.email"
           label="อีเมลล์"
           required
-          className="col-span-1"
+          className="col-span-2 md:col-span-1"
           placeholder="example@mail.kmutt.ac.th"
         />
 
@@ -178,8 +178,9 @@ const UserInformation = () => {
             );
 
             return (
-              <div>
+              <div className="col-span-2">
                 <SelectedInput
+                  require
                   data={educationLevels}
                   placeholder="เลือกชั้นปี"
                   renderLabel={(item) => item.label}

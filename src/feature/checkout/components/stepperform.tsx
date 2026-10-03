@@ -16,51 +16,58 @@ import { useMutateCheckout } from "../hooks/useCheckout";
 import SubmitBtn from "@/components/shared/submit-btn";
 import { Icon } from "@iconify/react";
 import Link from "next/link";
+import { dataTagErrorSymbol } from "@tanstack/react-query";
 
 interface StepperFormProps {
   user: User | null;
 }
 
+const initialStep1Values = {
+  fullName: "",
+  studentId: "",
+  phone: "",
+  email: "",
+  educationLevel: "",
+  idCardImageFile: undefined,
+  usedUserProfile: true,
+};
+
+const initialStep2Values = {
+  subjectId: "",
+  teacherId: "",
+  purpose: "",
+  additionalItems: "",
+  borrowRange: {
+    from: undefined,
+    to: undefined,
+  },
+};
+
+const initialStep3Values = {
+  subjectId: "",
+  teacherId: "",
+  usageDetails: "",
+  memberNames: "",
+};
+
 const StepperForm = ({ user }: StepperFormProps) => {
   const [activeStep, setActiveStep] = useState(0);
-  const { data: borrowBag } = useGetMyBag(user?.id);
+  const { data: borrowBag } = useGetMyBag();
+
+  console.log(borrowBag);
+
   const { mutate, isPending } = useMutateCheckout();
 
   const hasEquipment =
     (borrowBag?.equipmentItems?.filter((equipment) => equipment.isSelected)
-      .length ?? 0) > 0;
+      .length ?? 0) > 0 ||
+    (borrowBag?.equipmentSetItems.filter((set) => set.isAvailable).length ??
+      0) > 0;
+
   const hasLab =
     (borrowBag?.labItems?.filter((lab) => lab.isSelected).length ?? 0) > 0;
 
   const isEmpty = !hasEquipment && !hasLab;
-
-  const initialStep1Values = {
-    fullName: "",
-    studentId: "",
-    phone: "",
-    email: "",
-    educationLevel: "",
-    idCardImageFile: undefined,
-    usedUserProfile: true,
-  };
-
-  const initialStep2Values = {
-    subjectId: "",
-    teacherId: "",
-    purpose: "",
-    additionalItems: "",
-    borrowRange: {
-      from: undefined,
-      to: undefined,
-    },
-  };
-
-  const initialStep3Values = {
-    subjectId: "",
-    teacherId: "",
-    usageDetails: "",
-    memberNames: "",
-  };
 
   const form = useForm<BorrowFormValues>({
     resolver: zodResolver(borrowFormSchema),
@@ -78,7 +85,16 @@ const StepperForm = ({ user }: StepperFormProps) => {
     if (hasLab && !form.getValues("lab")) {
       form.setValue("lab", initialStep3Values);
     }
-  }, [hasEquipment, hasLab, initialStep2Values, initialStep3Values, form]);
+  }, [hasEquipment, hasLab, form]);
+
+  const equipmentItems = borrowBag?.equipmentItems.filter(
+    (item) => item.isSelected,
+  );
+  const equipmentSets = borrowBag?.equipmentSetItems.filter(
+    (item) => item.isSelected && item.isAvailable,
+  );
+
+  const labItems = borrowBag?.labItems.filter((lab) => lab.isSelected);
 
   const steps = [
     {
@@ -92,7 +108,10 @@ const StepperForm = ({ user }: StepperFormProps) => {
             id: "equipment" as const,
             title: "ยืมอุปกรณ์",
             content: (
-              <BorrowInformation equipmentItem={borrowBag?.equipmentItems} />
+              <BorrowInformation
+                equipmentItem={equipmentItems}
+                equipmemntSetItem={equipmentSets}
+              />
             ),
           },
         ]
@@ -102,7 +121,7 @@ const StepperForm = ({ user }: StepperFormProps) => {
           {
             id: "lab" as const,
             title: "จองห้องปฏิบัติการ",
-            content: <BorrowInformation labItem={borrowBag?.labItems} />,
+            content: <BorrowInformation labItem={labItems} />,
           },
         ]
       : []),
@@ -191,6 +210,7 @@ const StepperForm = ({ user }: StepperFormProps) => {
                 disabled={activeStep === 0}
                 size="lg"
                 onClick={handlePrevState}
+                variant="outline"
               >
                 <ArrowLeft /> ย้อนกลับ
               </Button>

@@ -29,7 +29,7 @@ const SiteHeader = ({ user, type = "Student" }: SiteHeaderProps) => {
   const [openBag, setOpenBag] = useState(false);
   const { mutate: signOut } = useSignout();
 
-  const { data } = useGetMyBag(user.id);
+  const { data } = useGetMyBag();
 
   const isMobile = useIsMobile();
 
@@ -71,10 +71,10 @@ const SiteHeader = ({ user, type = "Student" }: SiteHeaderProps) => {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
                     align="end"
-                    className="h-fit w-[550px] space-y-5 p-5"
+                    className="max-h-fit min-h-[550px] w-[550px] space-y-5 p-5"
                   >
                     <h3 className="text-xl font-bold">กระเป๋าของฉัน</h3>
-                    <BagItems userId={user.id} onOpenChange={setOpenBag} />
+                    <BagItems onOpenChange={setOpenBag} />
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}

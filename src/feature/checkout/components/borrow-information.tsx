@@ -27,23 +27,32 @@ import { format } from "date-fns";
 import { th } from "date-fns/locale";
 import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { BagEquipmentItem, BagLabItem } from "@/feature/bag/types";
+import {
+  BagEquipmentItem,
+  BagEquipmentSetItem,
+  BagLabItem,
+} from "@/feature/bag/types";
 import { cn, getPublicUrl } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface BorrowInformationProps {
   equipmentItem?: BagEquipmentItem[];
+  equipmemntSetItem?: BagEquipmentSetItem[];
   labItem?: BagLabItem[];
 }
 
 const BorrowInformation = ({
   equipmentItem,
   labItem,
+  equipmemntSetItem,
 }: BorrowInformationProps) => {
   const { control } = useFormContext<BorrowFormValues>();
 
   const isLabInfo = labItem && labItem.length > 0;
   const isEquipmentInfo = equipmentItem && equipmentItem.length > 0;
+  const isSet = equipmemntSetItem && equipmemntSetItem.length > 0;
+
+  console.log(isSet);
 
   const { data: courseData } = useGetCourse();
 
@@ -234,6 +243,39 @@ const BorrowInformation = ({
                       <Separator />
                     </div>
                   ))}
+
+              {isSet &&
+                equipmemntSetItem.map((setItem, i) => (
+                  <div key={setItem.id} className="flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-5">
+                        <p>{(equipmentItem?.length ?? 0) + i + 1}</p>
+                        <div className="relative aspect-square size-12 rounded-sm bg-slate-100">
+                          <Image
+                            src={getPublicUrl(setItem.equipmentSet?.mainImage)}
+                            alt="Set preview"
+                            fill
+                            className="rounded-sm object-cover"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <p className="text-sm font-bold md:text-base">
+                            {setItem.equipmentSet?.title}
+                            <span className="text-muted-foreground ml-1 text-xs">
+                              (ชุด)
+                            </span>
+                          </p>
+                          <p className="text-muted-foreground text-xs">
+                            {setItem.equipmentSet?.equipmentSetItems?.length}{" "}
+                            รายการในชุด
+                          </p>
+                        </div>
+                      </div>
+                      <p className="shrink-0">x {setItem.itemCount}</p>
+                    </div>
+                    <Separator />
+                  </div>
+                ))}
 
               {isLabInfo &&
                 labItem?.map(({ id, laboratory, ...labItem }, index) => (

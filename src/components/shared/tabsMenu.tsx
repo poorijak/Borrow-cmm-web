@@ -16,6 +16,7 @@ interface TabsMenuProps {
   defaultValue?: string;
   value?: string;
   onValueChange?: (value: string) => void;
+  stretch?: boolean;
   className?: string;
   children?: React.ReactNode;
 }
@@ -27,6 +28,7 @@ const TabsMenu = ({
   onValueChange,
   className,
   children,
+  stretch = false,
 }: TabsMenuProps) => {
   return (
     <div className={cn("w-full", className)}>
@@ -36,43 +38,50 @@ const TabsMenu = ({
         onValueChange={onValueChange}
         className="w-full"
       >
-        <TabsList className="relative -mb-px flex h-auto w-full flex-wrap justify-start rounded-none border-b border-slate-200 bg-transparent p-0">
-          {tabItems.map((tab) => {
-            const content = (
-              <span className="flex items-center gap-2">
-                {tab.name}
-                {tab.badge !== undefined && (
-                  <span className="flex size-5 items-center justify-center rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
-                    {tab.badge}
-                  </span>
-                )}
-              </span>
-            );
+        <div className="w-full border-b">
+          <TabsList
+            className={cn(
+              "relative -mb-px flex h-auto flex-wrap justify-start rounded-none bg-transparent p-0",
+              stretch && "w-full",
+            )}
+          >
+            {tabItems.map((tab) => {
+              const content = (
+                <span className="flex items-center gap-2">
+                  {tab.name}
+                  {tab.badge !== undefined && (
+                    <span className="flex size-5 items-center justify-center rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                      {tab.badge}
+                    </span>
+                  )}
+                </span>
+              );
 
-            if (tab.href) {
+              if (tab.href) {
+                return (
+                  <TabsTrigger
+                    key={tab.value}
+                    value={tab.value}
+                    className="relative rounded-none border-b-2 border-transparent bg-transparent px-5 py-3 text-sm font-medium text-slate-500 shadow-none transition-none data-[state=active]:border-b-blue-500 data-[state=active]:text-blue-600 data-[state=active]:shadow-none"
+                    asChild
+                  >
+                    <Link href={tab.href}>{content}</Link>
+                  </TabsTrigger>
+                );
+              }
+
               return (
                 <TabsTrigger
                   key={tab.value}
                   value={tab.value}
                   className="relative rounded-none border-b-2 border-transparent bg-transparent px-5 py-3 text-sm font-medium text-slate-500 shadow-none transition-none data-[state=active]:border-b-blue-500 data-[state=active]:text-blue-600 data-[state=active]:shadow-none"
-                  asChild
                 >
-                  <Link href={tab.href}>{content}</Link>
+                  {content}
                 </TabsTrigger>
               );
-            }
-
-            return (
-              <TabsTrigger
-                key={tab.value}
-                value={tab.value}
-                className="relative rounded-none border-b-2 border-transparent bg-transparent px-5 py-3 text-sm font-medium text-slate-500 shadow-none transition-none data-[state=active]:border-b-blue-500 data-[state=active]:text-blue-600 data-[state=active]:shadow-none"
-              >
-                {content}
-              </TabsTrigger>
-            );
-          })}
-        </TabsList>
+            })}
+          </TabsList>
+        </div>
         {children}
       </Tabs>
     </div>

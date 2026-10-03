@@ -34,7 +34,7 @@ const EquipmentCard = ({
   availableQty,
   status,
   startDate,
-  endDate,
+endDate,
   bookingDate,
   returnDate,
 }: EquipmentCardProps) => {
