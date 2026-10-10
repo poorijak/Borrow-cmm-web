@@ -31,28 +31,115 @@ import {
   BagEquipmentItem,
   BagEquipmentSetItem,
   BagLabItem,
+  EquipmentEntityItem,
 } from "@/feature/bag/types";
 import { cn, getPublicUrl } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface BorrowInformationProps {
+  equipmentEntity?: EquipmentEntityItem[];
   equipmentItem?: BagEquipmentItem[];
   equipmemntSetItem?: BagEquipmentSetItem[];
   labItem?: BagLabItem[];
 }
 
-const BorrowInformation = ({
+interface BorrowEquipmentItemProps {
+  equipmentItem: EquipmentEntityItem;
+  index: number;
+}
+
+const BorrowEquipmentItem = ({
   equipmentItem,
+  index,
+}: BorrowEquipmentItemProps) => {
+  const isSet = equipmentItem.type === "set";
+  const equipmentSet = isSet ? equipmentItem.equipmentSet : undefined;
+  const singleEquipmentItem = !isSet ? equipmentItem.equipment : undefined;
+
+  const getFormattedDate = () => {
+    if (equipmentItem?.borrowDate && equipmentItem?.returnDate) {
+      const bDate = new Date(equipmentItem.borrowDate);
+      const rDate = new Date(equipmentItem.returnDate);
+      if (equipmentItem.borrowDate === equipmentItem.returnDate) {
+        return format(bDate, "PPP", { locale: th });
+      }
+      return `${format(bDate, "d MMMM", { locale: th })} - ${format(rDate, "PPP", { locale: th })}`;
+    }
+    return "-";
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-5">
+          <p>{index + 1}</p>
+          <div className="relative aspect-square size-12 rounded-sm bg-slate-100 md:size-12">
+            <Image
+              src={getPublicUrl(
+                isSet
+                  ? equipmentSet?.mainImage
+                  : singleEquipmentItem?.mainImage,
+              )}
+              alt="Item preview"
+              fill
+              className="rounded-sm object-cover"
+            />
+          </div>
+          <div className="space-y-1">
+            <p className="text-sm font-bold md:text-base">
+              {isSet
+                ? equipmentSet?.title
+                : singleEquipmentItem?.title}
+              {isSet && (
+                <span className="text-muted-foreground ml-1 text-xs">
+                  (ชุด)
+                </span>
+              )}
+            </p>
+            {isSet ? (
+              <p className="text-muted-foreground text-xs">
+                {equipmentSet?.equipmentSetItems?.length} รายการในชุด
+              </p>
+            ) : (
+              <p className="text-sm">
+                คงเหลือ{" "}
+                <span className="text-primary">
+                  {singleEquipmentItem?.totalStock}
+                </span>
+              </p>
+            )}
+          </div>
+        </div>
+        <p className={cn(isSet && "shrink-0")}>x {equipmentItem.itemCount}</p>
+      </div>
+
+      <div className="ml-8 flex flex-col gap-2 text-xs md:ml-10 md:text-sm">
+        <h3 className="font-bold">รายละเอียด</h3>
+        <div className="flex items-center gap-3">
+          <p className="flex items-center gap-2">
+            <CalendarIcon size={15} className="text-muted-foreground" />
+            {getFormattedDate()}
+          </p>
+        </div>
+      </div>
+
+      <Separator />
+    </div>
+  );
+};
+
+const BorrowInformation = ({
+  equipmentEntity,
+  equipmentItem = [],
   labItem,
-  equipmemntSetItem,
+  equipmemntSetItem = [],
 }: BorrowInformationProps) => {
   const { control } = useFormContext<BorrowFormValues>();
 
-  const isLabInfo = labItem && labItem.length > 0;
-  const isEquipmentInfo = equipmentItem && equipmentItem.length > 0;
-  const isSet = equipmemntSetItem && equipmemntSetItem.length > 0;
-
-  console.log(isSet);
+  const isLabInfo = Boolean(labItem && labItem.length > 0);
+  const checkoutBorrowDisplay =
+    equipmentEntity ?? [...equipmentItem, ...equipmemntSetItem];
+  const isEquipmentInfo = checkoutBorrowDisplay.length > 0;
 
   const { data: courseData } = useGetCourse();
 
@@ -208,74 +295,15 @@ const BorrowInformation = ({
           <ScrollArea className="h-60 pr-4">
             <div className="mb-5 flex flex-col gap-6">
               {isEquipmentInfo &&
-                equipmentItem
+                checkoutBorrowDisplay
                   .filter((item) => item.isSelected === true)
                   .map((item, i) => (
-                    <div
-                      key={item.equipment.id}
-                      className="flex flex-col gap-3"
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-5">
-                          <p>{i + 1}</p>
-                          <div className="relative aspect-square size-12 rounded-sm bg-slate-100 md:size-12">
-                            <Image
-                              src={getPublicUrl(item.equipment?.mainImage)}
-                              alt="Item preview"
-                              fill
-                              className="rounded-sm object-cover"
-                            />
-                          </div>
-                          <div className="space-y-1">
-                            <p className="text-sm font-bold md:text-base">
-                              {item.equipment?.title}
-                            </p>
-                            <p className="text-sm">
-                              คงเหลือ{" "}
-                              <span className="text-primary">
-                                {item.equipment?.totalStock}
-                              </span>
-                            </p>
-                          </div>
-                        </div>
-                        <p>x {item.itemCount}</p>
-                      </div>
-                      <Separator />
-                    </div>
+                    <BorrowEquipmentItem
+                      key={item.id}
+                      equipmentItem={item}
+                      index={i}
+                    />
                   ))}
-
-              {isSet &&
-                equipmemntSetItem.map((setItem, i) => (
-                  <div key={setItem.id} className="flex flex-col gap-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-5">
-                        <p>{(equipmentItem?.length ?? 0) + i + 1}</p>
-                        <div className="relative aspect-square size-12 rounded-sm bg-slate-100">
-                          <Image
-                            src={getPublicUrl(setItem.equipmentSet?.mainImage)}
-                            alt="Set preview"
-                            fill
-                            className="rounded-sm object-cover"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <p className="text-sm font-bold md:text-base">
-                            {setItem.equipmentSet?.title}
-                            <span className="text-muted-foreground ml-1 text-xs">
-                              (ชุด)
-                            </span>
-                          </p>
-                          <p className="text-muted-foreground text-xs">
-                            {setItem.equipmentSet?.equipmentSetItems?.length}{" "}
-                            รายการในชุด
-                          </p>
-                        </div>
-                      </div>
-                      <p className="shrink-0">x {setItem.itemCount}</p>
-                    </div>
-                    <Separator />
-                  </div>
-                ))}
 
               {isLabInfo &&
                 labItem?.map(({ id, laboratory, ...labItem }, index) => (
@@ -316,8 +344,7 @@ const BorrowInformation = ({
                         </div>
                       </div>
                     </div>
-                    <Separator />
-                    <div className="ml-8 flex flex-col gap-2 text-sm">
+                    <div className="ml-8 flex flex-col gap-2 text-xs md:ml-10 md:text-sm">
                       <h3 className="font-bold">รายละเอียด</h3>
                       <div className="flex items-center gap-3">
                         <p className="flex items-center gap-2">
@@ -325,7 +352,7 @@ const BorrowInformation = ({
                             size={15}
                             className="text-muted-foreground"
                           />
-                          {format(labItem!.date, "PPP", { locale: th })}
+                          {format(new Date(labItem!.date), "PPP", { locale: th })}
                         </p>
                         <div>
                           {labItem?.slot === "afternoon" ? (
@@ -348,6 +375,7 @@ const BorrowInformation = ({
                         </div>
                       </div>
                     </div>
+                    <Separator />
                   </div>
                 ))}
             </div>

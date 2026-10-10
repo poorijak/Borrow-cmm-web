@@ -1,6 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { cn, getPublicUrl } from "@/lib/utils";
-import { BagEquipmentItem, BagEquipmentSetItem, BagLabItem } from "../types";
+import {
+  BagEquipmentItem,
+  BagEquipmentSetItem,
+  BagLabItem,
+  EquipmentEntityItem,
+} from "../types";
 import { Calendar, Minus, Plus, Sunrise, Sunset, Trash2 } from "lucide-react";
 import Image from "@/components/custom/image";
 import { format } from "date-fns";
@@ -21,20 +26,19 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface BagItemCardProps {
-  equipmentItem?: BagEquipmentItem | BagEquipmentSetItem;
+  equipmentEntity?: EquipmentEntityItem;
   labItem?: BagLabItem;
   userId?: string;
 }
 
-const BagItemCard = ({ equipmentItem, labItem, userId }: BagItemCardProps) => {
-  const isSet = Boolean(equipmentItem && "equipmentSet" in equipmentItem);
-  const setItem = isSet ? (equipmentItem as BagEquipmentSetItem) : undefined;
-  const singleEquipmentItem = !isSet
-    ? (equipmentItem as BagEquipmentItem)
-    : undefined;
-
-  const equipment = singleEquipmentItem?.equipment;
-  const equipmentSet = setItem?.equipmentSet;
+const BagItemCard = ({
+  equipmentEntity,
+  labItem,
+  userId,
+}: BagItemCardProps) => {
+  const isSet = equipmentEntity?.type === "set";
+  const equipmentSet = isSet ? equipmentEntity.equipmentSet : undefined;
+  const equipment = !isSet ? equipmentEntity?.equipment : undefined;
   const lab = labItem?.laboratory;
 
   const { mutate } = useUpdateItemCount();
@@ -42,18 +46,18 @@ const BagItemCard = ({ equipmentItem, labItem, userId }: BagItemCardProps) => {
   const { mutate: selectedItem } = useSelectItem();
 
   const handleIncrementCount = () => {
-    if (!singleEquipmentItem) return;
+    if (!equipmentEntity || isSet) return;
     mutate({
-      itemId: singleEquipmentItem.id,
+      itemId: equipmentEntity.id,
       action: "inc",
       userId,
     });
   };
 
   const handleDecrementCount = () => {
-    if (!singleEquipmentItem) return;
+    if (!equipmentEntity || isSet) return;
     mutate({
-      itemId: singleEquipmentItem.id,
+      itemId: equipmentEntity.id,
       action: "dec",
       userId,
     });
@@ -61,12 +65,12 @@ const BagItemCard = ({ equipmentItem, labItem, userId }: BagItemCardProps) => {
 
   const itemType: "lab" | "equipment" | "equipmentSet" = isSet
     ? "equipmentSet"
-    : equipmentItem
+    : equipmentEntity
       ? "equipment"
       : "lab";
 
   const handleSelectedItem = () => {
-    const itemId = equipmentItem?.id || labItem?.id;
+    const itemId = equipmentEntity?.id || labItem?.id;
 
     if (!itemId) return;
 
@@ -78,17 +82,17 @@ const BagItemCard = ({ equipmentItem, labItem, userId }: BagItemCardProps) => {
   };
 
   const handleDeleteBagItem = () => {
-    if (isSet) {
+    if (isSet && equipmentEntity) {
       deleteBagItem({
         userId,
         type: "equipmentSet",
-        itemId: setItem?.id,
+        itemId: equipmentEntity.id,
       });
-    } else if (singleEquipmentItem) {
+    } else if (equipmentEntity) {
       deleteBagItem({
         userId,
         type: "equipment",
-        itemId: singleEquipmentItem.id,
+        itemId: equipmentEntity.id,
       });
     } else if (labItem) {
       deleteBagItem({
@@ -99,18 +103,18 @@ const BagItemCard = ({ equipmentItem, labItem, userId }: BagItemCardProps) => {
     }
   };
 
-  const isUnavailable = isSet ? !setItem?.isAvailable : false;
+  const isUnavailable = isSet ? !equipmentEntity.isAvailable : false;
 
   const getFormattedDate = () => {
     if (labItem?.date) {
       return format(labItem.date, "PPP", { locale: th });
     }
 
-    if (equipmentItem?.borrowDate && equipmentItem?.returnDate) {
-      if (equipmentItem.borrowDate === equipmentItem.returnDate) {
-        return format(equipmentItem.borrowDate, "PPP", { locale: th });
+    if (equipmentEntity?.borrowDate && equipmentEntity?.returnDate) {
+      if (equipmentEntity.borrowDate === equipmentEntity.returnDate) {
+        return format(equipmentEntity.borrowDate, "PPP", { locale: th });
       }
-      return `${format(equipmentItem.borrowDate, "d MMMM", { locale: th })} - ${format(equipmentItem.returnDate, "PPP", { locale: th })}`;
+      return `${format(equipmentEntity.borrowDate, "d MMMM", { locale: th })} - ${format(equipmentEntity.returnDate, "PPP", { locale: th })}`;
     }
 
     return "-";
@@ -124,7 +128,7 @@ const BagItemCard = ({ equipmentItem, labItem, userId }: BagItemCardProps) => {
             disabled={isUnavailable}
             className="size-5"
             checked={
-              equipmentItem ? equipmentItem?.isSelected : labItem?.isSelected
+              equipmentEntity ? equipmentEntity.isSelected : labItem?.isSelected
             }
             onCheckedChange={handleSelectedItem}
           />
@@ -159,7 +163,9 @@ const BagItemCard = ({ equipmentItem, labItem, userId }: BagItemCardProps) => {
                 <span
                   className={cn(
                     "text-xs md:text-sm",
-                    setItem?.isAvailable ? "text-primary" : "text-destructive",
+                    equipmentEntity.isAvailable
+                      ? "text-primary"
+                      : "text-destructive",
                   )}
                 >
                   {isUnavailable && "ไม่พร้อมให้ยืม (อุปกรณ์ในเซ็ตไม่ว่าง)"}
@@ -185,20 +191,20 @@ const BagItemCard = ({ equipmentItem, labItem, userId }: BagItemCardProps) => {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          {singleEquipmentItem && equipment && (
+          {!isSet && equipmentEntity && equipment && (
             <>
               <Button
                 onClick={handleDecrementCount}
                 variant="outline"
                 size="icon-xs"
                 disabled={
-                  isPending || (singleEquipmentItem?.itemCount ?? 0) <= 1
+                  isPending || (equipmentEntity.itemCount ?? 0) <= 1
                 }
               >
                 <Minus />
               </Button>
               <div className="text-xs md:text-sm">
-                {singleEquipmentItem?.itemCount}
+                {equipmentEntity.itemCount}
               </div>
               <Button
                 onClick={handleIncrementCount}
@@ -206,7 +212,7 @@ const BagItemCard = ({ equipmentItem, labItem, userId }: BagItemCardProps) => {
                 size="icon-xs"
                 disabled={
                   isPending ||
-                  singleEquipmentItem.itemCount >= equipment.totalStock
+                  equipmentEntity.itemCount >= equipment.totalStock
                 }
               >
                 <Plus />
