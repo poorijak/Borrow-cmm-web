@@ -19,19 +19,17 @@ type SelectedBagItems = {
 };
 
 const recalcTotal = (
-  equipmentItems: BorrowBag["equipmentItems"],
-  labItems: BorrowBag["labItems"],
-  equipmentSetItems: BorrowBag["equipmentSetItems"] = [],
+  equipmentEntity: BorrowBag["equipmentEntity"] = [],
+  labItems: BorrowBag["labItems"] = [],
 ) => {
-  const equipmentSum = equipmentItems.reduce(
+  const equipmentSum = equipmentEntity.reduce(
     (sum, item) => sum + item.itemCount,
     0,
   );
-  const setSum = equipmentSetItems?.length || 0;
 
   return {
-    totalQty: equipmentSum + labItems.length + setSum,
-    itemCount: equipmentItems.length + labItems.length + setSum,
+    totalQty: equipmentSum + labItems.length,
+    itemCount: equipmentEntity.length + labItems.length,
   };
 };
 
@@ -107,7 +105,7 @@ export const useUpdateItemCount = () => {
         (oldData: BorrowBag | undefined) => {
           if (!oldData) return oldData;
 
-          const equipmentItems = oldData.equipmentItems.map((item) => {
+          const equipmentEntity = (oldData.equipmentEntity ?? []).map((item) => {
             if (item.id !== variable.itemId) return item;
 
             const newCount =
@@ -119,14 +117,13 @@ export const useUpdateItemCount = () => {
           });
 
           const totals = recalcTotal(
-            equipmentItems,
+            equipmentEntity,
             oldData.labItems,
-            oldData.equipmentSetItems,
           );
 
           return {
             ...oldData,
-            equipmentItems,
+            equipmentEntity,
             ...totals,
           };
         },
@@ -181,49 +178,34 @@ export const useDeleteBagItem = () => {
         (oldData: BorrowBag | undefined) => {
           if (!oldData) return oldData;
 
-          if (variables.type === "equipment") {
-            const equipmentItems = oldData.equipmentItems.filter((item) => {
-              return item.id !== variables.itemId;
-            });
-
-            const totals = recalcTotal(
-              equipmentItems,
-              oldData.labItems,
-              oldData.equipmentSetItems,
-            );
-
-            return {
-              ...oldData,
-              equipmentItems,
-              ...totals,
-            };
-          } else if (variables.type === "equipmentSet") {
-            const equipmentSetItems = (oldData.equipmentSetItems ?? []).filter(
+          if (
+            variables.type === "equipment" ||
+            variables.type === "equipmentSet"
+          ) {
+            const equipmentEntity = (oldData.equipmentEntity ?? []).filter(
               (item) => {
                 return item.id !== variables.itemId;
               },
             );
 
             const totals = recalcTotal(
-              oldData.equipmentItems,
+              equipmentEntity,
               oldData.labItems,
-              equipmentSetItems,
             );
 
             return {
               ...oldData,
-              equipmentSetItems,
+              equipmentEntity,
               ...totals,
             };
           } else {
-            const labItems = oldData.labItems.filter((item) => {
+            const labItems = (oldData.labItems ?? []).filter((item) => {
               return item.id !== variables.itemId;
             });
 
             const totals = recalcTotal(
-              oldData.equipmentItems,
+              oldData.equipmentEntity,
               labItems,
-              oldData.equipmentSetItems,
             );
 
             return {
@@ -273,21 +255,13 @@ export const useSelectItem = () => {
           (oldData: BorrowBag | undefined) => {
             if (!oldData) return oldData;
 
-            if (variables.type === "equipment") {
+            if (
+              variables.type === "equipment" ||
+              variables.type === "equipmentSet"
+            ) {
               return {
                 ...oldData,
-                equipmentItems: oldData.equipmentItems.map((item) =>
-                  item.id === variables.itemId
-                    ? { ...item, isSelected: !item.isSelected }
-                    : item,
-                ),
-              };
-            }
-
-            if (variables.type === "equipmentSet") {
-              return {
-                ...oldData,
-                equipmentSetItems: (oldData.equipmentSetItems ?? []).map((item) =>
+                equipmentEntity: (oldData.equipmentEntity ?? []).map((item) =>
                   item.id === variables.itemId
                     ? { ...item, isSelected: !item.isSelected }
                     : item,
@@ -298,7 +272,7 @@ export const useSelectItem = () => {
             if (variables.type === "lab") {
               return {
                 ...oldData,
-                labItems: oldData.labItems.map((item) =>
+                labItems: (oldData.labItems ?? []).map((item) =>
                   item.id === variables.itemId
                     ? { ...item, isSelected: !item.isSelected }
                     : item,
@@ -350,43 +324,26 @@ export const useSelectAllItem = () => {
             if (!oldData) return oldData;
 
             if (variables.type === "equipment") {
-              const allSelected = oldData.equipmentItems.every(
+              const allSelected = (oldData.equipmentEntity ?? []).every(
                 (item) => item.isSelected,
               );
 
               return {
                 ...oldData,
-                equipmentItems: oldData.equipmentItems.map((item) => ({
+                equipmentEntity: (oldData.equipmentEntity ?? []).map((item) => ({
                   ...item,
                   isSelected: !allSelected,
                 })),
               };
             }
-
-            if (variables.type === "equipmentSet") {
-              const allSelected = (oldData.equipmentSetItems ?? []).every(
-                (item) => item.isSelected,
-              );
-
-              return {
-                ...oldData,
-                equipmentSetItems: (oldData.equipmentSetItems ?? []).map(
-                  (item) => ({
-                    ...item,
-                    isSelected: !allSelected,
-                  }),
-                ),
-              };
-            }
-
             if (variables.type === "lab") {
-              const allSelected = oldData.labItems.every(
+              const allSelected = (oldData.labItems ?? []).every(
                 (item) => item.isSelected,
               );
 
               return {
                 ...oldData,
-                labItems: oldData.labItems.map((item) => ({
+                labItems: (oldData.labItems ?? []).map((item) => ({
                   ...item,
                   isSelected: !allSelected,
                 })),

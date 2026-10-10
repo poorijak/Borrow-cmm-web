@@ -18,6 +18,7 @@ import BagItems from "@/feature/bag/components/bag-items";
 import { Separator } from "../ui/separator";
 import { useGetMyBag } from "@/feature/bag/hooks/useMyBag";
 import Link from "next/link";
+import { useMyBagSocket } from "@/feature/bag/hooks/useMyBagSocket";
 
 interface SiteHeaderProps {
   className?: string;
@@ -30,6 +31,8 @@ const SiteHeader = ({ user, type = "Student" }: SiteHeaderProps) => {
   const { mutate: signOut } = useSignout();
 
   const { data } = useGetMyBag();
+
+  useMyBagSocket();
 
   const isMobile = useIsMobile();
 

@@ -23,26 +23,17 @@ const BagItems = ({ userId, onOpenChange }: BagItemsProps) => {
   const { data, isLoading } = useGetMyBag();
   useMyBagSocket();
 
-  const equipmentItems = data?.equipmentItems ?? [];
-  const equipmentSetItems = data?.equipmentSetItems ?? [];
-  const bagEquipmentDisplay = [...equipmentItems, ...equipmentSetItems];
+  const equipmentEntity = data?.equipmentEntity ?? [];
   const labItems = data?.labItems ?? [];
-  const isEmpty = bagEquipmentDisplay.length === 0 && labItems.length === 0;
+  const isEmpty = equipmentEntity.length === 0 && labItems.length === 0;
   const { mutate: selectedAll } = useSelectAllItem();
 
   const handleSelectItemAll = (type: "lab" | "equipment") => {
     if (type === "equipment") {
-      if (equipmentItems.length > 0) {
+      if (equipmentEntity.length > 0) {
         selectedAll({
           bagId: data?.id,
           type: "equipment",
-          userId,
-        });
-      }
-      if (equipmentSetItems.length > 0) {
-        selectedAll({
-          bagId: data?.id,
-          type: "equipmentSet",
           userId,
         });
       }
@@ -58,17 +49,17 @@ const BagItems = ({ userId, onOpenChange }: BagItemsProps) => {
   const isAllSelected = (type: "lab" | "equipment") => {
     if (type === "equipment") {
       return (
-        bagEquipmentDisplay.length > 0 &&
-        bagEquipmentDisplay.every((item) => item.isSelected)
+        equipmentEntity.length > 0 &&
+        equipmentEntity.every((item) => item.isSelected)
       );
     } else {
       return labItems.length > 0 && labItems.every((item) => item.isSelected);
     }
   };
 
-  const hasEquipment = bagEquipmentDisplay.length > 0;
+  const hasEquipment = equipmentEntity.length > 0;
 
-  const hasSelectedEquipment = bagEquipmentDisplay.filter(
+  const hasSelectedEquipment = equipmentEntity.filter(
     (item) => item.isSelected,
   );
   const hasSelectedLab = labItems.filter((item) => item.isSelected);
@@ -76,7 +67,7 @@ const BagItems = ({ userId, onOpenChange }: BagItemsProps) => {
   const canNext = hasSelectedEquipment.length > 0 || hasSelectedLab.length > 0;
 
   const getSelectedCount = (type: "lab" | "equipment") => {
-    const items = type === "equipment" ? bagEquipmentDisplay : labItems;
+    const items = type === "equipment" ? equipmentEntity : labItems;
     const selected = items.filter((i) => i.isSelected).length;
     return `${selected}/${items.length}`;
   };
@@ -85,7 +76,7 @@ const BagItems = ({ userId, onOpenChange }: BagItemsProps) => {
     {
       name: "อุปกรณ์",
       value: "equipment",
-      badge: bagEquipmentDisplay.length,
+      badge: equipmentEntity.length,
     },
     {
       name: "ห้องปฏิบัติการ",
@@ -139,7 +130,7 @@ const BagItems = ({ userId, onOpenChange }: BagItemsProps) => {
             defaultValue={hasEquipment ? "equipment" : "lab"}
           >
             <TabsContent value="equipment" className="mt-3">
-              {bagEquipmentDisplay.length >= 1 ? (
+              {equipmentEntity.length >= 1 ? (
                 <Card className="rounded-md p-5 shadow-none">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
@@ -160,9 +151,9 @@ const BagItems = ({ userId, onOpenChange }: BagItemsProps) => {
                       </Button>
                     </div>
                     <ScrollArea className="h-[480px]">
-                      {bagEquipmentDisplay.map((item) => (
+                      {equipmentEntity.map((item) => (
                         <div key={item.id} className="mb-5 space-y-5">
-                          <BagItemCard equipmentItem={item} />
+                          <BagItemCard equipmentEntity={item} />
                           <Separator />
                         </div>
                       ))}
