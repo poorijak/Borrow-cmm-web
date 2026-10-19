@@ -99,7 +99,7 @@ export interface EquipmentDetailApproval {
   teacherId: string;
   teacherDetail: TeacherDetail;
   additionalItems: string | null;
-  status: EquipmentStatus | string;
+  status: EquipmentStatus;
   subjectDetail: SubjectDetail;
   equipmentEntity: ApprovalEquipmentEntity[];
   borrowDate?: string;
@@ -119,7 +119,7 @@ export interface LabBookingApprovalItem {
   detailId?: string;
   bookingDate: string;
   slot: LaboratorySortType;
-  status: LabStatus | string;
+  status: LabStatus;
   laboratoryId: string;
   laboratory: Laboratory;
   expiresAt?: string;
@@ -133,7 +133,7 @@ export interface LabDetailApproval {
   teacherDetail: TeacherDetail | null;
   usageDetails: string;
   memberNames: string;
-  status: LabStatus | string;
+  status: LabStatus;
   subjectDetail: SubjectDetail;
   labBookings: LabBookingApprovalItem[];
   teacherApprovedAt?: string | null;

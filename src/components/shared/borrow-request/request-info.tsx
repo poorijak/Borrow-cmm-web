@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { requestBorrowType, RequestStatus } from "@/types";
+import type { requestBorrowType } from "@/types";
+import type { EquipmentStatus, LabStatus } from "@/feature/checkout/types";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -19,15 +20,19 @@ import { Check } from "lucide-react";
 import RequestEquipmentDetails from "./request-equipment-details";
 import RequestLaboratoryDetails from "./request-laboratory-details";
 
+import type { HandleUpdateStatusDetail } from "./types";
+
 export interface TabItem {
   name: string;
   value: string;
   key?: string;
   href?: string;
-  badge?: React.ReactNode | number | string;
+  status: EquipmentStatus | LabStatus;
 }
 
 export interface BorrowRequestInfoProps {
+  handleUpdateStatusDetail?: HandleUpdateStatusDetail;
+  isUpdating?: boolean;
   data?: requestBorrowType;
   borrowRequest?: requestBorrowType;
   actions?: React.ReactNode;
@@ -35,6 +40,8 @@ export interface BorrowRequestInfoProps {
 }
 
 const BorrowRequestInfo = ({
+  handleUpdateStatusDetail,
+  isUpdating,
   data,
   borrowRequest,
   actions,
@@ -67,18 +74,26 @@ const BorrowRequestInfo = ({
   const reqeustInfo = requestData.request;
 
   const tabs: TabItem[] = [
-    {
-      name: "ยืมอุปกรณ์",
-      key: "equipment",
-      value: "equipment",
-      badge: requestData.equipmentDetail?.equipmentEntity?.length ?? 0,
-    },
-    {
-      name: "จองห้องปฏิบัติการ",
-      key: "laboratory",
-      value: "laboratory",
-      badge: requestData.labDetail?.labBookings?.length ?? 0,
-    },
+    ...(requestData.equipmentDetail
+      ? [
+          {
+            name: "ยืมอุปกรณ์",
+            key: "equipment",
+            value: "equipment",
+            status: requestData.equipmentDetail.status,
+          },
+        ]
+      : []),
+    ...(requestData.labDetail
+      ? [
+          {
+            name: "จองห้องปฏิบัติการ",
+            key: "laboratory",
+            value: "laboratory",
+            status: requestData.labDetail.status,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -168,18 +183,16 @@ const BorrowRequestInfo = ({
               </div>
             </div>
           </div>
-          <Tabs defaultValue="equipment" className="flex w-full min-w-0">
+          <Tabs defaultValue={tabs[0]?.value} className="flex w-full min-w-0">
             <div className="relative w-full">
               <TabsList className="relative z-10 flex h-12 w-fit justify-start rounded-none bg-transparent p-0">
                 {tabs.map((tab) => {
                   const content = (
                     <span className="flex items-center gap-2">
                       {tab.name}
-                      {tab.badge !== undefined && (
-                        <span className="flex size-5 items-center justify-center rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
-                          {tab.badge}
-                        </span>
-                      )}
+                      <span className="hidden md:inline-flex">
+                        <StatusBadge status={tab.status} />
+                      </span>
                     </span>
                   );
 
@@ -212,11 +225,17 @@ const BorrowRequestInfo = ({
 
             <TabsContent value="equipment" className="mt-4">
               <RequestEquipmentDetails
+                handleUpdateStatusDetail={handleUpdateStatusDetail}
+                isUpdating={isUpdating}
                 equipmentDetail={requestData.equipmentDetail}
               />
             </TabsContent>
             <TabsContent value="laboratory" className="mt-4">
-              <RequestLaboratoryDetails labDetail={requestData.labDetail} />
+              <RequestLaboratoryDetails
+                handleUpdateStatusDetail={handleUpdateStatusDetail}
+                isUpdating={isUpdating}
+                labDetail={requestData.labDetail}
+              />
             </TabsContent>
           </Tabs>
         </div>
