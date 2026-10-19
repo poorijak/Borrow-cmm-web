@@ -1,0 +1,168 @@
+import {
+  EquipmentStatus,
+  LabStatus,
+  RequestStatus,
+} from "@/feature/checkout/types";
+import { Laboratory } from "@/feature/laboratory/types";
+import { LaboratorySortType } from "@/common/types";
+
+export interface SubjectDetail {
+  code: string;
+  label: string;
+}
+
+export interface TeacherDetail {
+  id: string;
+  name: string;
+  email: string;
+  profileImage: string | null;
+  createdAt: string;
+  updatedAt: string;
+  borrowedQTY: number;
+  overDueQTY: number;
+  role: "administrater" | "moderater" | "student" | "instructor";
+}
+
+export interface BorrowRequestUserInfo {
+  id: string;
+  userId: string;
+  fullName: string;
+  requestCode: string;
+  studentId: string;
+  phone: string;
+  email: string;
+  educationLevel: string;
+  idCardImage: string;
+  status: RequestStatus | string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+// รายการอุปกรณ์ชิ้นเดี่ยว (Single Equipment)
+export interface ApprovalEquipmentItem {
+  id: string;
+  detailId: string;
+  equipmentId: string;
+  quantity: number;
+  itemCount: number;
+  borrowDate: string;
+  returnDate: string;
+  isAvailable: boolean;
+  availableQty?: number;
+  type: "single";
+  equipment: {
+    id: string;
+    title: string;
+    mainImage: string;
+    totalStock?: number;
+    subCategoryId?: string;
+  };
+}
+
+// รายการอุปกรณ์ภายในเซ็ต
+export interface ApprovalEquipmentSetItemDetail {
+  quantity: number;
+  equipment: {
+    id: string;
+    title?: string;
+    mainImage?: string;
+  };
+}
+
+// รายการชุดอุปกรณ์ (Equipment Set)
+export interface ApprovalEquipmentSetItem {
+  id: string;
+  detailId: string;
+  equipmentSetId: string;
+  quantity: number;
+  itemCount: number;
+  borrowDate: string;
+  returnDate: string;
+  isAvailable: boolean;
+  type: "set";
+  equipmentSet: {
+    id: string;
+    title: string;
+    mainImage: string;
+    equipmentSetItems?: ApprovalEquipmentSetItemDetail[];
+  };
+}
+
+export type ApprovalEquipmentEntity =
+  ApprovalEquipmentItem | ApprovalEquipmentSetItem;
+
+// ข้อมูลรายละเอียดการยืมอุปกรณ์
+export interface EquipmentDetailApproval {
+  id: string;
+  subjectId: string;
+  purpose: string;
+  teacherId: string;
+  teacherDetail: TeacherDetail;
+  additionalItems: string | null;
+  status: EquipmentStatus | string;
+  subjectDetail: SubjectDetail;
+  equipmentEntity: ApprovalEquipmentEntity[];
+  borrowDate?: string;
+  returnDate?: string;
+  actualReturnDate?: string | null;
+  teacherApprovedAt?: string | null;
+  teacherRejectedAt?: string | null;
+  staffId?: string | null;
+  staffApprovedAt?: string | null;
+  staffRejectedAt?: string | null;
+  rejectReason?: string | null;
+}
+
+// ข้อมูลการจองห้องปฏิบัติการ
+export interface LabBookingApprovalItem {
+  id: string;
+  detailId?: string;
+  bookingDate: string;
+  slot: LaboratorySortType;
+  status: LabStatus | string;
+  laboratoryId: string;
+  laboratory: Laboratory;
+  expiresAt?: string;
+}
+
+export interface LabDetailApproval {
+  id: string;
+  requestId?: string;
+  subjectId: string;
+  teacherId: string;
+  teacherDetail: TeacherDetail | null;
+  usageDetails: string;
+  memberNames: string;
+  status: LabStatus | string;
+  subjectDetail: SubjectDetail;
+  labBookings: LabBookingApprovalItem[];
+  teacherApprovedAt?: string | null;
+  teacherRejectedAt?: string | null;
+  staffId?: string | null;
+  staffApprovedAt?: string | null;
+  staffRejectedAt?: string | null;
+  rejectReason?: string | null;
+}
+
+// Central Request Type
+export interface RequestBorrowType {
+  request: BorrowRequestUserInfo;
+  equipmentDetail: EquipmentDetailApproval | null;
+  labDetail: LabDetailApproval | null;
+}
+
+// Re-export Statuses from backend schema
+export type {
+  RequestStatus,
+  EquipmentStatus,
+  LabStatus,
+} from "@/feature/checkout/types";
+
+export { ReqStatus, EqStatus } from "@/feature/checkout/types";
+
+// Type aliases เพื่อความสะดวกและการรองรับหลายรูปแบบ
+export type requestBorrowType = RequestBorrowType;
+export type BorrowRequestType = RequestBorrowType;
+export type BorrowRequestApproval = BorrowRequestUserInfo;
+export type FindRequestApprovalResponse = RequestBorrowType;
+export type subjectDetailType = SubjectDetail;

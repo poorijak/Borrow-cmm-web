@@ -1,7 +1,5 @@
-import ApprovalContent from "@/feature/approval/components/approval-content";
-import ApprovalHeader from "@/feature/approval/components/approval-header";
-import ApprovalWrapper from "@/feature/approval/components/approval-wrapper";
 import React from "react";
+import ApprovalWrapper from "@/feature/approval/components/approval-wrapper";
 
 interface ApprovalPageProps {
   params: { token: string };

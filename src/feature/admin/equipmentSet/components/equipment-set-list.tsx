@@ -37,6 +37,8 @@ import {
 import { getPublicUrl } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@iconify/react";
+import { PiCopy as CopyIcon } from "react-icons/pi";
+import { toast } from "sonner";
 import Pagination from "@/components/shared/pagination";
 import DataTableContent, { DataTable } from "@/components/shared/data-table";
 import {
@@ -150,15 +152,29 @@ const EquipmentSetList = ({ page, status, search }: EquipmentSetListProps) => {
         const title = row.original.title;
         return (
           <div className="group relative ml-2 flex items-center gap-3">
-            <div className="relative size-10 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5">
-              <Image
-                className="rounded-sm border object-cover"
-                alt={title}
-                fill
-                src={getPublicUrl(row.original.mainImage)}
-              />
+            <div className="flex items-center gap-3">
+              <div className="relative size-10 shrink-0">
+                <Image
+                  className="rounded-sm border object-cover"
+                  alt={title}
+                  fill
+                  src={getPublicUrl(row.original.mainImage)}
+                />
+              </div>
+              <span className="font-medium">{title}</span>
             </div>
-            <span className="font-medium">{title}</span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigator.clipboard.writeText(row.original.id);
+                toast.success("คัดลอก equipmentSetId สำเร็จ");
+              }}
+              title="คัดลอก ID แล้ว"
+              className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-black transition-opacity hover:opacity-70"
+            >
+              <CopyIcon size={16} />
+            </button>
           </div>
         );
       },
