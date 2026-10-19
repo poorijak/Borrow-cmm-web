@@ -1,17 +1,16 @@
 import api from "@/lib/axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApproveRequest } from "@/common/types";
-import { FindRequestApprovalResponse } from "../types";
+import { requestBorrowType } from "@/types";
 
 export const useGetRequest = (token: string) => {
   return useQuery({
     queryKey: ["request", token],
     queryFn: async () => {
-      const { data } = await api.get<FindRequestApprovalResponse>(
-        `approval/${token}`,
-      );
+      const { data } = await api.get<requestBorrowType>(`approval/${token}`);
       return data;
     },
+    enabled: !!token,
   });
 };
 

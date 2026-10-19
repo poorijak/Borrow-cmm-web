@@ -1,13 +1,15 @@
 "use client";
 
-import React from "react";
-import ApprovalHeader from "./approval-header";
-import ApprovalContent from "./approval-content";
+import React, { useState } from "react";
 import { useGetRequest } from "../hooks/useApproval";
 import { AxiosError } from "axios";
 import ForbiddenErrorPage from "@/components/error/components/403-error";
 import NotFoundErrorPage from "@/components/error/components/404-error";
 import Loading from "@/components/shared/loading";
+import BorrowRequestInfo from "@/components/shared/borrow-request/request-info";
+import { Button } from "@/components/ui/button";
+import { Check, XCircle } from "lucide-react";
+import { ApproveRequest } from "@/common/types";
 
 interface ApprovalWrapperProps {
   token: string;
@@ -15,6 +17,21 @@ interface ApprovalWrapperProps {
 
 const ApprovalWrapper = ({ token }: ApprovalWrapperProps) => {
   const { data, isLoading, error } = useGetRequest(token);
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedType, setSelectedType] = useState<
+    "equipment" | "laboratory"
+  >();
+  const [selectedStatus, setSelectedStatus] = useState<ApproveRequest>();
+
+  const handleSelectAction = (
+    type: "equipment" | "laboratory",
+    status: ApproveRequest,
+  ) => {
+    setSelectedType(type);
+    setSelectedStatus(status);
+    setIsModalOpen(true);
+  };
 
   if (isLoading) {
     return (
@@ -28,43 +45,41 @@ const ApprovalWrapper = ({ token }: ApprovalWrapperProps) => {
     const axiosError = error as AxiosError;
     const statusCode = axiosError.response?.status;
 
-    if (statusCode === 403)
+    if (statusCode === 403) {
       return (
         <div className="flex min-h-[65vh] w-full items-center justify-center">
           <ForbiddenErrorPage />
         </div>
       );
-    if (statusCode === 404)
+    }
+
+    if (statusCode === 404) {
       return (
-        <div>
-          <div className="flex min-h-[65vh] w-full items-center justify-center"></div>
-          <NotFoundErrorPage />;
+        <div className="flex min-h-[65vh] w-full items-center justify-center">
+          <NotFoundErrorPage />
         </div>
       );
+    }
 
     return (
       <div className="p-10 text-center text-red-500">
-        Error: {axiosError.message}
+        Error: {axiosError.message || "เกิดข้อผิดพลาดในการโหลดข้อมูล"}
       </div>
     );
   }
 
-  if (!data?.request)
+  if (!data?.request) {
     return (
-      <div>
-        <div className="flex min-h-[65vh] w-full items-center justify-center"></div>
-        <NotFoundErrorPage />;
+      <div className="flex min-h-[65vh] w-full items-center justify-center">
+        <NotFoundErrorPage />
       </div>
     );
+  }
 
-  return (
-    <div>
-      <ApprovalHeader fullName={data.request.fullName} />
-      <div className="flex flex-col gap-10 md:px-24">
-        <ApprovalContent token={token} request={data} />
-      </div>
-    </div>
-  );
+  const isEquipmentPending = data.equipmentDetail?.status === "pending_teacher";
+  const isLabPending = data.labDetail?.status === "pending_teacher";
+
+  return <BorrowRequestInfo data={data} />;
 };
 
 export default ApprovalWrapper;

@@ -1,0 +1,234 @@
+"use client";
+
+import React, { useState } from "react";
+import { requestBorrowType, RequestStatus } from "@/types";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { StatusBadge } from "@/components/shared/status-badge";
+import Image from "@/components/custom/image";
+import { getPublicUrl, cn } from "@/lib/utils";
+import { Icon } from "@iconify/react";
+import { CopyIcon } from "@phosphor-icons/react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import PreviewImageModal from "@/components/shared/preview-image-modal";
+import { toast } from "sonner";
+import { Check } from "lucide-react";
+import RequestEquipmentDetails from "./request-equipment-details";
+import RequestLaboratoryDetails from "./request-laboratory-details";
+
+export interface TabItem {
+  name: string;
+  value: string;
+  key?: string;
+  href?: string;
+  badge?: React.ReactNode | number | string;
+}
+
+export interface BorrowRequestInfoProps {
+  data?: requestBorrowType;
+  borrowRequest?: requestBorrowType;
+  actions?: React.ReactNode;
+  className?: string;
+}
+
+const BorrowRequestInfo = ({
+  data,
+  borrowRequest,
+  actions,
+  className,
+}: BorrowRequestInfoProps) => {
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [previewImageKey, setPreviewImageKey] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const requestData = data || borrowRequest;
+
+  if (!requestData) {
+    return (
+      <div className="text-muted-foreground p-8 text-center">
+        ไม่พบข้อมูลคำขอ
+      </div>
+    );
+  }
+
+  const handleCopy = async (value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      toast.success("คัดลอกสำเร็จ");
+    } catch (err) {
+      setCopied(false);
+      toast.error("คัดลอกไม่สำเร็จ กรุณาลองใหม่");
+    }
+  };
+
+  const reqeustInfo = requestData.request;
+
+  const tabs: TabItem[] = [
+    {
+      name: "ยืมอุปกรณ์",
+      key: "equipment",
+      value: "equipment",
+      badge: requestData.equipmentDetail?.equipmentEntity?.length ?? 0,
+    },
+    {
+      name: "จองห้องปฏิบัติการ",
+      key: "laboratory",
+      value: "laboratory",
+      badge: requestData.labDetail?.labBookings?.length ?? 0,
+    },
+  ];
+
+  return (
+    <div className={cn("space-y-6", className)}>
+      <div className="flex flex-col gap-2">
+        <StatusBadge status={reqeustInfo.status} />
+        <h1 className="flex items-center gap-3 text-3xl font-semibold">
+          {reqeustInfo.requestCode}{" "}
+          <span
+            onClick={() => {
+              handleCopy(reqeustInfo.requestCode);
+            }}
+            className="flex cursor-pointer items-center gap-1"
+          >
+            <CopyIcon size={15} className="text-[#8C8C8C]" />
+            <p className="text-base font-light text-[#A8A8A8]">คัดลอก</p>
+          </span>
+        </h1>
+        <p className="text-sm font-light text-[#8C8C8C]">
+          สร้างเมื่อ : {reqeustInfo.createdAt ?? "11/08/2026 15:13:52"}
+        </p>
+      </div>
+
+      <Separator className="-mx-5 block w-[calc(100%+2.5rem)] md:hidden" />
+
+      <div className="w-full">
+        <div className="relative flex flex-col gap-8 lg:-mx-5 lg:flex-row lg:gap-10">
+          <Separator className="pointer-events-none absolute inset-x-0 top-12 hidden lg:block" />
+          <div className="relative flex shrink-0 flex-col gap-5 lg:ml-5 lg:gap-10">
+            <div className="flex h-12 items-center lg:items-end">
+              <div className="bg-primary relative z-10 w-fit rounded-md px-5 py-[3px] lg:translate-y-1/2">
+                <span className="text-[15px] font-medium text-nowrap text-white">
+                  รายละเอียดผู้ยืม
+                </span>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-5 md:flex md:flex-col md:gap-2.5">
+              <div className="flex flex-col gap-2.5">
+                <h3 className="text-muted-foreground text-sm font-medium">
+                  ชื่อ - นามสกุล
+                </h3>
+                <p className="text-black">{reqeustInfo.fullName}</p>
+              </div>
+              <div className="flex flex-col gap-2.5">
+                <h3 className="text-muted-foreground text-sm font-medium">
+                  รหัสนักศึกษา
+                </h3>
+                <p>{reqeustInfo.studentId}</p>
+              </div>
+              <div className="flex flex-col gap-2.5">
+                <h3 className="text-muted-foreground text-sm font-medium">
+                  อีเมล
+                </h3>
+                <p
+                  onClick={() => {
+                    handleCopy(reqeustInfo.email);
+                  }}
+                  className="text-primary truncate underline hover:cursor-pointer"
+                >
+                  {reqeustInfo.email}
+                </p>
+              </div>
+              <div className="flex flex-col gap-2.5">
+                <h3 className="text-muted-foreground text-sm font-medium">
+                  เบอร์โทรศัพท์
+                </h3>
+                <p className="text-primary">{reqeustInfo.phone}</p>
+              </div>
+              <div className="flex flex-col gap-2.5">
+                <h3 className="text-muted-foreground text-sm font-medium">
+                  บัตรนักศึกษา
+                </h3>
+                {reqeustInfo.idCardImage ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPreviewImageKey(reqeustInfo.idCardImage);
+                      setIsPreviewOpen(true);
+                    }}
+                    className="text-primary w-fit cursor-pointer underline"
+                  >
+                    คลิ๊กเพื่อดู
+                  </button>
+                ) : (
+                  <p>ไม่มีรูปบัตรนักศึกษา</p>
+                )}
+              </div>
+            </div>
+          </div>
+          <Tabs defaultValue="equipment" className="flex w-full min-w-0">
+            <div className="relative w-full">
+              <TabsList className="relative z-10 flex h-12 w-fit justify-start rounded-none bg-transparent p-0">
+                {tabs.map((tab) => {
+                  const content = (
+                    <span className="flex items-center gap-2">
+                      {tab.name}
+                      {tab.badge !== undefined && (
+                        <span className="flex size-5 items-center justify-center rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                          {tab.badge}
+                        </span>
+                      )}
+                    </span>
+                  );
+
+                  if (tab.href) {
+                    return (
+                      <TabsTrigger
+                        key={tab.value}
+                        value={tab.value}
+                        className="data-[state=active]:border-b-primary data-[state=active]:text-primary relative flex-none rounded-none border-b-2 border-transparent bg-transparent px-5 py-3 text-sm font-medium text-slate-500 shadow-none transition-none data-[state=active]:shadow-none"
+                        asChild
+                      >
+                        <Link href={tab.href}>{content}</Link>
+                      </TabsTrigger>
+                    );
+                  }
+
+                  return (
+                    <TabsTrigger
+                      key={tab.value}
+                      value={tab.value}
+                      className="data-[state=active]:border-b-primary data-[state=active]:text-primary relative flex-none rounded-none border-b-2 border-transparent bg-transparent px-5 py-3 text-sm font-medium text-slate-500 shadow-none transition-none data-[state=active]:shadow-none"
+                    >
+                      {content}
+                    </TabsTrigger>
+                  );
+                })}
+              </TabsList>
+              <Separator className="absolute inset-x-0 bottom-0 lg:hidden" />
+            </div>
+
+            <TabsContent value="equipment" className="mt-4">
+              <RequestEquipmentDetails
+                equipmentDetail={requestData.equipmentDetail}
+              />
+            </TabsContent>
+            <TabsContent value="laboratory" className="mt-4">
+              <RequestLaboratoryDetails labDetail={requestData.labDetail} />
+            </TabsContent>
+          </Tabs>
+        </div>
+      </div>
+      <PreviewImageModal
+        open={isPreviewOpen}
+        onOpenChange={setIsPreviewOpen}
+        previewImageUrl={previewImageKey}
+      />
+    </div>
+  );
+};
+
+export { TabsContent };
+export default BorrowRequestInfo;
