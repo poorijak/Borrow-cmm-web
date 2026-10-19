@@ -102,7 +102,7 @@ const BorrowRequestInfo = ({
         </p>
       </div>
 
-      <Separator className="-mx-5 block md:hidden" />
+      <Separator className="-mx-5 block w-[calc(100%+2.5rem)] md:hidden" />
 
       <div className="w-full">
         <div className="relative flex flex-col gap-8 lg:-mx-5 lg:flex-row lg:gap-10">
@@ -117,19 +117,21 @@ const BorrowRequestInfo = ({
             </div>
             <div className="grid grid-cols-3 gap-5 md:flex md:flex-col md:gap-2.5">
               <div className="flex flex-col gap-2.5">
-                <h3 className="text-sm font-light text-[#8C8C8C]">
+                <h3 className="text-muted-foreground text-sm font-medium">
                   ชื่อ - นามสกุล
                 </h3>
                 <p className="text-black">{reqeustInfo.fullName}</p>
               </div>
               <div className="flex flex-col gap-2.5">
-                <h3 className="text-sm font-light text-[#8C8C8C]">
+                <h3 className="text-muted-foreground text-sm font-medium">
                   รหัสนักศึกษา
                 </h3>
                 <p>{reqeustInfo.studentId}</p>
               </div>
               <div className="flex flex-col gap-2.5">
-                <h3 className="text-sm font-light text-[#8C8C8C]">อีเมล</h3>
+                <h3 className="text-muted-foreground text-sm font-medium">
+                  อีเมล
+                </h3>
                 <p
                   onClick={() => {
                     handleCopy(reqeustInfo.email);
@@ -140,13 +142,13 @@ const BorrowRequestInfo = ({
                 </p>
               </div>
               <div className="flex flex-col gap-2.5">
-                <h3 className="text-sm font-light text-[#8C8C8C]">
+                <h3 className="text-muted-foreground text-sm font-medium">
                   เบอร์โทรศัพท์
                 </h3>
                 <p className="text-primary">{reqeustInfo.phone}</p>
               </div>
               <div className="flex flex-col gap-2.5">
-                <h3 className="text-sm font-light text-[#8C8C8C]">
+                <h3 className="text-muted-foreground text-sm font-medium">
                   บัตรนักศึกษา
                 </h3>
                 {reqeustInfo.idCardImage ? (

@@ -18,24 +18,26 @@ const RequestEquipmentDetails = ({
     <div className="flex flex-col gap-5">
       <div className="flex flex-row gap-5">
         <div className="flex flex-col gap-2.5">
-          <h3 className="text-sm font-light text-[#8C8C8C]">ใช้ในรายวิชา</h3>
+          <h3 className="text-muted-foreground text-sm font-medium">
+            ใช้ในรายวิชา
+          </h3>
           <p className="text-black">{equipmentDetail?.subjectDetail.code}</p>
         </div>
         <div className="flex flex-col gap-2.5">
-          <h3 className="text-sm font-light text-[#8C8C8C]">
+          <h3 className="text-muted-foreground text-sm font-medium">
             อาจารย์ที่รับผิดชอบ
           </h3>
           <p>{equipmentDetail?.teacherDetail?.name ?? "ไม่พบข้อมูลอาจารย์"}</p>
         </div>
       </div>
       <div className="flex flex-col gap-2.5">
-        <h3 className="text-sm font-light text-[#8C8C8C]">
+        <h3 className="text-muted-foreground text-sm font-medium">
           เพื่อยืมอุปกรณ์ใช้สำหรับ
         </h3>
         <p>{equipmentDetail?.purpose}</p>
       </div>
       <div className="flex flex-col gap-2.5">
-        <h3 className="text-sm font-light text-[#8C8C8C]">
+        <h3 className="text-muted-foreground text-sm font-medium">
           ถ้าไม่มีในรายการโปรดระบุ
         </h3>
         <p>{equipmentDetail?.additionalItems}</p>
@@ -47,9 +49,12 @@ const RequestEquipmentDetails = ({
           </span>
         </div>
 
-        <ScrollArea className="h-[200px] pr-4">
+        <ScrollArea className="h-[400px] pr-4">
           <div className="mb-5 flex flex-col gap-6 pt-5">
-            {equipmentDetail?.equipmentEntity.map((item, index) => {
+            {!equipmentDetail?.equipmentEntity?.length && (
+              <p className="text-muted-foreground">ไม่มีรายการอุปกรณ์</p>
+            )}
+            {(equipmentDetail?.equipmentEntity ?? []).map((item, index) => {
               const equipment =
                 item.type === "set" ? item.equipmentSet : item.equipment;
               const dateLabel =
@@ -104,7 +109,9 @@ const RequestEquipmentDetails = ({
                     </p>
                   </div>
                   <div className="ml-8 flex flex-col gap-2 text-xs md:ml-10 md:text-sm">
-                    <h3 className="font-bold">รายละเอียด</h3>
+                    <h3 className="text-muted-foreground font-medium">
+                      รายละเอียด
+                    </h3>
                     <p className="flex items-center gap-2">
                       <CalendarIcon
                         size={15}

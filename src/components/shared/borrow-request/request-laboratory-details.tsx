@@ -22,18 +22,20 @@ const RequestLaboratoryDetails = ({
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-5 sm:flex-row">
         <div className="flex flex-col gap-2.5">
-          <h3 className="text-sm font-light text-[#8C8C8C]">ใช้ในรายวิชา</h3>
+          <h3 className="text-muted-foreground text-sm font-medium">
+            ใช้ในรายวิชา
+          </h3>
           <p className="text-black">{labDetail.subjectDetail.code}</p>
         </div>
         <div className="flex flex-col gap-2.5">
-          <h3 className="text-sm font-light text-[#8C8C8C]">
+          <h3 className="text-muted-foreground text-sm font-medium">
             อาจารย์ประจำวิชาที่มอบหมายงาน
           </h3>
           <p>{labDetail.teacherDetail?.name ?? "ไม่พบข้อมูลอาจารย์"}</p>
         </div>
       </div>
       <div className="flex flex-col gap-2.5">
-        <h3 className="text-sm font-light text-[#8C8C8C]">
+        <h3 className="text-muted-foreground text-sm font-medium">
           รายละเอียดการใช้ห้อง
         </h3>
         <p className="break-words whitespace-pre-wrap">
@@ -41,7 +43,7 @@ const RequestLaboratoryDetails = ({
         </p>
       </div>
       <div className="flex flex-col gap-2.5">
-        <h3 className="text-sm font-light text-[#8C8C8C]">
+        <h3 className="text-muted-foreground text-sm font-medium">
           รายชื่อนักศึกษาที่เข้าใช้ห้อง
         </h3>
         <p className="break-words whitespace-pre-wrap">
@@ -54,12 +56,12 @@ const RequestLaboratoryDetails = ({
             ห้องปฏิบัติการ
           </span>
         </div>
-        <ScrollArea className="h-[200px] pr-4">
+        <ScrollArea className="h-[400px] pr-4">
           <div className="mb-5 flex flex-col gap-6 pt-5">
-            {labDetail.labBookings.length === 0 && (
+            {!labDetail.labBookings?.length && (
               <p className="text-muted-foreground">ไม่มีรายการห้องปฏิบัติการ</p>
             )}
-            {labDetail.labBookings.map((item, index) => (
+            {(labDetail.labBookings ?? []).map((item, index) => (
               <div key={item.id} className="flex flex-col gap-3">
                 <div className="flex min-w-0 items-center gap-5">
                   <p>{index + 1}</p>
@@ -81,7 +83,9 @@ const RequestLaboratoryDetails = ({
                   </div>
                 </div>
                 <div className="ml-8 flex flex-col gap-2 text-xs md:ml-10 md:text-sm">
-                  <h3 className="font-bold">รายละเอียด</h3>
+                  <h3 className="text-muted-foreground font-medium">
+                    รายละเอียด
+                  </h3>
                   <div className="flex flex-wrap items-center gap-3">
                     <p className="flex items-center gap-2">
                       <CalendarIcon
