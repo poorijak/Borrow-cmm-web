@@ -1,17 +1,58 @@
-import React from "react";
+import type { HandleUpdateStatusDetail } from "./types";
+import RejectRequestModal from "./reject-request-modal";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "@/components/custom/image";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
+import { Icon } from "@iconify/react";
 import { LabDetailApproval } from "@/types";
 import { CalendarIcon, Sunrise, Sunset } from "lucide-react";
 
 interface RequestLaboratoryDetailsProps {
+  handleUpdateStatusDetail?: HandleUpdateStatusDetail;
+  isUpdating?: boolean;
   labDetail: LabDetailApproval | null;
 }
 
 const RequestLaboratoryDetails = ({
+  handleUpdateStatusDetail,
+  isUpdating = false,
   labDetail,
 }: RequestLaboratoryDetailsProps) => {
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const updateBounds = () => {
+      const { left, width } = container.getBoundingClientRect();
+      container.style.setProperty("--actions-left", `${left}px`);
+      container.style.setProperty("--actions-width", `${width}px`);
+    };
+
+    updateBounds();
+    const observer = new ResizeObserver(updateBounds);
+    for (
+      let element: HTMLElement | null = container;
+      element;
+      element = element.parentElement
+    ) {
+      observer.observe(element);
+    }
+    window.addEventListener("resize", updateBounds);
+    window.addEventListener("scroll", updateBounds, true);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateBounds);
+      window.removeEventListener("scroll", updateBounds, true);
+    };
+  }, [labDetail]);
+
   if (!labDetail) {
     return (
       <p className="text-muted-foreground">ไม่มีข้อมูลการจองห้องปฏิบัติการ</p>
@@ -19,8 +60,15 @@ const RequestLaboratoryDetails = ({
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-5 sm:flex-row">
+    <div
+      ref={containerRef}
+      className={`relative flex min-w-0 flex-col gap-5 ${handleUpdateStatusDetail && labDetail?.status === "pending_teacher" ? "pb-20" : ""}`}
+    >
+      <div className="flex flex-col gap-2.5 md:hidden">
+        <h3 className="text-muted-foreground text-sm font-medium">สถานะ</h3>
+        <StatusBadge status={labDetail.status} />
+      </div>
+      <div className="flex gap-5">
         <div className="flex flex-col gap-2.5">
           <h3 className="text-muted-foreground text-sm font-medium">
             ใช้ในรายวิชา
@@ -56,7 +104,7 @@ const RequestLaboratoryDetails = ({
             ห้องปฏิบัติการ
           </span>
         </div>
-        <ScrollArea className="h-[400px] pr-4">
+        <ScrollArea fadeEdges className="h-[400px] pr-4">
           <div className="mb-5 flex flex-col gap-6 pt-5">
             {!labDetail.labBookings?.length && (
               <p className="text-muted-foreground">ไม่มีรายการห้องปฏิบัติการ</p>
@@ -116,6 +164,51 @@ const RequestLaboratoryDetails = ({
           </div>
         </ScrollArea>
       </div>
+      {handleUpdateStatusDetail && labDetail?.status === "pending_teacher" && (
+        <div className="fixed bottom-5 left-0 z-50 flex w-full gap-2.5 px-4 lg:left-[var(--actions-left)] lg:w-[var(--actions-width)]">
+          <Button
+            variant="outline"
+            disabled={isUpdating}
+            onClick={() => setRejectOpen(true)}
+            size="lg"
+            className="w-4/12 shrink-0"
+            icon={
+              <Icon className="text-red-500" icon="ant-design:close-outlined" />
+            }
+          >
+            <span className="font-medium text-red-500">ไม่อนุมัติ</span>
+          </Button>
+          <Button
+            disabled={isUpdating}
+            onClick={() => {
+              void handleUpdateStatusDetail({
+                type: "laboratory",
+                status: "approved",
+              }).catch(() => {});
+            }}
+            icon={<Icon className="text-2xl" icon="andrsrxn:check-badge" />}
+            size="lg"
+            className="min-w-0 flex-1"
+          >
+            อนุมัติการจองห้องปฏิบัติการ
+          </Button>
+        </div>
+      )}
+      {handleUpdateStatusDetail && labDetail?.status === "pending_teacher" && (
+        <RejectRequestModal
+          open={rejectOpen}
+          onOpenChange={setRejectOpen}
+          onReject={(remark) =>
+            handleUpdateStatusDetail({
+              type: "laboratory",
+              status: "rejected",
+              remark,
+            })
+          }
+          isPending={isUpdating}
+          type="laboratory"
+        />
+      )}
     </div>
   );
 };

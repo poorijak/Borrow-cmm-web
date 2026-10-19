@@ -1,6 +1,5 @@
 import { Badge } from "@/components/ui/badge";
 import { getStatusConfig } from "@/lib/format/getStatusConfig";
-import { ChevronDown } from "lucide-react"; // สำหรับลูกศรด้านหลังตามรูป
 
 export const StatusBadge = ({ status }: { status: string }) => {
   const config = getStatusConfig(status);

@@ -1,15 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
-import { useGetRequest } from "../hooks/useApproval";
+import React from "react";
+import { useGetRequest, useUpdateRequest } from "../hooks/useApproval";
 import { AxiosError } from "axios";
 import ForbiddenErrorPage from "@/components/error/components/403-error";
 import NotFoundErrorPage from "@/components/error/components/404-error";
-import Loading from "@/components/shared/loading";
+import RequestInfoSkeleton from "@/components/shared/borrow-request/request-info-skeleton";
 import BorrowRequestInfo from "@/components/shared/borrow-request/request-info";
-import { Button } from "@/components/ui/button";
-import { Check, XCircle } from "lucide-react";
-import { ApproveRequest } from "@/common/types";
+import type { HandleUpdateStatusDetail } from "@/components/shared/borrow-request/types";
+import { toast } from "sonner";
 
 interface ApprovalWrapperProps {
   token: string;
@@ -18,27 +17,24 @@ interface ApprovalWrapperProps {
 const ApprovalWrapper = ({ token }: ApprovalWrapperProps) => {
   const { data, isLoading, error } = useGetRequest(token);
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedType, setSelectedType] = useState<
-    "equipment" | "laboratory"
-  >();
-  const [selectedStatus, setSelectedStatus] = useState<ApproveRequest>();
-
-  const handleSelectAction = (
-    type: "equipment" | "laboratory",
-    status: ApproveRequest,
-  ) => {
-    setSelectedType(type);
-    setSelectedStatus(status);
-    setIsModalOpen(true);
+  const updateRequest = useUpdateRequest();
+  const handleUpdateStatusDetail: HandleUpdateStatusDetail = async (action) => {
+    try {
+      await updateRequest.mutateAsync({ token, ...action });
+      toast.success(
+        action.status === "approved"
+          ? "อนุมัติคำขอเรียบร้อยแล้ว"
+          : "ไม่อนุมัติคำขอเรียบร้อยแล้ว",
+      );
+    } catch (error) {
+      if (action.status === "approved")
+        toast.error("ไม่สามารถอนุมัติคำขอได้ กรุณาลองใหม่");
+      throw error;
+    }
   };
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-[65vh] w-full items-center justify-center">
-        <Loading />
-      </div>
-    );
+    return <RequestInfoSkeleton />;
   }
 
   if (error) {
@@ -76,10 +72,13 @@ const ApprovalWrapper = ({ token }: ApprovalWrapperProps) => {
     );
   }
 
-  const isEquipmentPending = data.equipmentDetail?.status === "pending_teacher";
-  const isLabPending = data.labDetail?.status === "pending_teacher";
-
-  return <BorrowRequestInfo data={data} />;
+  return (
+    <BorrowRequestInfo
+      data={data}
+      handleUpdateStatusDetail={handleUpdateStatusDetail}
+      isUpdating={updateRequest.isPending}
+    />
+  );
 };
 
 export default ApprovalWrapper;
