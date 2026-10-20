@@ -1,71 +1,71 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { Separator } from "@/components/ui/separator";
 
-const RequestInfoSkeleton = () => (
-  <div role="status" aria-busy="true" className="space-y-6">
-    <span className="sr-only">กำลังโหลดข้อมูลคำขอยืม</span>
-    <div aria-hidden="true" className="flex flex-col gap-2">
-      <Skeleton className="h-6 w-24" />
-      <Skeleton className="h-9 w-64 max-w-full" />
-      <Skeleton className="h-4 w-48" />
-    </div>
-    <Separator className="-mx-5 block w-[calc(100%+2.5rem)] md:hidden" />
-    <div
-      aria-hidden="true"
-      className="flex flex-col gap-8 lg:flex-row lg:gap-10"
-    >
-      <div className="flex shrink-0 flex-col gap-5 lg:w-56 lg:gap-10">
-        <div className="flex h-12 items-center">
-          <Skeleton className="h-8 w-36" />
+export default function BorrowRequestInfoSkeleton() {
+  return (
+    <div role="status" aria-busy="true" className="space-y-6">
+      <span className="sr-only">กำลังโหลดรายละเอียดคำขอ</span>
+      <div aria-hidden="true" className="space-y-3">
+        <Skeleton className="h-7 w-24 rounded-full motion-reduce:animate-none" />
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-9 w-52 max-w-full motion-reduce:animate-none" />
+          <Skeleton className="h-5 w-16 shrink-0 motion-reduce:animate-none" />
         </div>
-        <div className="grid grid-cols-3 gap-5 md:flex md:flex-col md:gap-2.5">
-          {Array.from({ length: 5 }, (_, index) => (
-            <div key={index} className="flex min-w-0 flex-col gap-2.5">
-              <Skeleton className="h-4 w-20 max-w-full" />
-              <Skeleton className="h-5 w-36 max-w-full" />
-            </div>
-          ))}
-        </div>
+        <Skeleton className="h-5 w-60 max-w-full motion-reduce:animate-none" />
       </div>
-      <div className="min-w-0 flex-1 space-y-5">
-        <div className="flex h-12 items-center gap-5 border-b">
-          <Skeleton className="h-6 w-28" />
-          <Skeleton className="h-6 w-36" />
-        </div>
-        <div className="flex flex-wrap gap-5">
-          {[0, 1].map((index) => (
-            <div key={index} className="space-y-2.5">
-              <Skeleton className="h-4 w-28" />
-              <Skeleton className="h-5 w-40" />
-            </div>
-          ))}
-        </div>
-        {[0, 1].map((index) => (
-          <div key={index} className="space-y-2.5">
-            <Skeleton className="h-4 w-40" />
-            <Skeleton className="h-5 w-2/3" />
+      <div
+        aria-hidden="true"
+        className="relative flex flex-col gap-8 lg:flex-row lg:gap-10"
+      >
+        <div className="border-border pointer-events-none absolute inset-x-0 top-12 hidden border-t lg:block" />
+        <div className="flex shrink-0 flex-col gap-5 lg:w-48 lg:gap-10">
+          <div className="flex h-12 items-center lg:items-end">
+            <Skeleton className="relative h-8 w-40 motion-reduce:animate-none lg:translate-y-1/2" />
           </div>
-        ))}
-        <Skeleton className="h-8 w-28" />
-        <div className="space-y-6 pt-5">
-          {Array.from({ length: 3 }, (_, index) => (
-            <div key={index} className="space-y-3 border-b pb-3">
-              <div className="flex items-center gap-5">
-                <Skeleton className="h-5 w-3 shrink-0" />
-                <Skeleton className="size-12 shrink-0" />
-                <div className="min-w-0 flex-1 space-y-2">
-                  <Skeleton className="h-5 w-48 max-w-full" />
-                  <Skeleton className="h-4 w-24" />
-                </div>
-                <Skeleton className="h-5 w-12 shrink-0" />
+          <div className="grid grid-cols-2 gap-5 md:flex md:flex-col md:gap-2.5">
+            {Array.from({ length: 5 }, (_, index) => (
+              <div key={index} className="space-y-2.5">
+                <Skeleton className="h-4 w-20 motion-reduce:animate-none" />
+                <Skeleton className="h-5 w-36 max-w-full motion-reduce:animate-none" />
               </div>
-              <Skeleton className="ml-8 h-4 w-1/2" />
+            ))}
+          </div>
+        </div>
+        <div className="min-w-0 flex-1 space-y-6">
+          <div className="border-border flex h-12 items-center gap-6 border-b lg:border-0">
+            <Skeleton className="h-5 w-28 motion-reduce:animate-none" />
+            <Skeleton className="h-5 w-36 motion-reduce:animate-none" />
+          </div>
+          <div className="flex gap-8">
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-16 motion-reduce:animate-none" />
+              <Skeleton className="h-5 w-24 motion-reduce:animate-none" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-28 motion-reduce:animate-none" />
+              <Skeleton className="h-5 w-32 motion-reduce:animate-none" />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-36 motion-reduce:animate-none" />
+            <Skeleton className="h-5 w-full motion-reduce:animate-none" />
+            <Skeleton className="h-5 w-2/3 motion-reduce:animate-none" />
+          </div>
+          <Skeleton className="h-8 w-24 motion-reduce:animate-none" />
+          {Array.from({ length: 2 }, (_, index) => (
+            <div
+              key={index}
+              className="border-border flex items-center gap-4 border-b pb-5"
+            >
+              <Skeleton className="size-16 shrink-0 motion-reduce:animate-none" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-20 motion-reduce:animate-none" />
+                <Skeleton className="h-5 w-40 max-w-full motion-reduce:animate-none" />
+                <Skeleton className="h-4 w-24 motion-reduce:animate-none" />
+              </div>
             </div>
           ))}
         </div>
       </div>
     </div>
-  </div>
-);
-
-export default RequestInfoSkeleton;
+  );
+}

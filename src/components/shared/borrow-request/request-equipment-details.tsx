@@ -158,7 +158,7 @@ const RequestEquipmentDetails = ({
                         </div>
                       </div>
                       <p className="mr-10 shrink-0">
-                        {item.itemCount} {item.type === "set" ? "ชุด" : "ชิ้น"}
+                        {item.quantity} {item.type === "set" ? "ชุด" : "ชิ้น"}
                       </p>
                     </div>
                     <div className="ml-8 flex flex-col gap-2 text-xs md:ml-10 md:text-sm">
@@ -204,11 +204,15 @@ const RequestEquipmentDetails = ({
             </Button>
             <Button
               disabled={isUpdating}
-              onClick={() => {
-                void handleUpdateStatusDetail({
-                  type: "equipment",
-                  status: "approved",
-                }).catch(() => {});
+              onClick={async () => {
+                try {
+                  await handleUpdateStatusDetail({
+                    type: "equipment",
+                    status: "approved",
+                  });
+                } catch {
+                  // ApprovalWrapper displays the error toast.
+                }
               }}
               icon={<Icon className="text-2xl" icon="andrsrxn:check-badge" />}
               size="lg"

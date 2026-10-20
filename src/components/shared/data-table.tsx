@@ -41,6 +41,7 @@ export const DataTable = ({
 };
 
 interface DataTableProps<TData, TValue> {
+  onRowClick?: (row: TData) => void;
   columns: ColumnDef<TData, TValue>[];
   isLoading?: boolean;
   data: TData[];
@@ -55,6 +56,7 @@ interface DataTableProps<TData, TValue> {
 
 export default function DataTableContent<TData, TValue>({
   columns,
+  onRowClick,
   data,
   isLoading = false,
   loadingRows = 5,
@@ -170,9 +172,19 @@ export default function DataTableContent<TData, TValue>({
               table.getRowModel().rows.map((row) => (
                 <React.Fragment key={row.id}>
                   <TableRow
+                    tabIndex={onRowClick ? 0 : undefined}
+                    aria-haspopup={onRowClick ? "dialog" : undefined}
+                    onKeyDown={(event) => {
+                      if (event.target !== event.currentTarget || !onRowClick)
+                        return;
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        onRowClick(row.original);
+                      }
+                    }}
                     data-state={row.getIsSelected() && "selected"}
                     className={cn(
-                      row.getCanExpand() && "cursor-pointer",
+                      (onRowClick || row.getCanExpand()) && "cursor-pointer",
                       row.getIsExpanded()
                         ? "bg-muted hover:bg-muted"
                         : "bg-white",
@@ -185,6 +197,7 @@ export default function DataTableContent<TData, TValue>({
                       ) {
                         return;
                       }
+                      onRowClick?.(row.original);
                       if (row.getCanExpand()) {
                         row.toggleExpanded();
                       }

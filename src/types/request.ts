@@ -38,13 +38,11 @@ export interface BorrowRequestUserInfo {
   updatedAt?: string;
 }
 
-// รายการอุปกรณ์ชิ้นเดี่ยว (Single Equipment)
 export interface ApprovalEquipmentItem {
   id: string;
   detailId: string;
   equipmentId: string;
   quantity: number;
-  itemCount: number;
   borrowDate: string;
   returnDate: string;
   isAvailable: boolean;
@@ -75,7 +73,6 @@ export interface ApprovalEquipmentSetItem {
   detailId: string;
   equipmentSetId: string;
   quantity: number;
-  itemCount: number;
   borrowDate: string;
   returnDate: string;
   isAvailable: boolean;

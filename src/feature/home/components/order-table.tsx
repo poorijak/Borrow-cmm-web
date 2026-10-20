@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import React, { useState } from "react";
+import RequestDetailDialog from "./request-detail-dialog";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ColumnDef } from "@tanstack/react-table";
 import { BorrowRequestTableItem } from "../types";
 import { useGetMyRequests } from "../hooks/useMyRequest";
@@ -16,7 +17,13 @@ interface OrderTableProps {
 }
 
 const OrderTable = ({ page, status }: OrderTableProps) => {
-  const pathName = usePathname();
+  const [selectedRequestId, setSelectedRequestId] = useState<string | null>(
+    null,
+  );
+
+  const handleSelectedRequest = (requestId: string) => {
+    setSelectedRequestId(requestId);
+  };
   const sp = useSearchParams();
   const router = useRouter();
 
@@ -118,8 +125,14 @@ const OrderTable = ({ page, status }: OrderTableProps) => {
           data={data?.data ?? []}
           columns={columns}
           isLoading={isLoading}
+          onRowClick={(request) => handleSelectedRequest(request.id)}
         />
       </DataTable>
+
+      <RequestDetailDialog
+        requestId={selectedRequestId}
+        onClose={() => setSelectedRequestId(null)}
+      />
 
       <Pagination
         page={page}

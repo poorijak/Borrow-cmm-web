@@ -180,11 +180,15 @@ const RequestLaboratoryDetails = ({
           </Button>
           <Button
             disabled={isUpdating}
-            onClick={() => {
-              void handleUpdateStatusDetail({
-                type: "laboratory",
-                status: "approved",
-              }).catch(() => {});
+            onClick={async () => {
+              try {
+                await handleUpdateStatusDetail({
+                  type: "laboratory",
+                  status: "approved",
+                });
+              } catch {
+                // ApprovalWrapper displays the error toast.
+              }
             }}
             icon={<Icon className="text-2xl" icon="andrsrxn:check-badge" />}
             size="lg"

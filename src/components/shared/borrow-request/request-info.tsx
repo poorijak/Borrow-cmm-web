@@ -97,8 +97,8 @@ const BorrowRequestInfo = ({
   ];
 
   return (
-    <div className={cn("space-y-6", className)}>
-      <div className="flex flex-col gap-2">
+    <div className={cn("space-y-6 [--request-inset:1.25rem]", className)}>
+      <div className="sticky top-0 z-20 -mx-5 flex w-[calc(100%_+_2.5rem)] flex-col gap-2 bg-white px-5 pb-2 md:relative md:top-auto md:z-auto md:mx-0 md:w-full md:px-0">
         <StatusBadge status={reqeustInfo.status} />
         <h1 className="flex items-center gap-3 text-3xl font-semibold">
           {reqeustInfo.requestCode}{" "}
@@ -108,21 +108,23 @@ const BorrowRequestInfo = ({
             }}
             className="flex cursor-pointer items-center gap-1"
           >
-            <CopyIcon size={15} className="text-[#8C8C8C]" />
-            <p className="text-base font-light text-[#A8A8A8]">คัดลอก</p>
+            <CopyIcon size={15} className="text-muted-foreground" />
+            <p className="text-muted-foreground text-base font-medium">
+              คัดลอก
+            </p>
           </span>
         </h1>
-        <p className="text-sm font-light text-[#8C8C8C]">
+        <p className="text-muted-foreground text-sm">
           สร้างเมื่อ : {reqeustInfo.createdAt ?? "11/08/2026 15:13:52"}
         </p>
       </div>
 
-      <Separator className="-mx-5 block w-[calc(100%+2.5rem)] md:hidden" />
+      <Separator className="-mx-5 block w-[calc(100%_+_2.5rem)] md:hidden" />
 
       <div className="w-full">
-        <div className="relative flex flex-col gap-8 lg:-mx-5 lg:flex-row lg:gap-10">
-          <Separator className="pointer-events-none absolute inset-x-0 top-12 hidden lg:block" />
-          <div className="relative flex shrink-0 flex-col gap-5 lg:ml-5 lg:gap-10">
+        <div className="relative flex flex-col gap-8 lg:flex-row lg:gap-10">
+          <Separator className="pointer-events-none absolute top-12 -right-[var(--request-inset)] -left-[var(--request-inset)] hidden w-auto lg:block" />
+          <div className="relative flex shrink-0 flex-col gap-5 lg:gap-10">
             <div className="flex h-12 items-center lg:items-end">
               <div className="bg-primary relative z-10 w-fit rounded-md px-5 py-[3px] lg:translate-y-1/2">
                 <span className="text-[15px] font-medium text-nowrap text-white">
@@ -130,7 +132,7 @@ const BorrowRequestInfo = ({
                 </span>
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-5 md:flex md:flex-col md:gap-2.5">
+            <div className="grid grid-cols-2 gap-5 md:flex md:flex-col md:gap-2.5">
               <div className="flex flex-col gap-2.5">
                 <h3 className="text-muted-foreground text-sm font-medium">
                   ชื่อ - นามสกุล
@@ -184,7 +186,7 @@ const BorrowRequestInfo = ({
             </div>
           </div>
           <Tabs defaultValue={tabs[0]?.value} className="flex w-full min-w-0">
-            <div className="relative w-full">
+            <div className="sticky top-26 z-20 w-full bg-white md:relative md:top-auto md:z-auto">
               <TabsList className="relative z-10 flex h-12 w-fit justify-start rounded-none bg-transparent p-0">
                 {tabs.map((tab) => {
                   const content = (
