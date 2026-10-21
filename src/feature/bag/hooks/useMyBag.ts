@@ -75,6 +75,32 @@ export const useAddToBag = () => {
   });
 };
 
+export const useAddEquipmentSetItemsToBag = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: {
+      equipmentSetId: string;
+      userId?: string;
+      startDate: string;
+      endDate: string;
+    }) => {
+      const { data } = await api.post<BorrowBag>(
+        "/bag/equipment-set/items",
+        payload,
+      );
+      return data;
+    },
+    onSuccess: () => {
+      toast.success("เพิ่มอุปกรณ์จากเซ็ตลงกระเป๋าแบบรายชิ้นแล้ว");
+      return queryClient.invalidateQueries({ queryKey: ["bag"] });
+    },
+    onError: (error) => {
+      toast.error(error.message || "ไม่สามารถเพิ่มอุปกรณ์ลงกระเป๋าได้");
+    },
+  });
+};
+
 export const useUpdateItemCount = () => {
   const queryClient = useQueryClient();
 

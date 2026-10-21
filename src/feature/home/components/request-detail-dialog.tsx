@@ -1,5 +1,7 @@
 "use client";
 
+import { useRequestSocket } from "@/feature/admin/requests/hooks/useRequestSocket";
+
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useRequestDetail } from "../hooks/useMyRequest";
 import BorrowRequestInfoSkeleton from "@/components/shared/borrow-request/request-info-skeleton";
@@ -30,6 +32,8 @@ export default function RequestDetailDialog({
 }: RequestDetailDialogProps) {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const { data, isPending, isError, refetch } = useRequestDetail(requestId);
+  useRequestSocket();
+
   const onOpenChange = (open: boolean) => {
     if (!open) onClose();
   };

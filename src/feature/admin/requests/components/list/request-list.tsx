@@ -1,12 +1,11 @@
 "use client";
 
+import { useRequestSocket } from "@/feature/admin/requests/hooks/useRequestSocket";
+
 import React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ColumnDef } from "@tanstack/react-table";
-import {
-  BorrowRequestTableItem,
-  RequestQueryType,
-} from "../../types";
+import { BorrowRequestTableItem, RequestQueryType } from "../../types";
 import { EquipmentStatus, LabStatus } from "@/feature/checkout/types";
 import {
   useGetAllCourse,
@@ -61,6 +60,7 @@ const RequestList = ({
     teacherId,
     orderByDate: "desc",
   });
+  useRequestSocket();
 
   const { data: allCourses } = useGetAllCourse();
   const { data: allTeachers } = useGetInstructors();

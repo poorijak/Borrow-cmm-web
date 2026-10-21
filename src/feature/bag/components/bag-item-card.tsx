@@ -9,7 +9,7 @@ import {
 import { Calendar, Minus, Plus, Sunrise, Sunset, Trash2 } from "lucide-react";
 import Image from "@/components/custom/image";
 import { format } from "date-fns";
-import React from "react";
+import React, { useRef } from "react";
 import { th } from "date-fns/locale";
 import {
   useDeleteBagItem,
@@ -44,9 +44,10 @@ const BagItemCard = ({
   const { mutate } = useUpdateItemCount();
   const { mutate: deleteBagItem, isPending } = useDeleteBagItem();
   const { mutate: selectedItem } = useSelectItem();
+  const deletingRef = useRef(false);
 
   const handleIncrementCount = () => {
-    if (!equipmentEntity || isSet) return;
+    if (!equipmentEntity || isSet || deletingRef.current) return;
     mutate({
       itemId: equipmentEntity.id,
       action: "inc",
@@ -55,7 +56,7 @@ const BagItemCard = ({
   };
 
   const handleDecrementCount = () => {
-    if (!equipmentEntity || isSet) return;
+    if (!equipmentEntity || isSet || deletingRef.current) return;
     mutate({
       itemId: equipmentEntity.id,
       action: "dec",
@@ -70,6 +71,8 @@ const BagItemCard = ({
       : "lab";
 
   const handleSelectedItem = () => {
+    if (isPending || deletingRef.current) return;
+
     const itemId = equipmentEntity?.id || labItem?.id;
 
     if (!itemId) return;
@@ -82,25 +85,18 @@ const BagItemCard = ({
   };
 
   const handleDeleteBagItem = () => {
-    if (isSet && equipmentEntity) {
-      deleteBagItem({
-        userId,
-        type: "equipmentSet",
-        itemId: equipmentEntity.id,
-      });
-    } else if (equipmentEntity) {
-      deleteBagItem({
-        userId,
-        type: "equipment",
-        itemId: equipmentEntity.id,
-      });
-    } else if (labItem) {
-      deleteBagItem({
-        userId,
-        type: "lab",
-        itemId: labItem.id,
-      });
-    }
+    const itemId = equipmentEntity?.id || labItem?.id;
+    if (!itemId || isPending || deletingRef.current) return;
+
+    deletingRef.current = true;
+    deleteBagItem(
+      { userId, type: itemType, itemId },
+      {
+        onError: () => {
+          deletingRef.current = false;
+        },
+      },
+    );
   };
 
   const isUnavailable = isSet ? !equipmentEntity.isAvailable : false;
@@ -121,16 +117,23 @@ const BagItemCard = ({
   };
 
   return (
-    <div className="flex flex-col justify-between gap-3 pr-4">
+    <div
+      className={cn(
+        "flex flex-col justify-between gap-3 pr-4 hover:cursor-pointer",
+        isPending && "cursor-not-allowed",
+      )}
+      onClick={handleSelectedItem}
+    >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3 md:gap-5">
           <Checkbox
-            disabled={isUnavailable}
+            disabled={isUnavailable || isPending}
             className="size-5"
             checked={
               equipmentEntity ? equipmentEntity.isSelected : labItem?.isSelected
             }
             onCheckedChange={handleSelectedItem}
+            onClick={(event) => event.stopPropagation()}
           />
           <div className="relative aspect-square size-12 rounded-sm bg-slate-100 md:size-16">
             <Image
@@ -190,16 +193,17 @@ const BagItemCard = ({
             )}
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div
+          className="flex items-center gap-3"
+          onClick={(event) => event.stopPropagation()}
+        >
           {!isSet && equipmentEntity && equipment && (
             <>
               <Button
                 onClick={handleDecrementCount}
                 variant="outline"
                 size="icon-xs"
-                disabled={
-                  isPending || (equipmentEntity.itemCount ?? 0) <= 1
-                }
+                disabled={isPending || (equipmentEntity.itemCount ?? 0) <= 1}
               >
                 <Minus />
               </Button>
@@ -211,8 +215,7 @@ const BagItemCard = ({
                 variant="outline"
                 size="icon-xs"
                 disabled={
-                  isPending ||
-                  equipmentEntity.itemCount >= equipment.totalStock
+                  isPending || equipmentEntity.itemCount >= equipment.totalStock
                 }
               >
                 <Plus />

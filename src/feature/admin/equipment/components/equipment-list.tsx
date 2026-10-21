@@ -295,7 +295,7 @@ const EquipmentList = ({
         return (
           <div className="text-center">{row.original.mainCategory.title}</div>
         );
-      },
+        },
     },
     {
       accessorKey: "subCategory",

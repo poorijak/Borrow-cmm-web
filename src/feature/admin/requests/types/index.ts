@@ -5,8 +5,24 @@ import { Equipment } from "@/feature/equipment/types";
 import { Laboratory } from "@/feature/laboratory/types";
 import { LaboratorySortType } from "@/common/types";
 
+export interface RequestTableDetail {
+  id: string;
+  status: EquipmentStatus | LabStatus;
+  subject: { subjectId: string; sujectCode: string };
+  teacher: { teacherId: string; teacherName: string };
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface BorrowRequestTableItem {
   id: string;
+  requestCode?: string;
+  email?: string;
+  phone?: string;
+  updatedAt?: string;
+  createdAtTimestamp?: number;
+  equipmentDetail?: (RequestTableDetail & { purpose: string }) | null;
+  labDetail?: (RequestTableDetail & { usageDetails: string }) | null;
   status: EquipmentStatus | LabStatus;
   requestType: string;
   borrower: string;

@@ -42,6 +42,7 @@ export const DataTable = ({
 
 interface DataTableProps<TData, TValue> {
   onRowClick?: (row: TData) => void;
+  expandOnRowClick?: boolean;
   columns: ColumnDef<TData, TValue>[];
   isLoading?: boolean;
   data: TData[];
@@ -57,6 +58,7 @@ interface DataTableProps<TData, TValue> {
 export default function DataTableContent<TData, TValue>({
   columns,
   onRowClick,
+  expandOnRowClick = true,
   data,
   isLoading = false,
   loadingRows = 5,
@@ -185,9 +187,6 @@ export default function DataTableContent<TData, TValue>({
                     data-state={row.getIsSelected() && "selected"}
                     className={cn(
                       (onRowClick || row.getCanExpand()) && "cursor-pointer",
-                      row.getIsExpanded()
-                        ? "bg-muted hover:bg-muted"
-                        : "bg-white",
                     )}
                     onClick={(e) => {
                       if (
@@ -198,7 +197,7 @@ export default function DataTableContent<TData, TValue>({
                         return;
                       }
                       onRowClick?.(row.original);
-                      if (row.getCanExpand()) {
+                      if (expandOnRowClick && row.getCanExpand()) {
                         row.toggleExpanded();
                       }
                     }}

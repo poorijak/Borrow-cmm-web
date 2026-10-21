@@ -1,5 +1,7 @@
 "use client";
 
+import { useRequestSocket } from "@/feature/admin/requests/hooks/useRequestSocket";
+
 import React from "react";
 import { useGetRequestById } from "../hooks/useRequest";
 import { Badge } from "@/components/ui/badge";
@@ -25,9 +27,16 @@ interface RequestWrapperProps {
 
 const RequestWrapper = ({ id }: RequestWrapperProps) => {
   const { data: request, isLoading } = useGetRequestById(id);
+  useRequestSocket();
 
-  if (isLoading) return <div className="p-10 text-center text-muted-foreground">กำลังโหลดข้อมูล...</div>;
-  if (!request) return <div className="p-10 text-center text-red-500">ไม่พบข้อมูลคำขอ</div>;
+  if (isLoading)
+    return (
+      <div className="text-muted-foreground p-10 text-center">
+        กำลังโหลดข้อมูล...
+      </div>
+    );
+  if (!request)
+    return <div className="p-10 text-center text-red-500">ไม่พบข้อมูลคำขอ</div>;
 
   const equipmentDetail = request.equipmentDetail;
   const labDetail = request.labBookingDetails;
@@ -57,13 +66,15 @@ const RequestWrapper = ({ id }: RequestWrapperProps) => {
         <div className="bg-primary w-fit rounded-tl-lg rounded-tr-lg px-5 py-2 font-bold text-white">
           ข้อมูลนักศึกษา
         </div>
-        <div className="border-border flex w-full flex-col gap-4 border p-4 rounded-tr-md rounded-b-md">
+        <div className="border-border flex w-full flex-col gap-4 rounded-tr-md rounded-b-md border p-4">
           <div className="flex flex-col gap-1">
             <p className="text-primary flex items-center gap-3 text-3xl font-bold">
               {request.fullName}
               <Badge className="text-xs">{request.educationLevel}</Badge>
             </p>
-            <p className="text-muted-foreground text-sm">สร้างเมื่อ: {new Date(request.createdAt).toLocaleString('th-TH')}</p>
+            <p className="text-muted-foreground text-sm">
+              สร้างเมื่อ: {new Date(request.createdAt).toLocaleString("th-TH")}
+            </p>
           </div>
           <Separator />
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
@@ -89,7 +100,7 @@ const RequestWrapper = ({ id }: RequestWrapperProps) => {
             </span>
             ข้อมูลการยืมอุปกรณ์
           </div>
-          <div className="border-border flex w-full flex-col gap-4 border p-6 rounded-tr-md rounded-b-md">
+          <div className="border-border flex w-full flex-col gap-4 rounded-tr-md rounded-b-md border p-6">
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-2">
                 <p className="text-muted-foreground text-xs">ใช้ในวิชา</p>
@@ -117,13 +128,17 @@ const RequestWrapper = ({ id }: RequestWrapperProps) => {
               <div className="flex flex-col gap-2">
                 <p className="text-muted-foreground text-xs">ยืมวันที่</p>
                 <p className="text-sm">
-                  {new Date(equipmentDetail.borrowDate).toLocaleDateString("th-TH")}
+                  {new Date(equipmentDetail.borrowDate).toLocaleDateString(
+                    "th-TH",
+                  )}
                 </p>
               </div>
               <div className="flex flex-col gap-2">
                 <p className="text-muted-foreground text-xs">คืนวันที่</p>
                 <p className="text-sm">
-                  {new Date(equipmentDetail.returnDate).toLocaleDateString("th-TH")}
+                  {new Date(equipmentDetail.returnDate).toLocaleDateString(
+                    "th-TH",
+                  )}
                 </p>
               </div>
             </div>
@@ -158,7 +173,7 @@ const RequestWrapper = ({ id }: RequestWrapperProps) => {
                           </p>
                         </div>
                       </div>
-                      <p className="font-bold text-lg">x {item.quantity}</p>
+                      <p className="text-lg font-bold">x {item.quantity}</p>
                     </div>
                     <Separator />
                   </div>
@@ -176,7 +191,7 @@ const RequestWrapper = ({ id }: RequestWrapperProps) => {
             <FlaskConicalIcon size={18} />
             ข้อมูลการใช้ห้องแล็บ
           </div>
-          <div className="border-border flex w-full flex-col gap-4 border p-6 rounded-tr-md rounded-b-md">
+          <div className="border-border flex w-full flex-col gap-4 rounded-tr-md rounded-b-md border p-6">
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-2">
                 <p className="text-muted-foreground text-xs">ใช้ในวิชา</p>
@@ -240,7 +255,9 @@ const RequestWrapper = ({ id }: RequestWrapperProps) => {
                               size={15}
                               className="text-muted-foreground"
                             />
-                            {new Date(item.bookingDate).toLocaleDateString("th-TH")}
+                            {new Date(item.bookingDate).toLocaleDateString(
+                              "th-TH",
+                            )}
                           </p>
                           <div>
                             {item.slot === "afternoon" ? (

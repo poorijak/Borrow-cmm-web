@@ -98,7 +98,7 @@ const BorrowRequestInfo = ({
 
   return (
     <div className={cn("space-y-6 [--request-inset:1.25rem]", className)}>
-      <div className="sticky top-0 z-20 -mx-5 flex w-[calc(100%_+_2.5rem)] flex-col gap-2 bg-white px-5 pb-2 md:relative md:top-auto md:z-auto md:mx-0 md:w-full md:px-0">
+      <div className="sticky top-0 z-20 -mx-5 flex w-[calc(100%_+_2.5rem)] flex-col gap-2 bg-white px-5 pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:-top-[2px] before:h-[2px] before:bg-white before:content-[''] md:relative md:top-auto md:z-auto md:mx-0 md:w-full md:px-0 md:before:hidden">
         <StatusBadge status={reqeustInfo.status} />
         <h1 className="flex items-center gap-3 text-3xl font-semibold">
           {reqeustInfo.requestCode}{" "}

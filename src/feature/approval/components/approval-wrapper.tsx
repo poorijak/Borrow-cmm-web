@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useApprovalSocket } from "../hooks/useApprovalSocket";
 import { useGetRequest, useUpdateRequest } from "../hooks/useApproval";
 import { AxiosError } from "axios";
 import ForbiddenErrorPage from "@/components/error/components/403-error";
@@ -16,6 +17,7 @@ interface ApprovalWrapperProps {
 
 const ApprovalWrapper = ({ token }: ApprovalWrapperProps) => {
   const { data, isLoading, error } = useGetRequest(token);
+  useApprovalSocket();
 
   const updateRequest = useUpdateRequest();
   const handleUpdateStatusDetail: HandleUpdateStatusDetail = async (action) => {
