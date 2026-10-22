@@ -57,7 +57,6 @@ export interface ApprovalEquipmentItem {
   };
 }
 
-// รายการอุปกรณ์ภายในเซ็ต
 export interface ApprovalEquipmentSetItemDetail {
   quantity: number;
   equipment: {
@@ -67,7 +66,6 @@ export interface ApprovalEquipmentSetItemDetail {
   };
 }
 
-// รายการชุดอุปกรณ์ (Equipment Set)
 export interface ApprovalEquipmentSetItem {
   id: string;
   detailId: string;
@@ -110,7 +108,6 @@ export interface EquipmentDetailApproval {
   rejectReason?: string | null;
 }
 
-// ข้อมูลการจองห้องปฏิบัติการ
 export interface LabBookingApprovalItem {
   id: string;
   detailId?: string;
@@ -141,14 +138,12 @@ export interface LabDetailApproval {
   rejectReason?: string | null;
 }
 
-// Central Request Type
 export interface RequestBorrowType {
   request: BorrowRequestUserInfo;
   equipmentDetail: EquipmentDetailApproval | null;
   labDetail: LabDetailApproval | null;
 }
 
-// Re-export Statuses from backend schema
 export type {
   RequestStatus,
   EquipmentStatus,
@@ -157,7 +152,6 @@ export type {
 
 export { ReqStatus, EqStatus } from "@/feature/checkout/types";
 
-// Type aliases เพื่อความสะดวกและการรองรับหลายรูปแบบ
 export type requestBorrowType = RequestBorrowType;
 export type BorrowRequestType = RequestBorrowType;
 export type BorrowRequestApproval = BorrowRequestUserInfo;

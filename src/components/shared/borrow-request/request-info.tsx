@@ -13,6 +13,7 @@ import { Icon } from "@iconify/react";
 import { CopyIcon } from "@phosphor-icons/react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import PreviewImageModal from "@/components/shared/preview-image-modal";
 import { toast } from "sonner";
@@ -37,6 +38,7 @@ export interface BorrowRequestInfoProps {
   borrowRequest?: requestBorrowType;
   actions?: React.ReactNode;
   className?: string;
+  equipmentItem?: React.ReactNode;
 }
 
 const BorrowRequestInfo = ({
@@ -46,7 +48,10 @@ const BorrowRequestInfo = ({
   borrowRequest,
   actions,
   className,
+  equipmentItem,
 }: BorrowRequestInfoProps) => {
+  const pathname = usePathname();
+  const isAdminRequest = pathname.startsWith("/admin/requests");
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [previewImageKey, setPreviewImageKey] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -98,7 +103,12 @@ const BorrowRequestInfo = ({
 
   return (
     <div className={cn("space-y-6 [--request-inset:1.25rem]", className)}>
-      <div className="sticky top-0 z-20 -mx-5 flex w-[calc(100%_+_2.5rem)] flex-col gap-2 bg-white px-5 pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:-top-[2px] before:h-[2px] before:bg-white before:content-[''] md:relative md:top-auto md:z-auto md:mx-0 md:w-full md:px-0 md:before:hidden">
+      <div
+        className={cn(
+          "sticky top-0 z-20 -mx-5 flex w-[calc(100%_+_2.5rem)] flex-col gap-2 bg-white px-5 pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:-top-[2px] before:h-[2px] before:bg-white before:content-[''] md:relative md:top-auto md:z-auto md:mx-0 md:w-full md:px-0 md:before:hidden",
+          isAdminRequest && "relative top-auto z-auto before:hidden",
+        )}
+      >
         <StatusBadge status={reqeustInfo.status} />
         <h1 className="flex items-center gap-3 text-3xl font-semibold">
           {reqeustInfo.requestCode}{" "}
@@ -122,7 +132,7 @@ const BorrowRequestInfo = ({
       <Separator className="-mx-5 block w-[calc(100%_+_2.5rem)] md:hidden" />
 
       <div className="w-full">
-        <div className="relative flex flex-col gap-8 lg:flex-row lg:gap-10">
+        <div className="relative flex flex-col gap-8 lg:flex-row lg:gap-17">
           <Separator className="pointer-events-none absolute top-12 -right-[var(--request-inset)] -left-[var(--request-inset)] hidden w-auto lg:block" />
           <div className="relative flex shrink-0 flex-col gap-5 lg:gap-10">
             <div className="flex h-12 items-center lg:items-end">
@@ -186,7 +196,12 @@ const BorrowRequestInfo = ({
             </div>
           </div>
           <Tabs defaultValue={tabs[0]?.value} className="flex w-full min-w-0">
-            <div className="sticky top-26 z-20 w-full bg-white md:relative md:top-auto md:z-auto">
+            <div
+              className={cn(
+                "sticky top-26 z-20 w-full bg-white md:relative md:top-auto md:z-auto",
+                isAdminRequest && "relative top-auto z-auto",
+              )}
+            >
               <TabsList className="relative z-10 flex h-12 w-fit justify-start rounded-none bg-transparent p-0">
                 {tabs.map((tab) => {
                   const content = (
@@ -230,6 +245,7 @@ const BorrowRequestInfo = ({
                 handleUpdateStatusDetail={handleUpdateStatusDetail}
                 isUpdating={isUpdating}
                 equipmentDetail={requestData.equipmentDetail}
+                equipmentItem={equipmentItem}
               />
             </TabsContent>
             <TabsContent value="laboratory" className="mt-4">

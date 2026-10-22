@@ -14,15 +14,7 @@ import DataTableContent, { DataTable } from "@/components/shared/data-table";
 import TabsMenu from "@/components/shared/tabsMenu";
 import Pagination from "@/components/shared/pagination";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  Table,
-  TableHeader,
-  TableHead,
-  TableBody,
-  TableRow,
-  TableCell,
-} from "@/components/ui/table";
+import RequestSubContent from "@/components/shared/borrow-request/request-sub-content";
 
 interface OrderTableProps {
   page: number;
@@ -202,84 +194,9 @@ const OrderTable = ({ page, status }: OrderTableProps) => {
             !!(row.original.equipmentDetail || row.original.labDetail)
           }
           expandOnRowClick={false}
-          renderSubComponent={({ row }) => {
-            const request = row.original;
-            const details = [
-              ...(request.equipmentDetail
-                ? [
-                    {
-                      ...request.equipmentDetail,
-                      type: "ยืมอุปกรณ์",
-                      purpose: request.equipmentDetail.purpose,
-                    },
-                  ]
-                : []),
-              ...(request.labDetail
-                ? [
-                    {
-                      ...request.labDetail,
-                      type: "จองห้องปฏิบัติการ",
-                      purpose: request.labDetail.usageDetails,
-                    },
-                  ]
-                : []),
-            ];
-            return (
-              <Card className="my-3 gap-0 overflow-hidden py-0 shadow-none">
-                <CardContent className="p-0">
-                  <Table>
-                    <TableHeader>
-                      <TableRow className="bg-muted/40">
-                        {[
-                          "สถานะ",
-                          "ประเภทคำขอ",
-                          "สำหรับวิชา",
-                          "อาจารย์ที่มอบหมาย",
-                          "เพื่อใช้ในสำหรับ",
-                          "สร้างเมื่อ",
-                          "แก้ไขเมื่อ",
-                        ].map((label) => (
-                          <TableHead key={label} className="whitespace-nowrap">
-                            {label}
-                          </TableHead>
-                        ))}
-                        <TableHead>
-                          <span className="sr-only">ดูรายละเอียด</span>
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {details.map((detail) => (
-                        <TableRow key={detail.id}>
-                          <TableCell>
-                            <StatusBadge status={detail.status} />
-                          </TableCell>
-                          <TableCell className="whitespace-nowrap">
-                            {detail.type}
-                          </TableCell>
-                          <TableCell>
-                            {detail.subject?.sujectCode || "-"}
-                          </TableCell>
-                          <TableCell>
-                            {detail.teacher?.teacherName || "-"}
-                          </TableCell>
-                          <TableCell className="max-w-96 min-w-48 break-words whitespace-normal">
-                            {detail.purpose || "-"}
-                          </TableCell>
-                          <TableCell className="whitespace-nowrap">
-                            {detail.createdAt || "-"}
-                          </TableCell>
-                          <TableCell className="whitespace-nowrap">
-                            {detail.updatedAt || "-"}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </CardContent>
-              </Card>
-            );
-          }}
+          renderSubComponent={({ row }) => (
+            <RequestSubContent request={row.original} />
+          )}
         />
       </DataTable>
 

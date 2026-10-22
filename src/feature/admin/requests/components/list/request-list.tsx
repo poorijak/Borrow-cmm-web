@@ -21,11 +21,13 @@ import {
   Activity,
   BookOpen,
   GraduationCap,
-  Calendar,
+  ChevronDown,
+  ChevronRight,
   ArrowUpDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import RequestSubContent from "@/components/shared/borrow-request/request-sub-content";
 
 interface RequestListProps {
   page: number;
@@ -55,7 +57,7 @@ const RequestList = ({
     limit,
     search,
     type,
-    status: status as any,
+    status: status as EquipmentStatus | LabStatus | undefined,
     subjectId,
     teacherId,
     orderByDate: "desc",
@@ -113,61 +115,99 @@ const RequestList = ({
 
   const columns: ColumnDef<BorrowRequestTableItem>[] = [
     {
-      accessorKey: "requestType",
-      header: "ประเภทคำขอ",
-      cell: ({ row }) => <div className="ml-5">{row.original.requestType}</div>,
+      id: "expand",
+      size: 44,
+      enableSorting: false,
+      header: () => null,
+      cell: ({ row }) =>
+        row.getCanExpand() ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={row.getToggleExpandedHandler()}
+            aria-expanded={row.getIsExpanded()}
+            aria-label={
+              row.getIsExpanded() ? "ซ่อนรายละเอียดคำขอ" : "แสดงรายละเอียดคำขอ"
+            }
+          >
+            {row.getIsExpanded() ? <ChevronDown /> : <ChevronRight />}
+          </Button>
+        ) : null,
     },
     {
       accessorKey: "status",
       header: "สถานะ",
-      size: 120,
+      size: 160,
+      enableSorting: false,
       cell: ({ row }) => <StatusBadge status={row.original.status} />,
     },
     {
+      accessorKey: "requestCode",
+      header: "หมายเลข",
+      size: 180,
+      cell: ({ row }) => row.original.requestCode || "ดูรายละเอียด",
+    },
+    {
       accessorKey: "borrower",
-      header: "ผู้ยืม",
-      size: 150,
+      header: "ชื่อ- นามสกุล",
+      size: 220,
     },
     {
-      accessorKey: "subject",
-      header: "วิชา",
-      size: 100,
-      cell: ({ row }) => {
-        return (
-          <div className="line-clamp-1">{row.original.subject.sujectCode}</div>
-        );
-      },
+      accessorKey: "requestType",
+      header: "คำขอประเภท",
+      size: 200,
     },
     {
-      accessorKey: "createdAt",
-      header: "วันที่สร้าง",
-      size: 120,
-    },
-    {
-      accessorKey: "teacher",
-      header: "อาจารย์",
-      size: 120,
-      cell: ({ row }) => {
-        return <div>{row.original.teacher.teacherName}</div>;
-      },
-    },
-    {
-      accessorKey: "purpose",
-      header: "เหตุผล",
-      size: 120,
-      cell: ({ row }) => {
-        return <div>{row.original.purpose}</div>;
-      },
-    },
-    {
-      id: "actions",
-      size: 60,
+      accessorKey: "email",
+      header: "อีเมล์",
+      size: 240,
       cell: ({ row }) => (
-        <>
-          <Button variant="link">
-            <Link href={`/admin/requests/${row.original.id}`}>รายละเอียด</Link>
-          </Button>
-        </>
+        <p className="text-primary underline">{row.original.email || "-"}</p>
+      ),
+    },
+    {
+      accessorKey: "phone",
+      header: "เบอร์โทรศัพท์",
+      size: 180,
+      cell: ({ row }) => (
+        <p className="text-primary">{row.original.phone || "-"}</p>
+      ),
+    },
+    {
+      id: "createdAt",
+      accessorFn: (row) => row.createdAtTimestamp,
+      header: "สร้างเมื่อ",
+      size: 180,
+      cell: ({ row }) => row.original.createdAt || "-",
+    },
+    {
+      accessorKey: "updatedAt",
+      header: "แก้ไขล่าสุด",
+      size: 180,
+      cell: ({ row }) => {
+        if (!row.original.updatedAt) return "-";
+        const date = new Date(row.original.updatedAt);
+        return Number.isNaN(date.getTime())
+          ? row.original.updatedAt
+          : new Intl.DateTimeFormat("th-TH", {
+              dateStyle: "short",
+              timeStyle: "short",
+              timeZone: "Asia/Bangkok",
+            }).format(date);
+      },
+    },
+    {
+      id: "other",
+      accessorFn: (row) => row.createdAtTimestamp,
+      header: "แก้ไข",
+      size: 180,
+      cell: ({ row }) => (
+        <Link
+          className="text-primary underline-offset-4 hover:underline"
+          href={`/admin/requests/${row.original.id}`}
+        >
+          รายละเอียด
+        </Link>
       ),
     },
   ];
@@ -181,19 +221,6 @@ const RequestList = ({
       option: [
         { label: "ยืมอุปกรณ์", value: "equipment" },
         { label: "จองห้องแล็บ", value: "lab" },
-      ],
-    },
-    {
-      key: "status",
-      title: "สถานะ",
-      icon: <Activity size={16} />,
-      option: [
-        { label: "รอดำเนินการ", value: "pending" },
-        { label: "รออาจารย์อนุมัติ", value: "pending_teacher" },
-        { label: "รอเจ้าหน้าที่อนุมัติ", value: "pending_staff" },
-        { label: "อนุมัติ", value: "approved" },
-        { label: "คืนเรียบร้อย", value: "returned" },
-        { label: "ปฏิเสธ", value: "rejected" },
       ],
     },
     {
@@ -211,7 +238,7 @@ const RequestList = ({
       title: "อาจารย์",
       icon: <GraduationCap size={16} />,
       option:
-        allTeachers?.map((teacher: any) => ({
+        allTeachers?.map((teacher) => ({
           label: teacher.name,
           value: teacher.id,
         })) || [],
@@ -243,6 +270,13 @@ const RequestList = ({
           data={data?.data ?? []}
           columns={columns}
           isLoading={isLoading}
+          expandOnRowClick={false}
+          getRowCanExpand={(row) =>
+            !!(row.original.equipmentDetail || row.original.labDetail)
+          }
+          renderSubComponent={({ row }) => (
+            <RequestSubContent request={row.original} />
+          )}
         />
       </DataTable>
       <Pagination

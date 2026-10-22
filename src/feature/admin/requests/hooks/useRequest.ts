@@ -1,12 +1,9 @@
-"use client"
+"use client";
 
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/axios";
-import {
-  BorrowRequestDetail,
-  BorrowRequestResponse,
-  RequestQueryType,
-} from "../types";
+import type { requestBorrowType } from "@/types";
+import { BorrowRequestResponse, RequestQueryType } from "../types";
 import { EquipmentStatus, LabStatus } from "@/feature/checkout/types";
 import { Course } from "@/feature/admin/course/types";
 import { User } from "@/feature/users/types";
@@ -40,7 +37,7 @@ export const useGetRequestById = (id: string) => {
   return useQuery({
     queryKey: ["request", id],
     queryFn: async () => {
-      const { data } = await api.get<BorrowRequestDetail>(`/request/${id}`);
+      const { data } = await api.get<requestBorrowType>(`/request/${id}`);
       return data;
     },
     enabled: !!id,
