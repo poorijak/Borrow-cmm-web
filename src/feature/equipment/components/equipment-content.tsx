@@ -83,6 +83,11 @@ const EquipmentContent = ({
     router.push(`${pathName}?${newParams.toString()}`, { scroll: false });
   }, [debounceValue, searchParam, pathName, router, sp]);
 
+  console.log(
+    date?.from?.toISOString(),
+    date?.from ? format(date.from, "yyyy-MM-dd") : undefined,
+  );
+
   useEffect(() => {
     setLocalSearch(searchParam);
   }, [searchParam]);
@@ -277,8 +282,8 @@ const EquipmentContent = ({
                 availableQty={e.availableQty}
                 description={e.description}
                 status={e.status}
-                bookingDate={date?.from?.toISOString()}
-                returnDate={date?.to?.toISOString()}
+                borrowDate={bookingDate ?? undefined}
+                returnDate={returnDate ?? undefined}
               />
             ))}
       </div>

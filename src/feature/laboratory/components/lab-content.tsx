@@ -33,8 +33,6 @@ const LabContent = ({ bookingDate, slot, user }: LabContentProps) => {
     });
   };
 
-  console.log(data);
-
   return (
     <div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

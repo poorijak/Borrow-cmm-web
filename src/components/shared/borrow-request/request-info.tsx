@@ -32,6 +32,8 @@ export interface TabItem {
 }
 
 export interface BorrowRequestInfoProps {
+  equipmentActions?: React.ReactNode;
+  laboratoryActions?: React.ReactNode;
   handleUpdateStatusDetail?: HandleUpdateStatusDetail;
   isUpdating?: boolean;
   data?: requestBorrowType;
@@ -49,6 +51,8 @@ const BorrowRequestInfo = ({
   actions,
   className,
   equipmentItem,
+  equipmentActions,
+  laboratoryActions,
 }: BorrowRequestInfoProps) => {
   const pathname = usePathname();
   const isAdminRequest = pathname.startsWith("/admin/requests");
@@ -242,6 +246,7 @@ const BorrowRequestInfo = ({
 
             <TabsContent value="equipment" className="mt-4">
               <RequestEquipmentDetails
+                actions={equipmentActions}
                 handleUpdateStatusDetail={handleUpdateStatusDetail}
                 isUpdating={isUpdating}
                 equipmentDetail={requestData.equipmentDetail}
@@ -250,6 +255,7 @@ const BorrowRequestInfo = ({
             </TabsContent>
             <TabsContent value="laboratory" className="mt-4">
               <RequestLaboratoryDetails
+                actions={laboratoryActions}
                 handleUpdateStatusDetail={handleUpdateStatusDetail}
                 isUpdating={isUpdating}
                 labDetail={requestData.labDetail}

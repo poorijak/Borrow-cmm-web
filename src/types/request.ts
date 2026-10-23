@@ -1,3 +1,4 @@
+import type { EquipmentTagStatus } from "@/common/types";
 import {
   EquipmentStatus,
   LabStatus,
@@ -38,6 +39,23 @@ export interface BorrowRequestUserInfo {
   updatedAt?: string;
 }
 
+export interface RequestEquipmentTag {
+  id: string;
+  tagCode: string;
+  equipmentId: string;
+  status: EquipmentTagStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RequestEquipmentBooking {
+  equipmentId: string;
+  equipmentTagId: string;
+  bookingDate: string;
+  returnDate: string;
+  equipmentTag: RequestEquipmentTag;
+}
+
 export interface ApprovalEquipmentItem {
   id: string;
   detailId: string;
@@ -54,6 +72,7 @@ export interface ApprovalEquipmentItem {
     mainImage: string;
     totalStock?: number;
     subCategoryId?: string;
+    equipmentTags?: RequestEquipmentTag[];
   };
 }
 
@@ -63,6 +82,7 @@ export interface ApprovalEquipmentSetItemDetail {
     id: string;
     title?: string;
     mainImage?: string;
+    equipmentTags?: RequestEquipmentTag[];
   };
 }
 
@@ -97,6 +117,9 @@ export interface EquipmentDetailApproval {
   status: EquipmentStatus;
   subjectDetail: SubjectDetail;
   equipmentEntity: ApprovalEquipmentEntity[];
+  equipmentBookings?: RequestEquipmentBooking[];
+  createdAt?: string;
+  updatedAt?: string;
   borrowDate?: string;
   returnDate?: string;
   actualReturnDate?: string | null;

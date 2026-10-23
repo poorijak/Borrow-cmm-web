@@ -9,8 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@iconify/react";
 import { LabDetailApproval } from "@/types";
 import { CalendarIcon, Sunrise, Sunset } from "lucide-react";
+import { format } from "date-fns";
+import { th } from "date-fns/locale";
 
 interface RequestLaboratoryDetailsProps {
+  actions?: React.ReactNode;
   handleUpdateStatusDetail?: HandleUpdateStatusDetail;
   isUpdating?: boolean;
   labDetail: LabDetailApproval | null;
@@ -20,6 +23,7 @@ const RequestLaboratoryDetails = ({
   handleUpdateStatusDetail,
   isUpdating = false,
   labDetail,
+  actions,
 }: RequestLaboratoryDetailsProps) => {
   const [rejectOpen, setRejectOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -59,10 +63,15 @@ const RequestLaboratoryDetails = ({
     );
   }
 
+  const canUpdateStatus =
+    handleUpdateStatusDetail &&
+    (labDetail?.status === "pending_teacher" ||
+      labDetail?.status === "pending_staff");
+
   return (
     <div
       ref={containerRef}
-      className={`relative flex min-w-0 flex-col gap-5 ${handleUpdateStatusDetail && labDetail?.status === "pending_teacher" ? "pb-20" : ""}`}
+      className={`relative flex min-w-0 flex-col gap-5 ${canUpdateStatus || actions ? "pb-20" : ""}`}
     >
       <div className="flex flex-col gap-2.5 md:hidden">
         <h3 className="text-muted-foreground text-sm font-medium">สถานะ</h3>
@@ -140,7 +149,9 @@ const RequestLaboratoryDetails = ({
                         size={15}
                         className="text-muted-foreground shrink-0"
                       />
-                      {item.bookingDate}
+                      {format(new Date(item.bookingDate), "PPP", {
+                        locale: th,
+                      })}
                     </p>
                     <p className="flex items-center gap-2">
                       {item.slot === "afternoon" ? (
@@ -164,41 +175,50 @@ const RequestLaboratoryDetails = ({
           </div>
         </ScrollArea>
       </div>
-      {handleUpdateStatusDetail && labDetail?.status === "pending_teacher" && (
+      {(canUpdateStatus || actions) && (
         <div className="fixed bottom-5 left-0 z-50 flex w-full gap-2.5 px-4 lg:left-[var(--actions-left)] lg:w-[var(--actions-width)]">
-          <Button
-            variant="outline"
-            disabled={isUpdating}
-            onClick={() => setRejectOpen(true)}
-            size="lg"
-            className="w-4/12 shrink-0"
-            icon={
-              <Icon className="text-red-500" icon="ant-design:close-outlined" />
-            }
-          >
-            <span className="font-medium text-red-500">ไม่อนุมัติ</span>
-          </Button>
-          <Button
-            disabled={isUpdating}
-            onClick={async () => {
-              try {
-                await handleUpdateStatusDetail({
-                  type: "laboratory",
-                  status: "approved",
-                });
-              } catch {
-                // ApprovalWrapper displays the error toast.
-              }
-            }}
-            icon={<Icon className="text-2xl" icon="andrsrxn:check-badge" />}
-            size="lg"
-            className="min-w-0 flex-1"
-          >
-            อนุมัติการจองห้องปฏิบัติการ
-          </Button>
+          {canUpdateStatus ? (
+            <>
+              <Button
+                variant="outline"
+                disabled={isUpdating}
+                onClick={() => setRejectOpen(true)}
+                size="lg"
+                className="w-4/12 shrink-0"
+                icon={
+                  <Icon
+                    className="text-red-500"
+                    icon="ant-design:close-outlined"
+                  />
+                }
+              >
+                <span className="font-medium text-red-500">ไม่อนุมัติ</span>
+              </Button>
+              <Button
+                disabled={isUpdating}
+                onClick={async () => {
+                  try {
+                    await handleUpdateStatusDetail({
+                      type: "laboratory",
+                      status: "approved",
+                    });
+                  } catch {
+                    // ApprovalWrapper displays the error toast.
+                  }
+                }}
+                icon={<Icon className="text-2xl" icon="andrsrxn:check-badge" />}
+                size="lg"
+                className="min-w-0 flex-1"
+              >
+                อนุมัติการจองห้องปฏิบัติการ
+              </Button>
+            </>
+          ) : (
+            actions
+          )}
         </div>
       )}
-      {handleUpdateStatusDetail && labDetail?.status === "pending_teacher" && (
+      {canUpdateStatus && (
         <RejectRequestModal
           open={rejectOpen}
           onOpenChange={setRejectOpen}

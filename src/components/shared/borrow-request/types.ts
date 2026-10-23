@@ -7,3 +7,9 @@ export interface RequestApprovalAction {
 export type HandleUpdateStatusDetail = (
   action: RequestApprovalAction,
 ) => Promise<void>;
+
+export interface RequestUsageUStatus {
+  id: string;
+  type: "equipment" | "laboratory";
+  action: "start" | "complete";
+}

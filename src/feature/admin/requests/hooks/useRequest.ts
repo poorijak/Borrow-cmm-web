@@ -1,6 +1,11 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import type {
+  RequestApprovalAction,
+  RequestUsageUStatus,
+} from "@/components/shared/borrow-request/types";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
 import type { requestBorrowType } from "@/types";
 import { BorrowRequestResponse, RequestQueryType } from "../types";
@@ -60,6 +65,64 @@ export const useGetInstructors = () => {
     queryFn: async () => {
       const { data } = await api.get<User[]>("/user/instrutor"); // Match the 'instrutor' typo in the controller
       return data;
+    },
+  });
+};
+
+export const useUpdateRequestStatus = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      ...body
+    }: RequestApprovalAction & { id: string }) => {
+      const { data } = await api.patch<unknown>(
+        `/request/${encodeURIComponent(id)}/approve`,
+        body,
+      );
+      return data;
+    },
+    onSuccess: async (_, { id }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["request", id],
+          exact: true,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["request-detail", id],
+          exact: true,
+        }),
+        queryClient.invalidateQueries({ queryKey: ["requests"] }),
+        queryClient.invalidateQueries({ queryKey: ["my-requests"] }),
+      ]);
+    },
+  });
+};
+
+export const useUpdateUsageStatus = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...body }: RequestUsageUStatus) => {
+      const { data } = await api.patch<unknown>(
+        `/request/${encodeURIComponent(id)}/usage`,
+        body,
+      );
+
+      return data;
+    },
+    onSuccess: async (_, { id }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["request", id],
+          exact: true,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["request-detail", id],
+          exact: true,
+        }),
+        queryClient.invalidateQueries({ queryKey: ["requests"] }),
+        queryClient.invalidateQueries({ queryKey: ["my-requests"] }),
+      ]);
     },
   });
 };

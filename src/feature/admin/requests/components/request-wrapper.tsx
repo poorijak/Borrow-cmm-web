@@ -1,12 +1,21 @@
 "use client";
 
 import { useRequestSocket } from "../hooks/useRequestSocket";
-import { useGetRequestById } from "../hooks/useRequest";
+import {
+  useGetRequestById,
+  useUpdateRequestStatus,
+  useUpdateUsageStatus,
+} from "../hooks/useRequest";
 import BorrowRequestInfo from "@/components/shared/borrow-request/request-info";
 import RequestInfoSkeleton from "@/components/shared/borrow-request/request-info-skeleton";
 import { Button } from "@/components/ui/button";
 import BreadcrumLink from "@/components/shared/breadcrumb-link";
 import AdminEquipmentItems from "./adminEquipmentItems";
+import type {
+  HandleUpdateStatusDetail,
+  RequestUsageUStatus,
+} from "@/components/shared/borrow-request/types";
+import { toast } from "sonner";
 
 interface RequestWrapperProps {
   id: string;
@@ -15,6 +24,46 @@ interface RequestWrapperProps {
 const RequestWrapper = ({ id }: RequestWrapperProps) => {
   const { data: request, isLoading, isError, refetch } = useGetRequestById(id);
   useRequestSocket();
+  const updateStatus = useUpdateRequestStatus();
+  const updateUsageStatus = useUpdateUsageStatus();
+
+  const handleUsage = async ({
+    action,
+    type,
+  }: Omit<RequestUsageUStatus, "id">) => {
+    try {
+      await updateUsageStatus.mutateAsync({ id, action, type });
+      const isEquipment = type === "equipment";
+      toast.success(
+        action === "start"
+          ? isEquipment
+            ? "บันทึกรับอุปกรณ์ไปใช้แล้ว"
+            : "เริ่มใช้ห้องแล้ว"
+          : isEquipment
+            ? "รับคืนอุปกรณ์แล้ว"
+            : "ใช้ห้องเสร็จแล้ว",
+      );
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "ไม่สามารถเปลี่ยนสถานะคำขอได้",
+      );
+    }
+  };
+  const handleUpdateStatus: HandleUpdateStatusDetail = async (action) => {
+    try {
+      await updateStatus.mutateAsync({ id, ...action });
+      toast.success(
+        action.status === "approved"
+          ? "อนุมัติคำขอเรียบร้อยแล้ว"
+          : "ปฏิเสธคำขอเรียบร้อยแล้ว",
+      );
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "ไม่สามารถเปลี่ยนสถานะคำขอได้",
+      );
+      throw error;
+    }
+  };
 
   if (isLoading) return <RequestInfoSkeleton />;
 
@@ -44,11 +93,65 @@ const RequestWrapper = ({ id }: RequestWrapperProps) => {
     },
   ];
 
+  const equipmentStatus = request.equipmentDetail?.status;
+  const isStarting = equipmentStatus === "approved";
+  const canReturn =
+    equipmentStatus === "picked_up" || equipmentStatus === "overDue";
+  const isBusy = updateStatus.isPending || updateUsageStatus.isPending;
+  const equipmentActions =
+    isStarting || canReturn ? (
+      <Button
+        size="lg"
+        className="w-full"
+        disabled={isBusy}
+        onClick={async () => {
+          await handleUsage({
+            type: "equipment",
+            action: isStarting ? "start" : "complete",
+          });
+        }}
+      >
+        {updateUsageStatus.isPending
+          ? "กำลังบันทึก..."
+          : isStarting
+            ? "รับอุปกรณ์ไปใช้"
+            : "รับคืนอุปกรณ์"}
+      </Button>
+    ) : undefined;
+
+  const labStatus = request.labDetail?.status;
+  const canStartLab = labStatus === "approved";
+  const canCompleteLab = labStatus === "used";
+  const laboratoryActions =
+    canStartLab || canCompleteLab ? (
+      <Button
+        size="lg"
+        className="w-full"
+        disabled={isBusy}
+        onClick={async () => {
+          await handleUsage({
+            type: "laboratory",
+            action: canStartLab ? "start" : "complete",
+          });
+        }}
+      >
+        {updateUsageStatus.isPending
+          ? "กำลังบันทึก..."
+          : canStartLab
+            ? "เริ่มใช้ห้อง"
+            : "ใช้ห้องเสร็จ"}
+      </Button>
+    ) : undefined;
+
   return (
     <div className="flex flex-col gap-5">
       <BreadcrumLink items={breadcrumb} page={request.request.requestCode} />
       <BorrowRequestInfo
         data={request}
+        handleUpdateStatusDetail={handleUpdateStatus}
+        isUpdating={isBusy}
+        equipmentActions={equipmentActions}
+        laboratoryActions={laboratoryActions}
         className="[--request-sticky-top:4rem]"
         equipmentItem={
           <AdminEquipmentItems

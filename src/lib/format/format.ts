@@ -35,6 +35,8 @@ export const formatLabStatus = (status: LabStatus) => {
       return "ปฏิเสธการเข้าใช้";
     case LabStatus.USED:
       return "เข้าใช้บริการแล้ว";
+    case LabStatus.COMPLETED:
+      return "ใช้ห้องเสร็จสิ้น";
     case LabStatus.NO_SHOW:
       return "ไม่ได้เข้าใช้ตามนัด";
     default:

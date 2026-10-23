@@ -13,6 +13,7 @@ import { Icon } from "@iconify/react";
 import RejectRequestModal from "./reject-request-modal";
 
 interface RequestEquipmentDetailsProps {
+  actions?: React.ReactNode;
   handleUpdateStatusDetail?: HandleUpdateStatusDetail;
   isUpdating?: boolean;
   equipmentDetail: EquipmentDetailApproval | null;
@@ -24,6 +25,7 @@ const RequestEquipmentDetails = ({
   isUpdating = false,
   equipmentDetail,
   equipmentItem,
+  actions,
 }: RequestEquipmentDetailsProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [rejectOpen, setRejectOpen] = useState(false);
@@ -57,10 +59,15 @@ const RequestEquipmentDetails = ({
     };
   }, []);
 
+  const canUpdateStatus =
+    handleUpdateStatusDetail &&
+    (equipmentDetail?.status === "pending_teacher" ||
+      equipmentDetail?.status === "pending_staff");
+
   return (
     <div
       ref={containerRef}
-      className={`relative min-w-0 ${handleUpdateStatusDetail && equipmentDetail?.status === "pending_teacher" ? "pb-20" : ""}`}
+      className={`relative min-w-0 ${canUpdateStatus || actions ? "pb-20" : ""}`}
     >
       <div className="flex flex-col gap-5">
         {equipmentDetail && (
@@ -191,60 +198,64 @@ const RequestEquipmentDetails = ({
         </div>
       </div>
 
-      {handleUpdateStatusDetail &&
-        equipmentDetail?.status === "pending_teacher" && (
-          <div className="fixed bottom-5 left-0 z-50 flex w-full gap-2.5 px-4 lg:left-[var(--actions-left)] lg:w-[var(--actions-width)]">
-            <Button
-              variant="outline"
-              disabled={isUpdating}
-              onClick={() => {
-                setRejectOpen(true);
-              }}
-              size="lg"
-              className="w-4/12 shrink-0"
-              icon={
-                <Icon
-                  className="text-red-500"
-                  icon="ant-design:close-outlined"
-                />
-              }
-            >
-              <span className="font-medium text-red-500">ไม่อนุมัติ</span>
-            </Button>
-            <Button
-              disabled={isUpdating}
-              onClick={async () => {
-                try {
-                  await handleUpdateStatusDetail({
-                    type: "equipment",
-                    status: "approved",
-                  });
-                } catch {}
-              }}
-              icon={<Icon className="text-2xl" icon="andrsrxn:check-badge" />}
-              size="lg"
-              className="min-w-0 flex-1"
-            >
-              อนุมัติการยืมอุปกรณ์
-            </Button>
-          </div>
-        )}
-      {handleUpdateStatusDetail &&
-        equipmentDetail?.status === "pending_teacher" && (
-          <RejectRequestModal
-            open={rejectOpen}
-            onOpenChange={setRejectOpen}
-            onReject={(remark) =>
-              handleUpdateStatusDetail({
-                type: "equipment",
-                status: "rejected",
-                remark,
-              })
-            }
-            isPending={isUpdating}
-            type="equipment"
-          />
-        )}
+      {(canUpdateStatus || actions) && (
+        <div className="fixed bottom-5 left-0 z-50 flex w-full gap-2.5 px-4 lg:left-[var(--actions-left)] lg:w-[var(--actions-width)]">
+          {canUpdateStatus ? (
+            <>
+              <Button
+                variant="outline"
+                disabled={isUpdating}
+                onClick={() => {
+                  setRejectOpen(true);
+                }}
+                size="lg"
+                className="w-4/12 shrink-0"
+                icon={
+                  <Icon
+                    className="text-red-500"
+                    icon="ant-design:close-outlined"
+                  />
+                }
+              >
+                <span className="font-medium text-red-500">ไม่อนุมัติ</span>
+              </Button>
+              <Button
+                disabled={isUpdating}
+                onClick={async () => {
+                  try {
+                    await handleUpdateStatusDetail({
+                      type: "equipment",
+                      status: "approved",
+                    });
+                  } catch {}
+                }}
+                icon={<Icon className="text-2xl" icon="andrsrxn:check-badge" />}
+                size="lg"
+                className="min-w-0 flex-1"
+              >
+                อนุมัติการยืมอุปกรณ์
+              </Button>
+            </>
+          ) : (
+            actions
+          )}
+        </div>
+      )}
+      {canUpdateStatus && (
+        <RejectRequestModal
+          open={rejectOpen}
+          onOpenChange={setRejectOpen}
+          onReject={(remark) =>
+            handleUpdateStatusDetail({
+              type: "equipment",
+              status: "rejected",
+              remark,
+            })
+          }
+          isPending={isUpdating}
+          type="equipment"
+        />
+      )}
     </div>
   );
 };

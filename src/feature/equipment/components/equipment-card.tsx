@@ -7,7 +7,6 @@ import { getPublicUrl } from "@/lib/utils";
 import { ActiveStatus } from "@/common/types";
 import Image from "@/components/custom/image";
 import React from "react";
-import { useSearchParams } from "next/navigation";
 
 interface EquipmentCardProps {
   title: string;
@@ -18,9 +17,7 @@ interface EquipmentCardProps {
   totalStock: number;
   availableQty: number;
   status: ActiveStatus;
-  startDate?: string;
-  endDate?: string;
-  bookingDate?: string;
+  borrowDate?: string;
   returnDate?: string;
 }
 
@@ -33,26 +30,21 @@ const EquipmentCard = ({
   totalStock,
   availableQty,
   status,
-  startDate,
-endDate,
-  bookingDate,
+  borrowDate,
   returnDate,
 }: EquipmentCardProps) => {
   const { mutate, isPending } = useAddToBag();
-
-  const finalStartDate = bookingDate || startDate;
-  const finalEndDate = returnDate || endDate;
 
   const handleAddToBag = () => {
     mutate({
       userId,
       equipmentId: id,
-      startDate: finalStartDate,
-      endDate: finalEndDate,
+      startDate: borrowDate,
+      endDate: returnDate,
     });
   };
 
-  const isMissingDate = !finalStartDate || !finalEndDate;
+  const isMissingDate = !borrowDate || !returnDate;
   const disable =
     status === "inactive" || totalStock <= 0 || isPending || isMissingDate;
 
