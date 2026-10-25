@@ -5,8 +5,18 @@ import type {
   RequestUsageUStatus,
 } from "@/components/shared/borrow-request/types";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import api from "@/lib/axios";
+import type {
+  EquipmentReplacementResponse,
+  EquipmentReplacementQuery,
+} from "@/types/equipment-replacement";
+import { toast } from "sonner";
 import type { requestBorrowType } from "@/types";
 import { BorrowRequestResponse, RequestQueryType } from "../types";
 import { EquipmentStatus, LabStatus } from "@/feature/checkout/types";
@@ -124,5 +134,81 @@ export const useUpdateUsageStatus = () => {
         queryClient.invalidateQueries({ queryKey: ["my-requests"] }),
       ]);
     },
+  });
+};
+
+export const useMarkRequestRead = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (requestId: string) => {
+      const { data } = await api.patch<{ id: string; isRead: boolean }>(
+        `/request/${encodeURIComponent(requestId)}/read`,
+      );
+      return data;
+    },
+    onSuccess: async (_, id) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["requests"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["request", id],
+          exact: true,
+        }),
+      ]);
+    },
+    onError: () =>
+      toast.error("บันทึกว่าอ่านคำขอแล้วไม่สำเร็จ กรุณาเปิดคำขออีกครั้ง"),
+  });
+};
+
+export const useEquipmentReplacementOptions = ({
+  requestId,
+  itemId,
+  borrowDate,
+  endDate,
+  search,
+  categoryId,
+  enabled = true,
+}: EquipmentReplacementQuery) => {
+  const trimmedSearch = search?.trim() || undefined;
+  const start = new Date(borrowDate).getTime();
+  const end = new Date(endDate).getTime();
+
+  return useInfiniteQuery({
+    queryKey: [
+      "request",
+      requestId,
+      "equipment-items",
+      itemId,
+      "replacement-options",
+      { borrowDate, endDate, search: trimmedSearch, categoryId },
+    ],
+    initialPageParam: 1,
+    getNextPageParam: (lastPage: EquipmentReplacementResponse) =>
+      lastPage.meta.page < lastPage.meta.totalPage
+        ? lastPage.meta.page + 1
+        : undefined,
+    queryFn: async ({ signal, pageParam }) => {
+      const { data } = await api.get<EquipmentReplacementResponse>(
+        `/request/${encodeURIComponent(requestId)}/equipment-items/${encodeURIComponent(itemId)}/replacement-options`,
+        {
+          params: {
+            borrowDate,
+            endDate,
+            search: trimmedSearch,
+            categoryId,
+            page: pageParam,
+          },
+          signal,
+        },
+      );
+      return data;
+    },
+    enabled:
+      enabled &&
+      !!requestId &&
+      !!itemId &&
+      Number.isFinite(start) &&
+      Number.isFinite(end) &&
+      start <= end,
   });
 };

@@ -1,6 +1,10 @@
 import { Course } from "@/feature/admin/course/types";
 import { User } from "@/feature/users/types";
-import { EquipmentStatus, LabStatus, RequestStatus } from "@/feature/checkout/types";
+import {
+  EquipmentStatus,
+  LabStatus,
+  RequestStatus,
+} from "@/feature/checkout/types";
 import { Equipment } from "@/feature/equipment/types";
 import { Laboratory } from "@/feature/laboratory/types";
 import { LaboratorySortType } from "@/common/types";
@@ -15,6 +19,7 @@ export interface RequestTableDetail {
 }
 
 export interface BorrowRequestTableItem {
+  isRead: boolean;
   id: string;
   requestCode?: string;
   email?: string;

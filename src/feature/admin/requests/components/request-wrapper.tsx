@@ -1,11 +1,14 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 import { useRequestSocket } from "../hooks/useRequestSocket";
 import {
   useGetRequestById,
+  useMarkRequestRead,
   useUpdateRequestStatus,
   useUpdateUsageStatus,
-} from "../hooks/useRequest";
+} from "@/feature/admin/requests/hooks/useRequest";
 import BorrowRequestInfo from "@/components/shared/borrow-request/request-info";
 import RequestInfoSkeleton from "@/components/shared/borrow-request/request-info-skeleton";
 import { Button } from "@/components/ui/button";
@@ -24,6 +27,14 @@ interface RequestWrapperProps {
 const RequestWrapper = ({ id }: RequestWrapperProps) => {
   const { data: request, isLoading, isError, refetch } = useGetRequestById(id);
   useRequestSocket();
+  const { mutate: markRead } = useMarkRequestRead();
+  const markedRequest = useRef<string | null>(null);
+  const isRead = request?.request?.isRead;
+  useEffect(() => {
+    if (isRead !== false || markedRequest.current === id) return;
+    markedRequest.current = id;
+    markRead(id);
+  }, [id, isRead, markRead]);
   const updateStatus = useUpdateRequestStatus();
   const updateUsageStatus = useUpdateUsageStatus();
 
@@ -155,6 +166,12 @@ const RequestWrapper = ({ id }: RequestWrapperProps) => {
         className="[--request-sticky-top:4rem]"
         equipmentItem={
           <AdminEquipmentItems
+            requestId={id}
+            canEdit={
+              !isBusy &&
+              (equipmentStatus === "pending_staff" ||
+                equipmentStatus === "approved")
+            }
             detail={request.equipmentDetail?.equipmentEntity ?? []}
           />
         }

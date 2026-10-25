@@ -27,6 +27,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import RequestSubContent from "@/components/shared/borrow-request/request-sub-content";
 
 interface RequestListProps {
@@ -145,7 +147,12 @@ const RequestList = ({
       accessorKey: "requestCode",
       header: "หมายเลข",
       size: 180,
-      cell: ({ row }) => row.original.requestCode || "ดูรายละเอียด",
+      cell: ({ row }) => (
+        <div className={cn("flex items-center gap-2")}>
+          <span>{row.original.requestCode || "ดูรายละเอียด"}</span>
+          {row.original.isRead === false && <Badge>ใหม่</Badge>}
+        </div>
+      ),
     },
     {
       accessorKey: "borrower",

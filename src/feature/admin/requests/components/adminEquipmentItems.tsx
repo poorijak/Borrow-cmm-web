@@ -1,10 +1,14 @@
+"use client";
+
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { ApprovalEquipmentEntity } from "@/types";
 import { format } from "date-fns";
 import { th } from "date-fns/locale";
-import React from "react";
+import React, { useState } from "react";
+import type { ApprovalEquipmentItem } from "@/types/request";
+import EquipmentReplacementModal from "@/feature/admin/requests/components/replacement/equipment-replacement-modal";
 import CustomImage from "@/components/custom/image";
-import { CalendarIcon, ChevronDown, Minus, Plus } from "lucide-react";
+import { CalendarIcon, ChevronDown } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,9 +19,18 @@ import {
 
 interface AdminEquipmentItemsProps {
   detail: ApprovalEquipmentEntity[];
+  requestId: string;
+  canEdit: boolean;
 }
 
-const AdminEquipmentItems = ({ detail }: AdminEquipmentItemsProps) => {
+const AdminEquipmentItems = ({
+  detail,
+  requestId,
+  canEdit,
+}: AdminEquipmentItemsProps) => {
+  const [editingItem, setEditingItem] = useState<ApprovalEquipmentItem | null>(
+    null,
+  );
   return (
     <>
       <ScrollArea fadeEdges className="h-[400px] pr-4">
@@ -46,8 +59,6 @@ const AdminEquipmentItems = ({ detail }: AdminEquipmentItemsProps) => {
                   ? format(new Date(item.borrowDate), "PPP", { locale: th })
                   : `${format(new Date(item.borrowDate), "d MMMM", { locale: th })} - ${format(new Date(item.returnDate), "PPP", { locale: th })}`
                 : "-";
-
-            console.log(equipment);
 
             return (
               <div
@@ -114,30 +125,20 @@ const AdminEquipmentItems = ({ detail }: AdminEquipmentItemsProps) => {
                             onClick={(event) => event.stopPropagation()}
                           >
                             <Button
-                              // onClick={handleDecrementCount}
                               variant="outline"
-                              size="icon-xs"
-                              // disabled={
-                              //   isPending || (equipmentEntity.itemCount ?? 0) <= 1
-                              // }
+                              disabled={!canEdit || item.type !== "single"}
+                              title={
+                                item.type === "set"
+                                  ? "ยังไม่รองรับการเปลี่ยนอุปกรณ์แบบชุด"
+                                  : undefined
+                              }
+                              onClick={() => {
+                                if (item.type === "single")
+                                  setEditingItem(item);
+                              }}
                             >
-                              <Minus />
+                              แก้ไข
                             </Button>
-                            <div className="text-xs md:text-sm">
-                              {item.quantity}
-                            </div>
-                            <Button
-                              // onClick={handleIncrementCount}
-                              variant="outline"
-                              size="icon-xs"
-                              // disabled={
-                              //   isPending ||
-                              //   equipmentEntity.itemCount >= equipment.totalStock
-                              // }
-                            >
-                              <Plus />
-                            </Button>
-                            <Button variant="outline">แก้ไข</Button>
                           </div>
                         </div>
                         <div className="ml-8 flex flex-col gap-2 text-xs md:ml-10 md:text-sm">
@@ -162,10 +163,10 @@ const AdminEquipmentItems = ({ detail }: AdminEquipmentItemsProps) => {
                         {tagRows.map(({ tag, equipment: tagEquipment }) => (
                           <div
                             key={`${tagEquipment.id}-${tag.id}`}
-                            className="flex items-center justify-between py-3"
+                            className="flex items-center py-2.5"
                           >
                             <div className="flex gap-3">
-                              <div className="bg-muted relative size-12 shrink-0 overflow-hidden rounded-md">
+                              <div className="bg-muted border-primary relative size-12 shrink-0 overflow-hidden rounded-md border-1">
                                 <CustomImage
                                   src={tagEquipment.mainImage}
                                   alt={tagEquipment.title || "อุปกรณ์"}
@@ -173,18 +174,19 @@ const AdminEquipmentItems = ({ detail }: AdminEquipmentItemsProps) => {
                                   sizes="48px"
                                   className="object-contain"
                                 />
+                                <span className="bg-primary text-primary-foreground absolute right-0 bottom-0 rounded-tl-sm px-1 text-[12px]">
+                                  x1
+                                </span>
                               </div>
                               <div className="min-w-0 space-y-1">
                                 <p className="text-sm font-medium break-words">
                                   {tagEquipment.title || "อุปกรณ์"}
                                 </p>
                                 <p className="text-primary text-sm font-semibold break-all">
-                                  {tag.tagCode}
+                                  #{tag.tagCode.split("#")[1]}
                                 </p>
                               </div>
                             </div>
-
-                            <p>1 ชิ้น</p>
                           </div>
                         ))}
                       </div>
@@ -202,6 +204,19 @@ const AdminEquipmentItems = ({ detail }: AdminEquipmentItemsProps) => {
           })}
         </div>
       </ScrollArea>
+      {editingItem && (
+        <EquipmentReplacementModal
+          key={editingItem.id}
+          open
+          onOpenChange={(open) => {
+            if (!open) setEditingItem(null);
+          }}
+          requestId={requestId}
+          itemId={editingItem.id}
+          borrowDate={editingItem.borrowDate}
+          returnDate={editingItem.returnDate}
+        />
+      )}
     </>
   );
 };

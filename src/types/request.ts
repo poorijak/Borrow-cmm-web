@@ -25,6 +25,7 @@ export interface TeacherDetail {
 }
 
 export interface BorrowRequestUserInfo {
+  isRead: boolean;
   id: string;
   userId: string;
   fullName: string;

@@ -43,11 +43,6 @@ const EquipmentContent = ({
     [data?.category?.equipmentSubCategories],
   );
 
-  console.log(
-    "Content",
-    subCate.map((s) => s.equipment),
-  );
-
   const sp = useSearchParams();
   const router = useRouter();
   const pathName = usePathname();
