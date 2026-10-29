@@ -167,6 +167,7 @@ const RequestWrapper = ({ id }: RequestWrapperProps) => {
         equipmentItem={
           <AdminEquipmentItems
             requestId={id}
+            detailStatus={equipmentStatus}
             canEdit={
               !isBusy &&
               (equipmentStatus === "pending_staff" ||

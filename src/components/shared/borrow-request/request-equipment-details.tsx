@@ -11,6 +11,7 @@ import { th } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@iconify/react";
 import RejectRequestModal from "./reject-request-modal";
+import { usePathname } from "next/navigation";
 
 interface RequestEquipmentDetailsProps {
   actions?: React.ReactNode;
@@ -29,6 +30,12 @@ const RequestEquipmentDetails = ({
 }: RequestEquipmentDetailsProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [rejectOpen, setRejectOpen] = useState(false);
+  const pathName = usePathname();
+
+  const isApprovePage = pathName.includes("/approve");
+  const isAdminPage = pathName.includes("/admin");
+
+  console.log(isAdminPage, isApprovePage);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -61,13 +68,13 @@ const RequestEquipmentDetails = ({
 
   const canUpdateStatus =
     handleUpdateStatusDetail &&
-    (equipmentDetail?.status === "pending_teacher" ||
-      equipmentDetail?.status === "pending_staff");
+    ((equipmentDetail?.status === "pending_teacher" && isApprovePage) ||
+      (equipmentDetail?.status === "pending_staff" && isAdminPage));
 
   return (
     <div
       ref={containerRef}
-      className={`relative min-w-0 ${canUpdateStatus || actions ? "pb-20" : ""}`}
+      className={`relative min-w-0 ${canUpdateStatus || actions ? "pb-10" : ""}`}
     >
       <div className="flex flex-col gap-5">
         {equipmentDetail && (

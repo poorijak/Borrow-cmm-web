@@ -1,12 +1,12 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-interface EquipmentReplacementSkeletonProps {
+interface UpsertEquipmentSkeletonProps {
   showTags?: boolean;
 }
 
-export default function EquipmentReplacementSkeleton({
+export default function UpsertEquipmentSkeleton({
   showTags = false,
-}: EquipmentReplacementSkeletonProps) {
+}: UpsertEquipmentSkeletonProps) {
   return (
     <div aria-hidden="true" className="border-border border-b py-2.5">
       <div className="flex w-full items-center gap-3 sm:gap-5">

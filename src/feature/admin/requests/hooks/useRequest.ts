@@ -12,10 +12,14 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import api from "@/lib/axios";
+import {
+  type UpsertEquipmentItemParams,
+  type DeleteEquipmentItemParams,
+} from "@/types/upsert-equipment";
 import type {
-  EquipmentReplacementResponse,
-  EquipmentReplacementQuery,
-} from "@/types/equipment-replacement";
+  EquipmentUpsertResponse,
+  EquipmentUpsertQuery,
+} from "@/types/upsert-equipment";
 import { toast } from "sonner";
 import type { requestBorrowType } from "@/types";
 import { BorrowRequestResponse, RequestQueryType } from "../types";
@@ -160,7 +164,7 @@ export const useMarkRequestRead = () => {
   });
 };
 
-export const useEquipmentReplacementOptions = ({
+export const useGetEquipmentOptionsForUpsert = ({
   requestId,
   itemId,
   borrowDate,
@@ -168,7 +172,7 @@ export const useEquipmentReplacementOptions = ({
   search,
   categoryId,
   enabled = true,
-}: EquipmentReplacementQuery) => {
+}: EquipmentUpsertQuery) => {
   const trimmedSearch = search?.trim() || undefined;
   const start = new Date(borrowDate).getTime();
   const end = new Date(endDate).getTime();
@@ -179,17 +183,19 @@ export const useEquipmentReplacementOptions = ({
       requestId,
       "equipment-items",
       itemId,
-      "replacement-options",
+      "upsert-equipment-detail-item",
       { borrowDate, endDate, search: trimmedSearch, categoryId },
     ],
     initialPageParam: 1,
-    getNextPageParam: (lastPage: EquipmentReplacementResponse) =>
+    getNextPageParam: (lastPage: EquipmentUpsertResponse) =>
       lastPage.meta.page < lastPage.meta.totalPage
         ? lastPage.meta.page + 1
         : undefined,
     queryFn: async ({ signal, pageParam }) => {
-      const { data } = await api.get<EquipmentReplacementResponse>(
-        `/request/${encodeURIComponent(requestId)}/equipment-items/${encodeURIComponent(itemId)}/replacement-options`,
+      const { data } = await api.get<EquipmentUpsertResponse>(
+        itemId
+          ? `/request/${encodeURIComponent(requestId)}/equipment-items/${encodeURIComponent(itemId)}/upsert-equipment-detail-item`
+          : `/request/${encodeURIComponent(requestId)}/equipment-items/upsert-equipment-detail-item`,
         {
           params: {
             borrowDate,
@@ -206,9 +212,84 @@ export const useEquipmentReplacementOptions = ({
     enabled:
       enabled &&
       !!requestId &&
-      !!itemId &&
       Number.isFinite(start) &&
       Number.isFinite(end) &&
       start <= end,
+  });
+};
+
+export const useUpsertEquipmentItem = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      requestId,
+      itemId,
+      equipmentId,
+      quantity,
+      borrowDate,
+      returnDate,
+    }: UpsertEquipmentItemParams) => {
+      const url = `/request/${encodeURIComponent(requestId)}/equipment-items`;
+      if (itemId) {
+        const { data } = await api.patch<unknown>(
+          `${url}/${encodeURIComponent(itemId)}`,
+          { equipmentId, quantity },
+        );
+        return data;
+      }
+      const start = new Date(borrowDate ?? "").getTime();
+      const end = new Date(returnDate ?? "").getTime();
+      if (!Number.isFinite(start) || !Number.isFinite(end) || start > end) {
+        throw new Error("กรุณาเลือกวันที่ยืมและคืนให้ถูกต้อง");
+      }
+      const { data } = await api.post<unknown>(url, {
+        equipmentId,
+        quantity,
+        borrowDate,
+        returnDate,
+      });
+      return data;
+    },
+    onSuccess: async (_, { requestId }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["request", requestId] }),
+        queryClient.invalidateQueries({
+          queryKey: ["request-detail", requestId],
+        }),
+        queryClient.invalidateQueries({ queryKey: ["requests"] }),
+        queryClient.invalidateQueries({ queryKey: ["my-requests"] }),
+        queryClient.invalidateQueries({ queryKey: ["equipment"] }),
+        queryClient.invalidateQueries({ queryKey: ["categories"] }),
+      ]);
+    },
+  });
+};
+
+export const useDeleteEquipmentItem = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ requestId, itemId }: DeleteEquipmentItemParams) => {
+      const { data } = await api.delete<{
+        id: string;
+        requestId: string;
+        deleted: boolean;
+      }>(
+        `/request/${encodeURIComponent(requestId)}/equipment-items/${encodeURIComponent(itemId)}`,
+      );
+      return data;
+    },
+    onSuccess: async (_, { requestId }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["request", requestId] }),
+        queryClient.invalidateQueries({
+          queryKey: ["request-detail", requestId],
+        }),
+        queryClient.invalidateQueries({ queryKey: ["requests"] }),
+        queryClient.invalidateQueries({ queryKey: ["my-requests"] }),
+        queryClient.invalidateQueries({ queryKey: ["equipment"] }),
+        queryClient.invalidateQueries({ queryKey: ["categories"] }),
+      ]);
+    },
   });
 };

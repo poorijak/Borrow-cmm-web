@@ -46,10 +46,15 @@ const EquipmentCard = ({
 
   const isMissingDate = !borrowDate || !returnDate;
   const disable =
-    status === "inactive" || totalStock <= 0 || isPending || isMissingDate;
+    status === "inactive" ||
+    totalStock <= 0 ||
+    isPending ||
+    isMissingDate ||
+    availableQty === 0;
 
   const getButtonText = () => {
-    if (status === "inactive" && totalStock <= 0) return "ไม่พร้อมใช้งาน";
+    if (status === "inactive" && availableQty === 0 && totalStock <= 0)
+      return "ไม่พร้อมใช้งาน";
     if (isMissingDate) return "กรุณาเลือกวันใช้งาน";
 
     return "ใส่กระเป๋า";

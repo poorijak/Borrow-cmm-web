@@ -6,7 +6,7 @@ import React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ColumnDef } from "@tanstack/react-table";
 import { BorrowRequestTableItem, RequestQueryType } from "../../types";
-import { EquipmentStatus, LabStatus } from "@/feature/checkout/types";
+import { EqStatus, EquipmentStatus, LabStatus } from "@/feature/checkout/types";
 import {
   useGetAllCourse,
   useGetInstructors,
@@ -29,7 +29,12 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { getStatusConfig } from "@/lib/format/getStatusConfig";
 import RequestSubContent from "@/components/shared/borrow-request/request-sub-content";
+
+const requestStatuses = [
+  ...new Set([...Object.values(EqStatus), ...Object.values(LabStatus)]),
+];
 
 interface RequestListProps {
   page: number;
@@ -220,6 +225,16 @@ const RequestList = ({
   ];
 
   const filterConfig = [
+    {
+      key: "status",
+      title: "สถานะ",
+      icon: <Activity size={16} />,
+      type: "radio" as const,
+      option: requestStatuses.map((status) => ({
+        label: getStatusConfig(status).label,
+        value: status,
+      })),
+    },
     {
       key: "type",
       title: "ประเภท",

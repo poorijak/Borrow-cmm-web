@@ -71,7 +71,7 @@ const RequestLaboratoryDetails = ({
   return (
     <div
       ref={containerRef}
-      className={`relative flex min-w-0 flex-col gap-5 ${canUpdateStatus || actions ? "pb-20" : ""}`}
+      className={`relative flex min-w-0 flex-col gap-5 ${canUpdateStatus || actions ? "pb-10" : ""}`}
     >
       <div className="flex flex-col gap-2.5 md:hidden">
         <h3 className="text-muted-foreground text-sm font-medium">สถานะ</h3>

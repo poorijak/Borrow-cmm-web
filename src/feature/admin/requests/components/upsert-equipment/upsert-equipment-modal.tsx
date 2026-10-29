@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import { format, isValid } from "date-fns";
 import { th } from "date-fns/locale";
 import type { DateRange } from "react-day-picker";
-import { CalendarIcon, ChevronDown } from "lucide-react";
+import { CalendarIcon, ChevronDown, Minus, Plus } from "lucide-react";
 import CustomImage from "@/components/custom/image";
 import { Button } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
 import { Badge } from "@/components/ui/badge";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Calendar } from "@/components/ui/calendar";
@@ -28,35 +29,49 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import EquipmentReplacementSkeleton from "@/feature/admin/requests/components/replacement/equipment-replacement-skeleton";
+import UpsertEquipmentSkeleton from "@/feature/admin/requests/components/upsert-equipment/upsert-equipment-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useDebounce } from "@/hooks/useDebounce";
-import { useEquipmentReplacementOptions } from "@/feature/admin/requests/hooks/useRequest";
+import {
+  useGetEquipmentOptionsForUpsert,
+  useUpsertEquipmentItem,
+} from "@/feature/admin/requests/hooks/useRequest";
+import { toast } from "sonner";
 import { Icon } from "@iconify/react";
 import { cn } from "@/lib/utils";
 import { useGetAllCategories } from "@/feature/admin/equipmentCategory/hooks/useCategory";
 import { useCategorySocket } from "@/feature/admin/equipmentCategory/hooks/useCategorySocket";
 import { useRequestSocket } from "../../hooks/useRequestSocket";
+import { useEquipmentSocket } from "@/feature/admin/equipment/hooks/useEquipmentSocket";
 
-interface EquipmentReplacementModalProps {
+import { type RequestEquipmentTag } from "@/types/request";
+
+interface UpsertEquipmentModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   requestId: string;
-  itemId: string;
+  itemId?: string;
   borrowDate: string;
   returnDate: string;
+  equipmentTags?: RequestEquipmentTag[];
 }
 
-export default function EquipmentReplacementModal({
+export default function UpsertEquipmentModal({
   open,
   onOpenChange,
   requestId,
   itemId,
   borrowDate,
   returnDate,
-}: EquipmentReplacementModalProps) {
+  equipmentTags = [],
+}: UpsertEquipmentModalProps) {
   const isMobile = useIsMobile();
+  const upsertEquipment = useUpsertEquipmentItem();
+  const currentTagIds = new Set(equipmentTags.map((tag) => tag.id));
+  const currentEquipmentIds = new Set(
+    equipmentTags.map((tag) => tag.equipmentId),
+  );
   const [search, setSearch] = useState("");
   const [loadMoreElement, setLoadMoreElement] = useState<HTMLDivElement | null>(
     null,
@@ -69,10 +84,62 @@ export default function EquipmentReplacementModal({
     refetch: refetchCategories,
   } = useGetAllCategories(open);
   useCategorySocket();
+  useEquipmentSocket();
   const [debouncedSearch] = useDebounce({ value: search, delay: 300 });
+  const [quntity, setQuntity] = useState<number>(1);
+  const [selectedEquipment, setSelectedEquipment] = useState<string | null>(
+    null,
+  );
+  const handleSelectEquipment = (equipmentId: string) => {
+    setSelectedEquipment((previous) =>
+      previous === equipmentId ? "" : equipmentId,
+    );
+    setQuntity(1);
+  };
+
+  const handleUpsertEquipment = async () => {
+    if (upsertEquipment.isPending) return;
+    if (!selectedEquipment) {
+      toast.error("กรุณาเลือกอุปกรณ์");
+      return;
+    }
+    if (!Number.isInteger(quntity) || quntity < 1) {
+      toast.error("จำนวนอุปกรณ์ต้องเป็นจำนวนเต็มอย่างน้อย 1 ชิ้น");
+      return;
+    }
+
+    if (!validRange) {
+      toast.error("กรุณาเลือกวันที่ยืมและคืนให้ถูกต้อง");
+      return;
+    }
+
+    try {
+      await upsertEquipment.mutateAsync({
+        requestId,
+        itemId,
+        equipmentId: selectedEquipment,
+        quantity: quntity,
+        borrowDate: startDate,
+        returnDate: endDate,
+      });
+      toast.success(
+        itemId ? "เปลี่ยนอุปกรณ์เรียบร้อยแล้ว" : "เพิ่มอุปกรณ์เรียบร้อยแล้ว",
+      );
+      onOpenChange(false);
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "ไม่สามารถบันทึกอุปกรณ์ได้ กรุณาลองใหม่",
+      );
+    }
+  };
+
   const [date, setDate] = useState<DateRange | undefined>(() => {
-    const from = new Date(borrowDate);
-    const to = new Date(returnDate);
+    console.log(borrowDate, returnDate);
+
+    const from = new Date(borrowDate ?? "");
+    const to = new Date(returnDate ?? "");
     return isValid(from) && isValid(to) ? { from, to } : undefined;
   });
   const startDate =
@@ -91,7 +158,7 @@ export default function EquipmentReplacementModal({
     hasNextPage,
     isFetchingNextPage,
     isFetchNextPageError,
-  } = useEquipmentReplacementOptions({
+  } = useGetEquipmentOptionsForUpsert({
     requestId,
     itemId,
     borrowDate: startDate,
@@ -100,6 +167,7 @@ export default function EquipmentReplacementModal({
     categoryId: selectedCategory === "all" ? undefined : selectedCategory,
     enabled: open && validRange,
   });
+  useRequestSocket();
 
   useEffect(() => {
     if (
@@ -141,15 +209,31 @@ export default function EquipmentReplacementModal({
     fetchNextPage,
   ]);
 
-  const data = pages?.pages.flatMap((page) => page.data);
+  const data = pages?.pages.flatMap((page) => page.data) ?? [];
+
+  const selectedEquipmentData = data.find(
+    (item) => item.id === selectedEquipment,
+  );
+
+  const disablePlusButton =
+    upsertEquipment.isPending ||
+    !selectedEquipmentData ||
+    quntity >= selectedEquipmentData.availableQty;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!upsertEquipment.isPending) onOpenChange(nextOpen);
+      }}
+    >
       <DialogContent className="flex flex-col overflow-hidden">
         <DialogHeader>
-          <DialogTitle>แก้ไขอุปกรณ์</DialogTitle>
+          <DialogTitle>
+            {itemId ? "แก้ไขอุปกรณ์" : "เพิ่มอุปกรณ์ใหม่"}
+          </DialogTitle>
           <DialogDescription className="sr-only">
-            ค้นหาอุปกรณ์ทดแทนสำหรับรายการที่เลือก ตามช่วงวันที่ยืมและคืน
+            เลือกอุปกรณ์และจำนวน ตามช่วงวันที่ยืมและคืน
           </DialogDescription>
         </DialogHeader>
         <div className="flex min-h-0 flex-1 flex-col gap-5">
@@ -277,10 +361,7 @@ export default function EquipmentReplacementModal({
                 <div role="status">
                   <span className="sr-only">กำลังค้นหาอุปกรณ์</span>
                   {[1, 2, 3].map((id) => (
-                    <EquipmentReplacementSkeleton
-                      key={id}
-                      showTags={id === 1}
-                    />
+                    <UpsertEquipmentSkeleton key={id} showTags={id === 1} />
                   ))}
                 </div>
               ) : isError && !isFetchNextPageError ? (
@@ -302,40 +383,69 @@ export default function EquipmentReplacementModal({
                   ไม่พบอุปกรณ์ ลองเปลี่ยนคำค้นหา
                 </p>
               ) : (
-                data.map((equipment, index) => (
+                data.map((equipment) => (
                   <Collapsible
                     key={equipment.id}
-                    defaultOpen={index === 0}
-                    className="border-border border-b py-4"
+                    defaultOpen={false}
+                    className="border-border border-b py-4 last:border-b-0"
                   >
-                    <CollapsibleTrigger className="group focus-visible:ring-ring flex w-full items-center gap-3 rounded-md text-left focus-visible:ring-2 focus-visible:outline-none sm:gap-5">
-                      <span className="w-4 shrink-0 text-sm font-semibold">
-                        {index + 1}
-                      </span>
-                      <div className="relative size-12 rounded-sm border md:size-15">
-                        <CustomImage
-                          src={equipment.mainImage}
-                          alt={equipment.title}
-                          fill
-                          className="object-contain"
+                    <div className="flex items-center gap-3 sm:gap-5">
+                      <CollapsibleTrigger className="group focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-3 rounded-md text-left focus-visible:ring-2 focus-visible:outline-none sm:gap-5">
+                        <ChevronDown
+                          aria-hidden="true"
+                          className="text-muted-foreground size-5 shrink-0 transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none"
                         />
-                      </div>
-                      <span className="min-w-0 flex-1 space-y-1">
-                        <span className="text-sm font-bold">
-                          {equipment.title}
-                        </span>
-                        <span className="text-muted-foreground block text-sm">
-                          คงเหลือ{" "}
-                          <span className="text-primary">
-                            {equipment.availableQty}
+                        <div className="relative size-12 rounded-sm border md:size-15">
+                          <CustomImage
+                            src={equipment.mainImage}
+                            alt={equipment.title}
+                            fill
+                            className="object-contain"
+                          />
+                        </div>
+                        <span className="min-w-0 flex-1 space-y-1">
+                          <span className="line-clamp-2 text-sm font-bold">
+                            {equipment.title}{" "}
+                            <span className="text-muted-foreground font-medium">
+                              {currentEquipmentIds.has(equipment.id) &&
+                                "(ปัจจุบัน)"}
+                            </span>
+                          </span>
+                          <span className="text-muted-foreground block text-sm">
+                            คงเหลือ{" "}
+                            <span className="text-primary">
+                              {equipment.availableQty}
+                            </span>{" "}
+                            จาก
+                            <span className="text-primary">
+                              {" "}
+                              {equipment.totalStock}
+                            </span>
                           </span>
                         </span>
-                      </span>
-                      <ChevronDown
-                        aria-hidden="true"
-                        className="text-muted-foreground size-5 shrink-0 transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none"
-                      />
-                    </CollapsibleTrigger>
+                      </CollapsibleTrigger>
+
+                      <Button
+                        className="w-20"
+                        variant={
+                          selectedEquipment === equipment.id
+                            ? "default"
+                            : "outline"
+                        }
+                        aria-pressed={selectedEquipment === equipment.id}
+                        onClick={() => handleSelectEquipment(equipment.id)}
+                        disabled={
+                          upsertEquipment.isPending ||
+                          currentEquipmentIds.has(equipment.id) ||
+                          (!!selectedEquipment &&
+                            selectedEquipment !== equipment.id)
+                        }
+                      >
+                        {selectedEquipment === equipment.id
+                          ? "เลือกแล้ว"
+                          : "เลือก"}
+                      </Button>
+                    </div>
                     <CollapsibleContent className="pl-7">
                       <div className="divide-border flex flex-col divide-y">
                         {equipment.equipmentTags.map((tag) => (
@@ -351,21 +461,21 @@ export default function EquipmentReplacementModal({
                                 สถานะ :{" "}
                                 <span
                                   className={cn(
-                                    tag.available
-                                      ? "text-primary"
-                                      : "text-destructive",
+                                    currentTagIds.has(tag.id)
+                                      ? "text-muted-foreground"
+                                      : tag.available
+                                        ? "text-primary"
+                                        : "text-destructive",
                                   )}
                                 >
-                                  {tag.available
-                                    ? "พร้อมใช้งาน"
-                                    : "ไม่พร้อมใช้งาน"}
+                                  {currentTagIds.has(tag.id)
+                                    ? "ปัจจุบัน"
+                                    : tag.available
+                                      ? "พร้อมใช้งาน"
+                                      : "ไม่พร้อมใช้งาน"}
                                 </span>
                               </p>
                             </div>
-
-                            <Button size="sm" variant="outline">
-                              เลือก
-                            </Button>
                           </div>
                         ))}
                       </div>
@@ -382,8 +492,8 @@ export default function EquipmentReplacementModal({
             {isFetchingNextPage && (
               <div role="status" className="pr-3">
                 <span className="sr-only">กำลังโหลดอุปกรณ์เพิ่มเติม</span>
-                <EquipmentReplacementSkeleton />
-                <EquipmentReplacementSkeleton />
+                <UpsertEquipmentSkeleton />
+                <UpsertEquipmentSkeleton />
               </div>
             )}
             {isFetchNextPageError && (
@@ -411,8 +521,71 @@ export default function EquipmentReplacementModal({
             )}
           </ScrollArea>
         </div>
-        <div className="border-border bg-background flex shrink-0 justify-end border-t px-5 py-5 sm:px-10">
-          <Button disabled>ยืนยัน</Button>
+        <div className="flex items-end justify-between">
+          <div className="flex flex-col gap-1.5">
+            <p className="text-muted-foreground text-xs font-medium">
+              จำนวนอุปกรณ์
+            </p>
+            <ButtonGroup aria-label="จำนวนอุปกรณ์" className="shrink-0">
+              <Button
+                type="button"
+                aria-label="ลดจำนวนอุปกรณ์"
+                onClick={() => setQuntity((prev) => Math.max(1, prev - 1))}
+                disabled={
+                  upsertEquipment.isPending ||
+                  quntity <= 1 ||
+                  !selectedEquipment
+                }
+                variant="outline"
+                size="icon-sm"
+                className="shrink-0"
+              >
+                <Minus aria-hidden="true" />
+              </Button>
+              <Input
+                aria-label="จำนวนอุปกรณ์"
+                aria-invalid={!Number.isInteger(quntity) || quntity < 1}
+                inputMode="numeric"
+                value={quntity}
+                disabled={upsertEquipment.isPending || !selectedEquipment}
+                type="number"
+                step={1}
+                onChange={(e) => {
+                  if (!Number.isNaN(e.target.valueAsNumber))
+                    setQuntity(e.target.valueAsNumber);
+                }}
+                min={1}
+                className="h-8 w-14 [appearance:textfield] px-1 text-center [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              />
+              <Button
+                type="button"
+                aria-label="เพิ่มจำนวนอุปกรณ์"
+                onClick={() => setQuntity((prev) => prev + 1)}
+                disabled={disablePlusButton}
+                variant="outline"
+                size="icon-sm"
+                className="shrink-0"
+              >
+                <Plus aria-hidden="true" />
+              </Button>
+            </ButtonGroup>
+          </div>
+          <div className="bg-background flex shrink-0 justify-end">
+            <Button
+              className="w-30"
+              loading={upsertEquipment.isPending}
+              disabled={
+                !selectedEquipment ||
+                !validRange ||
+                !Number.isInteger(quntity) ||
+                quntity < 1 ||
+                upsertEquipment.isPending
+              }
+              onClick={handleUpsertEquipment}
+            >
+              ยืนยัน
+            </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
