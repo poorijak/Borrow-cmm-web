@@ -14,6 +14,31 @@ import {
 
 export const getStatusConfig = (status: string) => {
   switch (status) {
+    case "UPLOADED":
+      return {
+        label: "อัปโหลดแล้ว",
+        color: "bg-[#E8F2FC] text-[#055EBD] border-[#055EBD]/20",
+        icon: <CheckCircle2 size={14} className="text-[#055EBD]" />,
+      };
+    case "QUEUED":
+    case "PROCESSING":
+      return {
+        label: status === "QUEUED" ? "รอประมวลผล" : "กำลังประมวลผล",
+        color: "bg-[#FFF4E3] text-[#FFA100] border-[#FFA100]/20",
+        icon: <Clock size={14} className="text-[#FFA100]" />,
+      };
+    case "READY":
+      return {
+        label: "พร้อมใช้งาน",
+        color: "bg-[#DCFAE9] text-[#209A4A] border-[#209A4A]/20",
+        icon: <CheckCircle2 size={14} className="text-[#209A4A]" />,
+      };
+    case "FAILED":
+      return {
+        label: "ประมวลผลไม่สำเร็จ",
+        color: "bg-[#FFE9E5] text-[#FF4E3E] border-[#FF4E3E]/20",
+        icon: <XCircle size={14} className="text-[#FF4E3E]" />,
+      };
     // 🟡 รออนุมัติ / รอตรวจสอบ
     case "pending":
     case "pending_teacher":

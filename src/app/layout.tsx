@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { lineSeed } from "@/fonts/font";
 import Providers from "@/provider/query-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { ChatbotProvider } from "@/provider/chatbot-provider";
 
 export const metadata: Metadata = {
   title: "บริการยืมคืน",
@@ -19,7 +20,7 @@ export default function RootLayout({
       <Providers>
         <body className={lineSeed.className}>
           <Toaster />
-          {children}
+          <ChatbotProvider>{children}</ChatbotProvider>
         </body>
       </Providers>
     </html>

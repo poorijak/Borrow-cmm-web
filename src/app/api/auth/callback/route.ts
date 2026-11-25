@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const apiUrl =
-      process.env.NEXT_PUBLIC_API_URL || "https://borrow-api-dev.bbxst-hub.dev";
+      process.env.API_INTERNAL_URL;
     const res = await fetch(`${apiUrl}/auth/exchange`, {
       method: "POST",
       headers: {

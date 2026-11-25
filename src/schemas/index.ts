@@ -5,3 +5,5 @@ export * from "./laboratory.schema";
 export * from "./user.schema";
 export * from "./checkout.schema";
 export * from "./equipment-set.schema";
+export * from "./document.schema";
+export * from "./paped-ai.schema";

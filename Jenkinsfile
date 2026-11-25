@@ -86,7 +86,7 @@ pipeline {
                     docker.withRegistry('https://index.docker.io/v1/', DOCKER_HUB_CREDENTIALS_ID) {
                         echo "Building image: ${DOCKER_REPO}:${env.IMAGE_TAG}"
                         def apiUrl = (env.BRANCH_NAME == 'main') ? 'https://borrow-api.bbxst-hub.dev' : 'https://borrow-api-dev.bbxst-hub.dev'
-                        def customImage = docker.build("${DOCKER_REPO}:${env.IMAGE_TAG}", "--target production --build-arg NEXT_PUBLIC_API_URL=${apiUrl} --build-arg NEXT_PUBLIC_R2_PUBLIC_BASE_URL=https://pub-fc617485688f4d8882eb3b12e10bad97.r2.dev .")
+                        def customImage = docker.build("${DOCKER_REPO}:${env.IMAGE_TAG}", "-f Dockerfile --target production --build-arg API_INTERNAL_URL=http://192.168.1.56:3001 --build-arg NEXT_PUBLIC_API_URL=${apiUrl} --build-arg NEXT_PUBLIC_R2_PUBLIC_BASE_URL=https://pub-fc617485688f4d8882eb3b12e10bad97.r2.dev .")
 
                         echo 'Pushing images to Docker Hub...'
                         retry(3) {

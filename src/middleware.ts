@@ -25,15 +25,11 @@ export async function middleware(request: NextRequest) {
 
   if (!accessToken && refreshToken) {
     try {
-      const apiUrl =
-        process.env.NEXT_PUBLIC_API_URL || "https://borrow-api-dev.bbxst-hub.dev";
-      const response = await fetch(
-        `${apiUrl}/auth/refresh`,
-        {
-          method: "GET",
-          headers: { Cookie: `refreshToken=${refreshToken}` },
-        },
-      );
+      const apiUrl = process.env.API_INTERNAL_URL;
+      const response = await fetch(`${apiUrl}/auth/refresh`, {
+        method: "GET",
+        headers: { Cookie: `refreshToken=${refreshToken}` },
+      });
 
       if (response.ok) {
         const nextResponse = NextResponse.next();

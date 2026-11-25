@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { SidebarTrigger } from "../ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, ToggleLeft } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,10 +15,11 @@ import { cn } from "@/lib/utils";
 import { useSignout } from "@/feature/auth/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import BagItems from "@/feature/bag/components/bag-items";
-import { Separator } from "../ui/separator";
 import { useGetMyBag } from "@/feature/bag/hooks/useMyBag";
 import Link from "next/link";
 import { useMyBagSocket } from "@/feature/bag/hooks/useMyBagSocket";
+import { Button } from "@/components/ui/button";
+import { useChatbot } from "@/provider/chatbot-provider";
 
 interface SiteHeaderProps {
   className?: string;
@@ -36,6 +37,8 @@ const SiteHeader = ({ user, type = "Student" }: SiteHeaderProps) => {
 
   const isMobile = useIsMobile();
 
+  const { open, toggle } = useChatbot();
+
   return (
     <header
       className={cn(
@@ -47,6 +50,16 @@ const SiteHeader = ({ user, type = "Student" }: SiteHeaderProps) => {
         <SidebarTrigger />
 
         <div className="flex items-center gap-4">
+          {type === "Student" && (
+            <Button
+              variant="ghost"
+              onClick={toggle}
+              aria-controls="chatbot-sidebar"
+              aria-expanded={open}
+            >
+              ป้าเป็ด AI
+            </Button>
+          )}
           {isMobile
             ? type === "Student" && (
                 <div className="relative">
