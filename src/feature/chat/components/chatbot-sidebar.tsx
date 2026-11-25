@@ -355,16 +355,25 @@ const ChatbotSidebar = ({ userId, userName }: ChatbotSidebarProps) => {
                       >
                         {message.content}
                       </ReactMarkdown>
+                      {message.role === "ASSISTANT" &&
+                        message.equipmentCards &&
+                        message.equipmentCards.length > 0 && (
+                          <div className="flex flex-col gap-2.5">
+                            <Separator />
+                            <span className="text-sm font-bold">
+                              อุปกรณ์ที่เกี่ยวข้อง
+                            </span>
+                            {/* <Separator /> */}
+                            <ChatEquipmentCards
+                              equipment={message.equipmentCards}
+                            />
+                          </div>
+                        )}
                     </div>
                   ) : (
                     <p className="leading-6">{message.content}</p>
                   )}
                 </div>
-                {message.role === "ASSISTANT" &&
-                  message.equipmentCards &&
-                  message.equipmentCards.length > 0 && (
-                    <ChatEquipmentCards equipment={message.equipmentCards} />
-                  )}
               </div>
             ))}
             {pendingInput &&

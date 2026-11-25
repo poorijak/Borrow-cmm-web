@@ -43,7 +43,7 @@ function EquipmentCard({ equipment }: { equipment: ChatEquipmentCard }) {
   );
 
   return (
-    <Card className="h-fit w-[150px] flex-col gap-3 p-3">
+    <Card className="h-fit w-[150px] flex-col gap-3 p-3 shadow-none">
       <div className="bg-muted/30 relative size-30 shrink-0 rounded-lg">
         <Image
           src={equipment.mainImage}
@@ -144,7 +144,7 @@ export default function ChatEquipmentCards({
       spaceBetween={12}
       scrollbar={{ draggable: true }}
       watchOverflow
-      className="w-full min-w-0 !pb-5"
+      className="w-full min-w-0"
       aria-label="อุปกรณ์ที่เกี่ยวข้องกับคำตอบ"
     >
       {equipment.map((item) => (
