@@ -39,6 +39,8 @@ export interface ChatEquipmentCard {
   id: string;
   title: string;
   mainImage: string;
+  category: { id: string; title: string };
+  subCategory: { id: string; title: string };
 }
 
 export interface SendMessage {

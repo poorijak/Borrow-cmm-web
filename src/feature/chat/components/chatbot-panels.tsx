@@ -6,6 +6,10 @@ import {
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { useChatbot } from "@/provider/chatbot-provider";
+import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
+import { Icon } from "@iconify/react";
 import React, { useEffect, useRef, useState } from "react";
 import type { ImperativePanelHandle } from "react-resizable-panels";
 import ChatbotSidebar from "./chatbot-sidebar";
@@ -22,25 +26,50 @@ const ChatbotPanels = ({ userId, userName, children }: ChatbotPanelsProps) => {
   const panel = useRef<ImperativePanelHandle>(null);
   const [dragging, setDragging] = useState(false);
   const isMobile = useIsMobile();
+  const chatMinSize = isMobile ? 100 : 40;
   const transition = dragging
     ? undefined
     : "transition-[flex-grow] duration-300 ease-in-out motion-reduce:transition-none";
 
   useEffect(() => {
     if (!open) panel.current?.collapse();
-    else if (isMobile) panel.current?.resize(100);
-    else if (panel.current?.getSize() === 100) panel.current.resize(30);
-    else panel.current?.expand(30);
-  }, [open, isMobile]);
+    else if (isMobile || panel.current?.getSize() === 100)
+      panel.current?.resize(chatMinSize);
+    else panel.current?.expand();
+  }, [open, isMobile, chatMinSize]);
 
   return (
     <ResizablePanelGroup direction="horizontal" style={{ height: "100svh" }}>
       <ResizablePanel
-        defaultSize={open ? 60 : 100}
-        minSize={isMobile ? 0 : 50}
-        className={transition}
+        defaultSize={open ? 100 - chatMinSize : 100}
+        minSize={isMobile ? 0 : 40}
+        className={cn("relative", transition)}
       >
         <div className="h-full min-h-0 overflow-y-auto">{children}</div>
+        {!open && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                size="icon-lg"
+                className="absolute right-5 bottom-7 z-40 size-12 rounded-full shadow-sm md:right-10 md:bottom-10 md:size-15"
+                onClick={() => setOpen(true)}
+                aria-label="เปิดแชตป้าเป็ด AI"
+                aria-controls="chatbot-sidebar"
+                aria-expanded={open}
+              >
+                <Icon
+                  icon="keyline-icons:bot-message-sharp-two-tone"
+                  className="size-7 md:size-8"
+                  aria-hidden="true"
+                />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top" sideOffset={8}>
+              ป้าเป็ด AI
+            </TooltipContent>
+          </Tooltip>
+        )}
       </ResizablePanel>
       <ResizableHandle
         disabled={!open || isMobile}
@@ -49,8 +78,8 @@ const ChatbotPanels = ({ userId, userName, children }: ChatbotPanelsProps) => {
       />
       <ResizablePanel
         ref={panel}
-        defaultSize={open ? (isMobile ? 100 : 40) : 0}
-        minSize={isMobile ? 100 : 30}
+        defaultSize={open ? chatMinSize : 0}
+        minSize={chatMinSize}
         maxSize={100}
         collapsible
         collapsedSize={0}

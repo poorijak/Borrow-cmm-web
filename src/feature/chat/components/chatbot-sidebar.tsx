@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { ArrowDown, ArrowUp, ChevronDown, Plus, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, Plus, Search, X } from "lucide-react";
 import { useChatbot } from "@/provider/chatbot-provider";
 import {
   InputGroup,
@@ -33,6 +33,19 @@ import { Trace, TraceLine, TraceTitle } from "@/components/ui/trace";
 import ChatEquipmentCards from "./chat-equipment-cards";
 import { Icon } from "@iconify/react";
 import { Separator } from "@/components/ui/separator";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useGetEquipmentsInfinite } from "@/feature/admin/equipment/hooks/useEquipment";
+import CustomImage from "@/components/custom/image";
+import { getPublicUrl } from "@/lib/utils";
+import { Card, CardContent } from "@/components/ui/card";
+
+type EquipmentMode = "compare" | "information";
 
 interface ChatbotSidebarProps {
   userId: string;
@@ -80,6 +93,29 @@ const ChatbotSidebar = ({ userId, userName }: ChatbotSidebarProps) => {
   const messagesList = useMessagesList(selectedConversation?.id);
   const send = useMutaionSend(selectedConversation?.id);
   const newConversation = useMutationConversation(userId);
+  const showWelcome =
+    messagesList.isSuccess &&
+    messagesList.data.length === 0 &&
+    !pendingInput &&
+    !send.isPending &&
+    !newConversation.isPending;
+  const [equipmentMode, setEquipmentMode] = useState<EquipmentMode | null>(
+    null,
+  );
+  const compareEq = equipmentMode === "compare";
+  const [selectedEquipmentIds, setSelectedEquipmentIds] = useState<string[]>(
+    [],
+  );
+  const equipmentInfinity = useGetEquipmentsInfinite({
+    limit: 20,
+    status: "active",
+  });
+
+  const equipmentOptions =
+    equipmentInfinity.data?.pages.flatMap((page) => page.data) ?? [];
+  const availableEquipmentOptions = equipmentOptions.filter(
+    (item) => !selectedEquipmentIds.includes(item.id),
+  );
 
   const handleNewConversation = () => {
     if (newConversation.isPending) return;
@@ -88,6 +124,11 @@ const ChatbotSidebar = ({ userId, userName }: ChatbotSidebarProps) => {
         setSelectedConversationId(conversation.id);
       },
     });
+  };
+
+  const toggleEquipmentMode = (mode: EquipmentMode) => {
+    setEquipmentMode((current) => (current === mode ? null : mode));
+    setSelectedEquipmentIds([]);
   };
 
   const { mutate: createConversation, isPending: creatingConversation } =
@@ -148,25 +189,45 @@ const ChatbotSidebar = ({ userId, userName }: ChatbotSidebarProps) => {
     end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   };
 
+  const selectedEquipmentTitles = selectedEquipmentIds
+    .map((id) => equipmentOptions.find((item) => item.id === id)?.title)
+    .filter(Boolean);
+  const equipmentPrompt =
+    equipmentMode &&
+    selectedEquipmentTitles.length === selectedEquipmentIds.length &&
+    (compareEq
+      ? selectedEquipmentTitles.length >= 2
+      : selectedEquipmentTitles.length === 1)
+      ? `${compareEq ? "เปรียบเทียบอุปกรณ์ ระหว่าง" : "ค้นหาข้อมูลของอุปกรณ์"} ${selectedEquipmentTitles.join(" และ ")}`
+      : "";
+  const content = [equipmentPrompt, text.trim()].filter(Boolean).join(" ");
+  const canSendContent =
+    content.length > 0 &&
+    content.length <= 4000 &&
+    (!equipmentMode || !!equipmentPrompt);
+
   const handleSubmit = (input?: SendMessage) => {
     if (
       !selectedConversation?.id ||
       sendingRef.current ||
-      (!input && (!text.trim() || pendingInput))
+      (!input && (!canSendContent || pendingInput))
     )
       return;
+
     const next = input ?? {
-      content: text.trim(),
+      content,
       clientRequestId: crypto.randomUUID(),
     };
 
     setPendingInput(next);
     sendingRef.current = true;
-    if (!input) setText("");
+
 
     send.mutate(next, {
       onSuccess: () => {
         setPendingInput(null);
+        setEquipmentMode(null);
+        setSelectedEquipmentIds([]);
       },
       onSettled: () => {
         sendingRef.current = false;
@@ -174,24 +235,62 @@ const ChatbotSidebar = ({ userId, userName }: ChatbotSidebarProps) => {
     });
   };
 
+  const equipmentModeButtons = (
+    [
+      {
+        mode: "compare",
+        label: "เปรียบเทียบอุปกรณ์",
+        icon: <Icon icon="carbon:compare" />,
+      },
+      {
+        mode: "information",
+        label: "ค้นหาข้อมูลของอุปกรณ์",
+        icon: <Search />,
+      },
+    ] as const
+  ).map(({ mode, label, icon }) => (
+    <Button
+      key={mode}
+      type="button"
+      onClick={() => toggleEquipmentMode(mode)}
+      disabled={!!pendingInput}
+      variant="outline"
+      aria-pressed={equipmentMode === mode}
+      icon={icon}
+      className={cn(
+        "w-fit shrink-0 rounded-full transition-colors duration-300",
+
+        equipmentMode === mode
+          ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground dark:bg-primary dark:hover:bg-primary/90 disabled:text-white dark:disabled:text-white"
+          : "hover:bg-background dark:hover:bg-input/30 hover:text-inherit",
+      )}
+      size="sm"
+    >
+      {label}
+    </Button>
+  ));
+
   return (
     <div
       className="flex h-full max-h-svh min-h-0 w-full min-w-0 flex-col overflow-hidden bg-white text-black"
       id="chatbot-sidebar"
     >
-      <div className="flex shrink-0 items-center justify-between border-b p-4">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b p-4">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button disabled={send.isPending}>
-              <span className="flex items-center gap-2 truncate">
+            <button
+              className="flex min-w-0 items-center gap-2"
+              disabled={send.isPending}
+            >
+              <span className="max-w-48 truncate">
                 {selectedConversation?.title ?? "ป้าเป็ด AI"}
-                <ChevronDown size={15} />
               </span>
+              <ChevronDown size={15} className="shrink-0" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="start"
-            className="max-h-80 w-fit overflow-y-auto"
+            className="max-h-80 w-fit overflow-y-auto max-md:max-w-[min(16rem,calc(100vw-2rem))]"
           >
             {conversation.isPending ? (
               <DropdownMenuItem disabled>
@@ -249,12 +348,14 @@ const ChatbotSidebar = ({ userId, userName }: ChatbotSidebarProps) => {
             )}
           </DropdownMenuContent>
         </DropdownMenu>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <Button
             variant="ghost"
             size="icon-sm"
             onClick={handleNewConversation}
-            disabled={newConversation.isPending || send.isPending}
+            disabled={
+              showWelcome || newConversation.isPending || send.isPending
+            }
             aria-label="สร้างห้องสนทนาใหม่"
           >
             <Plus />
@@ -287,24 +388,34 @@ const ChatbotSidebar = ({ userId, userName }: ChatbotSidebarProps) => {
               (selectedConversation && messagesList.isPending)) && (
               <ChatSkeleton withUser />
             )}
-            {messagesList.isSuccess &&
-              messagesList.data.length === 0 &&
-              !pendingInput &&
-              !send.isPending &&
-              !newConversation.isPending && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
-                  <Icon
-                    fontSize={100}
-                    icon="fluent-color:chat-bubbles-question-16"
-                  />
-                  <h1 className="text-xl font-bold break-words">
-                    สวัสดีคุณ {userName}
-                  </h1>
-                  <h2 className="text-muted-foreground text-base">
-                    อยากให้ป้าเป็ดช่วยอะไร?
+            {showWelcome && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 px-4 text-center text-xl font-medium md:text-3xl">
+                {/* <Icon
+                  fontSize={100}
+                  icon="fluent-color:chat-bubbles-question-16"
+                  aria-hidden="true"
+                /> */}
+                <h1 className="">สวัสดีคุณ! {userName}</h1>
+                <div className="flex items-center gap-2">
+                  <h2>
+                    อยากให้{" "}
+                    <span className="text-primary font-bold">ป้าเป็ด</span>
                   </h2>
+                  <div className="relative size-13">
+                    <CustomImage
+                      alt="papedAI"
+                      fill
+                      className="object-contain"
+                      src="/images/cmm/papedAI.png"
+                    />{" "}
+                  </div>
+                  <span> ช่วยอะไรวันนี้?</span>
                 </div>
-              )}
+                <div className="mt-2 flex flex-wrap justify-center gap-2">
+                  {equipmentModeButtons}
+                </div>
+              </div>
+            )}
             {!rooms.length && newConversation.isError && (
               <div role="alert" className="space-y-2 py-4">
                 <p className="text-destructive text-sm">
@@ -363,7 +474,6 @@ const ChatbotSidebar = ({ userId, userName }: ChatbotSidebarProps) => {
                             <span className="text-sm font-bold">
                               อุปกรณ์ที่เกี่ยวข้อง
                             </span>
-                            {/* <Separator /> */}
                             <ChatEquipmentCards
                               equipment={message.equipmentCards}
                             />
@@ -382,7 +492,7 @@ const ChatbotSidebar = ({ userId, userName }: ChatbotSidebarProps) => {
                   message.role === "USER" &&
                   message.clientRequestId === pendingInput.clientRequestId,
               ) && (
-                <div className="flex justify-end">
+                <div className="my-4 flex justify-end">
                   <p className="bg-muted max-w-fit rounded-xl px-3 py-3 text-sm break-words whitespace-pre-wrap">
                     {pendingInput.content}
                   </p>
@@ -425,58 +535,172 @@ const ChatbotSidebar = ({ userId, userName }: ChatbotSidebarProps) => {
           </Button>
         </ScrollArea>
         <div className="mt-auto flex shrink-0 flex-col gap-3 p-4">
-          <div className="flex scrollbar-none gap-2 overflow-x-scroll">
-            <Button
-              variant="outline"
-              className="w-fit shrink-0 rounded-full"
-              size={"sm"}
-            >
-              เปรียบเทียบอุปกรณ์
-            </Button>
-            <Button
-              variant="outline"
-              className="w-fit shrink-0 rounded-full"
-              size={"sm"}
-            >
-              เปรียบเทียบอุปกรณ์
-            </Button>
-            <Button
-              variant="outline"
-              className="w-fit shrink-0 rounded-full"
-              size={"sm"}
-            >
-              เปรียบเทียบอุปกรณ์
-            </Button>
-            <Button
-              variant="outline"
-              className="w-fit shrink-0 rounded-full"
-              size={"sm"}
-            >
-              เปรียบเทียบอุปกรณ์
-            </Button>
-          </div>
+          {selectedConversation && !showWelcome && (
+            <div className="flex scrollbar-none gap-2 overflow-x-scroll">
+              {equipmentModeButtons}
+            </div>
+          )}
           <InputGroup className="rounded-2xl border-0 bg-white ring ring-[#0b0a0b12]">
-            <InputGroupTextarea
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => {
-                if (
-                  e.key !== "Enter" ||
-                  e.shiftKey ||
-                  e.nativeEvent.isComposing ||
-                  e.nativeEvent.keyCode === 229
-                )
-                  return;
+            <div className="flex w-full min-w-0 flex-wrap items-center gap-2 p-3">
+              {equipmentMode && (
+                <>
+                  <span className="text-base">
+                    {compareEq ? "เปรียบเทียบ ระหว่าง" : "ค้นหาข้อมูลของ"}
+                  </span>
+                  {selectedEquipmentIds.map((id) => {
+                    const item = equipmentOptions.find(
+                      (item) => item.id === id,
+                    );
+                    if (!item) return null;
 
-                e.preventDefault();
-                if (!e.repeat) handleSubmit();
-              }}
-              aria-label="ข้อความถึงป้าเป็ด AI"
-              disabled={!selectedConversation || !!pendingInput}
-              maxLength={4000}
-              placeholder="ข้อความถึงป้าเป็ด AI"
-              className="placeholder:text-muted-foreground/50"
-            />
+                    const lastItemId =
+                      selectedEquipmentIds[selectedEquipmentIds.length - 1];
+
+                    return (
+                      <div
+                        key={id}
+                        className="flex max-w-full min-w-0 items-center gap-2"
+                      >
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="text-blackk hover:bg-input/10 dark:hover:bg-input/30 max-w-full min-w-0 rounded-lg border font-medium shadow-none hover:text-black"
+                          aria-label={`นำ ${item.title} ออกจากรายการ`}
+                          disabled={!!pendingInput}
+                          onClick={() =>
+                            setSelectedEquipmentIds((current) =>
+                              current.filter((selectedId) => selectedId !== id),
+                            )
+                          }
+                        >
+                          <span className="truncate">{item.title}</span>
+                          <X aria-hidden="true" />
+                        </Button>
+                        {compareEq &&
+                          (lastItemId !== item.id ||
+                            selectedEquipmentIds.length === 1) && (
+                            <span className="text-muted-foreground text-sm">
+                              กับ
+                            </span>
+                          )}
+                      </div>
+                    );
+                  })}
+                  {(compareEq || selectedEquipmentIds.length === 0) && (
+                    <Select
+                      value=""
+                      disabled={
+                        !!pendingInput || availableEquipmentOptions.length === 0
+                      }
+                      onValueChange={(id) =>
+                        setSelectedEquipmentIds((cur) =>
+                          cur.includes(id) ? cur : [...cur, id],
+                        )
+                      }
+                    >
+                      <SelectTrigger
+                        size="sm"
+                        className="gap-1.5 rounded-full px-2.5 text-xs font-medium"
+                        aria-label="เลือกอุปกรณ์"
+                      >
+                        <SelectValue placeholder="เพิ่มอุปกรณ์" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {availableEquipmentOptions.map((item) => (
+                          <SelectItem key={item.id} value={item.id}>
+                            <div className="flex items-center gap-1">
+                              <div className="relative size-7">
+                                <CustomImage
+                                  src={getPublicUrl(item.mainImage)}
+                                  fill
+                                  alt=""
+                                  className="bg-muted-foreground/5 shrink-0 rounded-full object-contain p-1"
+                                />
+                              </div>
+                              {item.title}
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                  {compareEq && selectedEquipmentIds.length === 0 && (
+                    <div className="flex items-center gap-2">
+                      <span className="text-muted-foreground text-sm">กับ</span>
+                      <Select
+                        value=""
+                        disabled={
+                          !!pendingInput ||
+                          availableEquipmentOptions.length === 0
+                        }
+                        onValueChange={(id) =>
+                          setSelectedEquipmentIds((cur) =>
+                            cur.includes(id) ? cur : [...cur, id],
+                          )
+                        }
+                      >
+                        <SelectTrigger
+                          size="sm"
+                          className="gap-1.5 rounded-full px-2.5 text-xs font-medium"
+                          aria-label="เพิ่มอุปกรณ์สำหรับเปรียบเทียบ"
+                        >
+                          <SelectValue placeholder="เพิ่มอุปกรณ์" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {availableEquipmentOptions.map((item) => (
+                            <SelectItem key={item.id} value={item.id}>
+                              <div className="flex items-center gap-1">
+                                <div className="relative size-7">
+                                  <CustomImage
+                                    src={getPublicUrl(item.mainImage)}
+                                    fill
+                                    alt=""
+                                    className="bg-muted-foreground/5 shrink-0 rounded-full object-contain p-1"
+                                  />
+                                </div>
+                                {item.title}
+                              </div>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                </>
+              )}
+              <input
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (
+                    e.key !== "Enter" ||
+                    e.shiftKey ||
+                    e.nativeEvent.isComposing ||
+                    e.nativeEvent.keyCode === 229
+                  )
+                    return;
+
+                  e.preventDefault();
+                  if (!e.repeat) handleSubmit();
+                }}
+                aria-label="ข้อความถึงป้าเป็ด AI"
+                disabled={!selectedConversation || !!pendingInput}
+                maxLength={
+                  equipmentPrompt
+                    ? Math.max(0, 3999 - equipmentPrompt.length)
+                    : 4000
+                }
+                placeholder={
+                  equipmentMode === "information"
+                    ? "ถามข้อมูลอุปกรณ์อะไร?"
+                    : compareEq
+                      ? "เทียบเรื่องอะไร?"
+                      : "พิมพ์ข้อความ"
+                }
+                className="placeholder:text-muted-foreground/50 min-w-32 flex-1 focus-visible:outline-hidden"
+              />
+            </div>
             <InputGroupAddon align="block-end" className="flex justify-end">
               <InputGroupButton
                 variant="default"
@@ -486,7 +710,7 @@ const ChatbotSidebar = ({ userId, userName }: ChatbotSidebarProps) => {
                 aria-label="ส่งข้อความ"
                 disabled={
                   !selectedConversation ||
-                  !text.trim() ||
+                  !canSendContent ||
                   !!pendingInput ||
                   send.isPending
                 }

@@ -2,13 +2,14 @@
 
 import { LaboratorySortType } from "@/common/types";
 import { User } from "@/feature/users/types";
-import React from "react";
+import React, { useState } from "react";
+import type { Laboratory } from "../types";
+import LaboratoryAvailabilitySheet from "./laboratory-availability-sheet";
 import { useGetLaboratory } from "../hooks/useLaboratory";
 import Image from "@/components/custom/image";
 import { cn, getPublicUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAddToBag } from "@/feature/bag/hooks/useMyBag";
 import { useLaboratorySocket } from "@/feature/admin/laboratory/hooks/useLaboratorySocket";
 
 interface LabContentProps {
@@ -19,18 +20,22 @@ interface LabContentProps {
 
 const LabContent = ({ bookingDate, slot, user }: LabContentProps) => {
   const { data } = useGetLaboratory(bookingDate, slot);
-  const { mutate, isPending } = useAddToBag();
+  const [selectedLab, setSelectedLab] = useState<
+    (Laboratory & { month: string }) | null
+  >(null);
+  const [availabilityOpen, setAvailabilityOpen] = useState(false);
   useLaboratorySocket();
 
-  const isFilterSelected = !!bookingDate && !!slot;
-
-  const handleAddToBag = (labId: string) => {
-    mutate({
-      userId: user!.id,
-      labId,
-      startDate: bookingDate,
-      slot,
-    });
+  const handleOpenAvailability = (lab: Laboratory) => {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Bangkok",
+      year: "numeric",
+      month: "2-digit",
+    }).formatToParts(new Date());
+    const year = parts.find((part) => part.type === "year")!.value;
+    const month = parts.find((part) => part.type === "month")!.value;
+    setSelectedLab({ ...lab, month: `${year}-${month}` });
+    setAvailabilityOpen(true);
   };
 
   return (
@@ -39,17 +44,7 @@ const LabContent = ({ bookingDate, slot, user }: LabContentProps) => {
         {data && data.length > 0
           ? data?.map((lab) => {
               const isInactive = lab.status === "inactive";
-              const isNotAvailable = lab.isAvailable === false;
-
-              const getButtonText = () => {
-                if (isInactive) return "ปิดปรับปรุง";
-                if (!isFilterSelected) return "กรุณาเลือกวัน/เวลา";
-                if (isNotAvailable) return "ไม่ว่าง/ถูกจองแล้ว";
-                return "จองเลย!";
-              };
-
-              const isDisabled =
-                isInactive || isNotAvailable || !isFilterSelected || isPending;
+              const isDisabled = isInactive;
 
               return (
                 <div
@@ -77,10 +72,10 @@ const LabContent = ({ bookingDate, slot, user }: LabContentProps) => {
                     </div>
                     <Button
                       className="rounded-sm"
-                      onClick={() => handleAddToBag(lab.id)}
+                      onClick={() => handleOpenAvailability(lab)}
                       disabled={isDisabled}
                     >
-                      {getButtonText()}
+                      {isInactive ? "ปิดปรับปรุง" : "เลือกวันและเวลา"}
                     </Button>
                   </div>
                 </div>
@@ -102,6 +97,14 @@ const LabContent = ({ bookingDate, slot, user }: LabContentProps) => {
               </div>
             ))}
       </div>
+      {selectedLab && (
+        <LaboratoryAvailabilitySheet
+          key={`${selectedLab.id}-${selectedLab.month}`}
+          laboratory={selectedLab}
+          open={availabilityOpen}
+          onOpenChange={setAvailabilityOpen}
+        />
+      )}
     </div>
   );
 };

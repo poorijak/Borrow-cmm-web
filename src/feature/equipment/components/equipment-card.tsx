@@ -1,65 +1,32 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { useAddToBag } from "@/feature/bag/hooks/useMyBag";
 import { getPublicUrl } from "@/lib/utils";
-import { ActiveStatus } from "@/common/types";
+import type { EquipmentItem } from "../types";
 import Image from "@/components/custom/image";
 import React from "react";
 
 interface EquipmentCardProps {
-  title: string;
-  userId: string;
-  id: string;
-  description: string | null;
-  image: string;
-  totalStock: number;
-  availableQty: number;
-  status: ActiveStatus;
-  borrowDate?: string;
-  returnDate?: string;
+  equipment: EquipmentItem;
+  onOpenAvailability: (equipment: EquipmentItem & { month: string }) => void;
 }
 
 const EquipmentCard = ({
-  userId,
-  title,
-  id,
-  description,
-  image,
-  totalStock,
-  availableQty,
-  status,
-  borrowDate,
-  returnDate,
+  equipment,
+  onOpenAvailability,
 }: EquipmentCardProps) => {
-  const { mutate, isPending } = useAddToBag();
-
-  const handleAddToBag = () => {
-    mutate({
-      userId,
-      equipmentId: id,
-      startDate: borrowDate,
-      endDate: returnDate,
-    });
+  const { title, description, mainImage, totalStock, availableQty } = equipment;
+  const handleOpenAvailability = () => {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Bangkok",
+      year: "numeric",
+      month: "2-digit",
+    }).formatToParts(new Date());
+    const year = parts.find((part) => part.type === "year")!.value;
+    const month = parts.find((part) => part.type === "month")!.value;
+    onOpenAvailability({ ...equipment, month: `${year}-${month}` });
   };
-
-  const isMissingDate = !borrowDate || !returnDate;
-  const disable =
-    status === "inactive" ||
-    totalStock <= 0 ||
-    isPending ||
-    isMissingDate ||
-    availableQty === 0;
-
-  const getButtonText = () => {
-    if (status === "inactive" && availableQty === 0 && totalStock <= 0)
-      return "ไม่พร้อมใช้งาน";
-    if (isMissingDate) return "กรุณาเลือกวันใช้งาน";
-
-    return "ใส่กระเป๋า";
-  };
-
   return (
     <Card className="relative flex h-full flex-col justify-between rounded-lg py-3 shadow-none md:py-6">
       <Badge className="absolute top-3 right-3 z-10 rounded-sm px-3 py-1">
@@ -71,7 +38,7 @@ const EquipmentCard = ({
         <div className="flex w-full items-center justify-center rounded-md p-5 md:mb-3">
           <div className="relative aspect-square size-36 md:size-40">
             <Image
-              src={getPublicUrl(image)}
+              src={getPublicUrl(mainImage)}
               fill
               alt="Preview Equipment"
               className="object-contain"
@@ -80,21 +47,16 @@ const EquipmentCard = ({
           </div>
         </div>
         <h1 className="text-base font-bold md:text-xl">{title}</h1>
-        <p className="text-muted-foreground flex text-[10px] md:text-xs">
-          {description}
-        </p>
-
-        <div className="mt-auto pt-3">
+        <div className="flex flex-col gap-2 mt-auto">
           <Separator />
+          <Button
+            type="button"
+            className="mt-auto w-full rounded-sm"
+            onClick={handleOpenAvailability}
+          >
+            เลือก
+          </Button>
         </div>
-
-        <Button
-          className="w-full rounded-sm"
-          disabled={disable}
-          onClick={handleAddToBag}
-        >
-          {getButtonText()}
-        </Button>
       </CardContent>
     </Card>
   );

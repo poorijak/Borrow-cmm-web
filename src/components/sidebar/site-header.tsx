@@ -50,16 +50,6 @@ const SiteHeader = ({ user, type = "Student" }: SiteHeaderProps) => {
         <SidebarTrigger />
 
         <div className="flex items-center gap-4">
-          {type === "Student" && (
-            <Button
-              variant="ghost"
-              onClick={toggle}
-              aria-controls="chatbot-sidebar"
-              aria-expanded={open}
-            >
-              ป้าเป็ด AI
-            </Button>
-          )}
           {isMobile
             ? type === "Student" && (
                 <div className="relative">
