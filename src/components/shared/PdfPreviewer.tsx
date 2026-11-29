@@ -1,14 +1,16 @@
-import React, { useState } from "react";
-import {
-  PDFViewer,
-  ToolbarItem,
-  usePDFViewer,
-  type Viewer,
-} from "@embedpdf/viewer-react";
+"use client";
+
+import dynamic from "next/dynamic";
+
+const PDFViewer = dynamic(
+  () => import("@embedpdf/viewer-react").then((module) => module.PDFViewer),
+  {
+    ssr: false,
+    loading: () => <p role="status">กำลังโหลดตัวอ่าน PDF...</p>,
+  },
+);
 
 const PdfPreviewer = ({ file }: { file: File }) => {
-  const [viewer, setViewer] = useState<Viewer | null>(null);
-
   return (
     <PDFViewer
       src={file}
@@ -23,7 +25,6 @@ const PdfPreviewer = ({ file }: { file: File }) => {
           hover: "#f3f4f6",
         },
       }}
-      onReady={setViewer}
       style={{ height: "100%", width: "100%" }}
     />
   );
