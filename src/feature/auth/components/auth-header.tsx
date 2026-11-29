@@ -9,9 +9,9 @@ type AuthHeaderType = {
 const AuthHeader = ({ children }: AuthHeaderType) => {
   return (
     <div>
-      <Card className="min-w-sm md:min-w-lg shadow-none">
-        <CardHeader className="w-full ">
-          <div className="text-center flex flex-col gap-3">
+      <Card className="min-w-full shadow-none md:min-w-lg">
+        <CardHeader className="w-full">
+          <div className="flex flex-col gap-3 text-center">
             <div className="relative size-14 w-full">
               <Image
                 src="/images/cmm/CMM_Logo_main.webp"
@@ -20,7 +20,7 @@ const AuthHeader = ({ children }: AuthHeaderType) => {
                 className="object-contain"
               />
             </div>
-            <h1 className="text-3xl  font-bold">บริการยืม/คืนอุปกรณ์</h1>
+            <h1 className="text-3xl font-bold">บริการยืม/คืนอุปกรณ์</h1>
             <p className="text-muted-foreground text-sm">
               ยืมและคืนอุปกรณ์ในภาควิชาได้อย่างง่ายดาย
             </p>

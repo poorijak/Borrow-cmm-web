@@ -13,25 +13,22 @@ const AuthProvider = () => {
 
   const callBackUrl = searchParam.get("callBackUrl") || "/";
 
-
   return (
-    <div>
-      <CardContent>
-        <Separator className="my-4" />
-        <Button
-          className="flex w-full items-center justify-center rounded-md  p-6"
-          asChild
+    <CardContent>
+      <Separator className="my-4" />
+      <Button
+        className="flex w-full items-center justify-center rounded-md p-6"
+        asChild
+      >
+        <a
+          href={`/api/auth/google?callBackUrl=${callBackUrl}`}
+          className="flex items-center gap-3 text-sm"
         >
-          <a
-            href={`/api/auth/google?callBackUrl=${callBackUrl}`}
-            className="flex items-center gap-3 text-sm"
-          >
-            <BsGoogle />
-            เข้าสู่ระบบด้วย Google
-          </a>
-        </Button>
-      </CardContent>
-    </div>
+          <BsGoogle />
+          เข้าสู่ระบบด้วย Google
+        </a>
+      </Button>
+    </CardContent>
   );
 };
 

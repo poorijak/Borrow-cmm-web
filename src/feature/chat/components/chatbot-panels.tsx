@@ -7,13 +7,18 @@ import {
 } from "@/components/ui/resizable";
 import { useChatbot } from "@/provider/chatbot-provider";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { Icon } from "@iconify/react";
 import React, { useEffect, useRef, useState } from "react";
 import type { ImperativePanelHandle } from "react-resizable-panels";
 import ChatbotSidebar from "./chatbot-sidebar";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { usePathname } from "next/navigation";
 
 export interface ChatbotPanelsProps {
   children: React.ReactNode;
@@ -21,7 +26,26 @@ export interface ChatbotPanelsProps {
   userName: string;
 }
 
-const ChatbotPanels = ({ userId, userName, children }: ChatbotPanelsProps) => {
+const ChatbotPanels = (props: ChatbotPanelsProps) => {
+  const pathname = usePathname();
+  const hideChatbot = ["/bag", "/checkout", "/approve"].some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`),
+  );
+  if (hideChatbot) {
+    return (
+      <div className="h-svh w-full min-w-0 overflow-y-auto">
+        {props.children}
+      </div>
+    );
+  }
+  return <ChatbotPanelsContent {...props} />;
+};
+
+const ChatbotPanelsContent = ({
+  userId,
+  userName,
+  children,
+}: ChatbotPanelsProps) => {
   const { open, setOpen } = useChatbot();
   const panel = useRef<ImperativePanelHandle>(null);
   const [dragging, setDragging] = useState(false);

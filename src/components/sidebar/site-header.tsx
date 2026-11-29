@@ -37,7 +37,6 @@ const SiteHeader = ({ user, type = "Student" }: SiteHeaderProps) => {
 
   const isMobile = useIsMobile();
 
-  const { open, toggle } = useChatbot();
 
   return (
     <header

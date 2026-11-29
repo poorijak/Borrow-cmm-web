@@ -46,9 +46,24 @@ const EquipmentCard = ({
             />
           </div>
         </div>
-        <h1 className="text-base font-bold md:text-xl">{title}</h1>
-        <div className="flex flex-col gap-2 mt-auto">
-          <Separator />
+        <div className="flex flex-col gap-2.5 mb-2.5">
+          <h1 className="text-base font-bold md:text-xl">{title}</h1>
+          <div className="flex flex-wrap gap-1.5">
+            <Badge
+              variant="secondary"
+              className="max-w-full break-words whitespace-normal"
+            >
+              {equipment.category.title}
+            </Badge>
+            <Badge
+              variant="outline"
+              className="max-w-full break-words whitespace-normal"
+            >
+              {equipment.subCategory.title}
+            </Badge>
+          </div>
+        </div>
+        <div className="mt-auto flex flex-col gap-2">
           <Button
             type="button"
             className="mt-auto w-full rounded-sm"

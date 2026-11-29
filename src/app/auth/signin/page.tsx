@@ -5,7 +5,7 @@ import React, { Suspense } from "react";
 
 const page = () => {
   return (
-    <div>
+    <div className="w-full md:w-fit p-3">
       <AuthHeader>
         <Suspense fallback={<div>กำลังโหลด...</div>}>
           <AuthProvider />
