@@ -159,3 +159,38 @@
 .animate-ring-shrink {
   animation: ring-shrink 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+@keyframes chatbot-look-around {
+  0%,
+  12%,
+  88%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20%,
+  30% {
+    transform: translate(-2px, 0);
+  }
+  40%,
+  50% {
+    transform: translate(2px, 0);
+  }
+  60%,
+  68% {
+    transform: translate(0, -1.5px);
+  }
+  76%,
+  82% {
+    transform: translate(0, 1.5px);
+  }
+}
+
+.chatbot-eyes {
+  animation: chatbot-look-around 8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chatbot-eyes {
+    animation: none;
+  }
+}

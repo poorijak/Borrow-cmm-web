@@ -124,7 +124,7 @@ export default function LaboratoryAvailabilitySheet({
         </div>
       )}
       {!isPending && !isError && (
-        <>
+        <div className="flex flex-col gap-2.5">
           <Calendar
             locale={th}
             month={calendarMonth}
@@ -229,7 +229,7 @@ export default function LaboratoryAvailabilitySheet({
           >
             {addToBag.isPending ? "กำลังเพิ่ม..." : "ใส่กระเป๋า"}
           </Button>
-        </>
+        </div>
       )}
     </div>
   );

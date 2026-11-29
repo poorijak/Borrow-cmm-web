@@ -131,7 +131,7 @@ export default function EquipmentAvailabilitySheet({
         </div>
       )}
       {!isPending && !isError && (
-        <>
+        <div className="flex flex-col gap-2.5">
           <Calendar
             locale={th}
             month={calendarMonth}
@@ -189,7 +189,7 @@ export default function EquipmentAvailabilitySheet({
           >
             {addToBag.isPending ? "กำลังเพิ่ม..." : "ใส่กระเป๋า"}
           </Button>
-        </>
+        </div>
       )}
     </div>
   );

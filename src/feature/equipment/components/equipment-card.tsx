@@ -29,7 +29,7 @@ const EquipmentCard = ({
   };
   return (
     <Card className="relative flex h-full flex-col justify-between rounded-lg py-3 shadow-none md:py-6">
-      <Badge className="absolute top-3 right-3 z-10 rounded-sm px-3 py-1">
+      <Badge className="absolute top-3 right-3 z-10 rounded-full px-3 py-1">
         <label className="flex items-center gap-2 text-xs text-white">
           {availableQty}/{totalStock}
         </label>
@@ -46,8 +46,7 @@ const EquipmentCard = ({
             />
           </div>
         </div>
-        <div className="flex flex-col gap-2.5 mb-2.5">
-          <h1 className="text-base font-bold md:text-xl">{title}</h1>
+        <div className="mb-2.5 flex flex-col gap-2.5">
           <div className="flex flex-wrap gap-1.5">
             <Badge
               variant="secondary"
@@ -57,13 +56,15 @@ const EquipmentCard = ({
             </Badge>
             <Badge
               variant="outline"
-              className="max-w-full break-words whitespace-normal"
+              className="line-clamp-1 max-w-full truncate break-words whitespace-normal"
             >
               {equipment.subCategory.title}
             </Badge>
           </div>
         </div>
-        <div className="mt-auto flex flex-col gap-2">
+        <h1 className="text-base font-bold md:text-xl">{title}</h1>
+        <div className="mt-auto flex flex-col gap-2.5">
+          <Separator />
           <Button
             type="button"
             className="mt-auto w-full rounded-sm"
