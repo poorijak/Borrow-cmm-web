@@ -1,8 +1,8 @@
 "use client";
 
-import { CategoryDetailResponse, EquipmentItem } from "../types";
+import { EquipmentItem } from "../types";
 import { cn } from "@/lib/utils";
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import EquipmentCard from "./equipment-card";
 import EquipmentAvailabilitySheet from "./equipment-availability-sheet";
 import { Icon } from "@iconify/react";
@@ -12,38 +12,79 @@ import { Separator } from "@/components/ui/separator";
 import { useDebounce } from "@/hooks/useDebounce";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { useEquipmentSocket } from "@/feature/admin/equipment/hooks/useEquipmentSocket";
+import {
+  useGetEquipmentInfinite,
+  useGetEquipmentCategories,
+  useGetEquipmentSubCategories,
+} from "../hooks/useEquipment";
 
 interface EquipmentContentProps {
-  data: CategoryDetailResponse | undefined;
-  isLoading?: boolean;
-  userId: string;
+  initialMainCateId?: string;
 }
 
-const EquipmentContent = ({
-  data,
-  isLoading,
-  userId,
-}: EquipmentContentProps) => {
-  const isDataLoading = isLoading ?? !data;
+const EquipmentContent = ({ initialMainCateId }: EquipmentContentProps) => {
+  useEquipmentSocket();
   const [availabilityOpen, setAvailabilityOpen] = useState(false);
   const [selectedEquipment, setSelectedEquipment] = useState<
     (EquipmentItem & { month: string }) | null
   >(null);
 
-  const subCate = useMemo(
-    () => data?.category?.equipmentSubCategories ?? [],
-    [data?.category?.equipmentSubCategories],
-  );
-
   const sp = useSearchParams();
   const router = useRouter();
   const pathName = usePathname();
 
-  const selectedSub = sp.get("category") || "all";
+  const mainCateId = sp.get("mainCateId") || initialMainCateId;
+  const selectedSub = sp.get("subCategoryId") || "all";
   const searchParam = sp.get("search") || "";
+  const equipmentQuery = useGetEquipmentInfinite(
+    mainCateId,
+    selectedSub === "all" ? undefined : selectedSub,
+    searchParam || undefined,
+  );
+  const categories = useGetEquipmentCategories();
+  const subCategories = useGetEquipmentSubCategories(mainCateId);
+  const isDataLoading = equipmentQuery.isPending;
+  const filteredEquipments =
+    equipmentQuery.data?.pages.flatMap((page) =>
+      page.data.map((equipment) => ({
+        ...equipment,
+        category: equipment.mainCategory,
+      })),
+    ) ?? [];
 
   const [localSearch, setLocalSearch] = useState(searchParam);
   const [debounceValue] = useDebounce({ value: localSearch, delay: 300 });
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+  const { hasNextPage, isFetching, isFetchNextPageError, fetchNextPage } =
+    equipmentQuery;
+
+  useEffect(() => {
+    const target = loadMoreRef.current;
+    if (!target || !hasNextPage || isFetching || isFetchNextPageError) return;
+    let requested = false;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !requested) {
+          requested = true;
+          observer.disconnect();
+          void fetchNextPage();
+        }
+      },
+      { rootMargin: "200px" },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [
+    hasNextPage,
+    isFetching,
+    isFetchNextPageError,
+    fetchNextPage,
+    mainCateId,
+    selectedSub,
+    searchParam,
+  ]);
 
   useEffect(() => {
     if (debounceValue === searchParam) return;
@@ -65,59 +106,43 @@ const EquipmentContent = ({
 
   const updateParams = (key: string, value: string | undefined) => {
     const newParams = new URLSearchParams(sp.toString());
+    if (key === "mainCateId") newParams.delete("subCategoryId");
     if (value) {
       newParams.set(key, value);
     } else {
       newParams.delete(key);
     }
-    router.push(`${pathName}?${newParams.toString()}`, { scroll: false });
+    router.push(
+      `${key === "mainCateId" ? "/equipment" : pathName}?${newParams.toString()}`,
+      { scroll: false },
+    );
   };
-
-  const filteredEquipments = useMemo(() => {
-    const category = data?.category;
-    if (!category) return [];
-    let equipments: EquipmentItem[] = subCate
-      .filter((sub) => selectedSub === "all" || sub.id === selectedSub)
-      .flatMap((sub) =>
-        sub.equipment.map((equipment) => ({
-          ...equipment,
-          subCategory: { id: sub.id, title: sub.title },
-          category: { id: category.id, title: category.title },
-        })),
-      );
-
-    if (searchParam) {
-      equipments = equipments.filter((e) =>
-        e.title.toLowerCase().includes(searchParam.toLowerCase()),
-      );
-    }
-
-    return equipments;
-  }, [data?.category, subCate, selectedSub, searchParam]);
 
   return (
     <div className="flex w-full flex-col space-y-5">
       <div className="flex w-full min-w-0 flex-col items-start justify-between gap-4 md:flex-row md:items-center">
         <div className="flex w-full max-w-full min-w-0 flex-1 scrollbar-none items-center gap-2 overflow-x-auto px-1 pb-2 md:pb-0">
-          {[{ id: "all", title: "ทั้งหมด" }, ...subCate].map((cate) => (
-            <button
-              key={cate.id}
-              onClick={() =>
-                updateParams(
-                  "category",
-                  cate.id === "all" ? undefined : cate.id,
-                )
-              }
-              className={cn(
-                "w-auto shrink-0 rounded-full px-4 py-1 text-sm whitespace-nowrap",
-                selectedSub === cate.id
-                  ? "bg-primary text-white"
-                  : "text-muted-foreground bg-white",
-              )}
-            >
-              {cate.title}
-            </button>
-          ))}
+          {[{ id: "all", title: "ทั้งหมด" }, ...(categories.data ?? [])].map(
+            (cate) => (
+              <button
+                key={cate.id}
+                onClick={() =>
+                  updateParams(
+                    "mainCateId",
+                    cate.id === "all" ? undefined : cate.id,
+                  )
+                }
+                className={cn(
+                  "w-auto shrink-0 rounded-full px-4 py-1 text-sm whitespace-nowrap",
+                  (mainCateId ?? "all") === cate.id
+                    ? "bg-primary text-white"
+                    : "text-muted-foreground bg-white",
+                )}
+              >
+                {cate.title}
+              </button>
+            ),
+          )}
         </div>
 
         {/* Search */}
@@ -138,6 +163,60 @@ const EquipmentContent = ({
         </div>
       </div>
 
+      {mainCateId && (
+        <div className="flex flex-wrap gap-2">
+          {subCategories.isError ? (
+            <Button
+              variant="outline"
+              onClick={() => void subCategories.refetch()}
+            >
+              โหลดหมวดย่อยใหม่
+            </Button>
+          ) : subCategories.isPending ? (
+            <Skeleton className="h-8 w-48" />
+          ) : (
+            [
+              { id: "all", title: "ทั้งหมด" },
+              ...(subCategories.data ?? []),
+            ].map((sub) => (
+              <button
+                key={sub.id}
+                type="button"
+                aria-pressed={selectedSub === sub.id}
+                className={cn(
+                  "w-auto shrink-0 rounded-full px-4 py-1 text-sm whitespace-nowrap",
+                  selectedSub === sub.id
+                    ? "bg-primary text-white"
+                    : "text-muted-foreground bg-white",
+                )}
+                onClick={() =>
+                  updateParams(
+                    "subCategoryId",
+                    sub.id === "all" ? undefined : sub.id,
+                  )
+                }
+              >
+                {sub.title}
+              </button>
+            ))
+          )}
+        </div>
+      )}
+      {categories.isError && (
+        <Button variant="outline" onClick={() => void categories.refetch()}>
+          โหลดหมวดหลักใหม่
+        </Button>
+      )}
+      {equipmentQuery.isError && (
+        <div role="alert">
+          <Button
+            variant="outline"
+            onClick={() => void equipmentQuery.refetch()}
+          >
+            โหลดอุปกรณ์ไม่สำเร็จ ลองอีกครั้ง
+          </Button>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {isDataLoading
           ? Array.from({ length: 8 }).map((_, index) => (
@@ -170,11 +249,28 @@ const EquipmentContent = ({
             ))}
       </div>
 
-      {!isDataLoading && filteredEquipments.length === 0 && (
-        <div className="text-muted-foreground py-20 text-center">
-          ไม่พบอุปกรณ์ที่ค้นหา
-        </div>
+      <div ref={loadMoreRef} className="h-px" aria-hidden="true" />
+      {equipmentQuery.isFetchingNextPage && (
+        <p role="status" className="text-muted-foreground text-center text-sm">
+          กำลังโหลด...
+        </p>
       )}
+      {equipmentQuery.isFetchNextPageError && (
+        <Button
+          variant="outline"
+          disabled={equipmentQuery.isFetching}
+          onClick={() => void equipmentQuery.fetchNextPage()}
+        >
+          โหลดไม่สำเร็จ ลองอีกครั้ง
+        </Button>
+      )}
+      {!isDataLoading &&
+        !equipmentQuery.isError &&
+        filteredEquipments.length === 0 && (
+          <div className="text-muted-foreground py-20 text-center">
+            ไม่พบอุปกรณ์ที่ค้นหา
+          </div>
+        )}
       {selectedEquipment && (
         <EquipmentAvailabilitySheet
           key={`${selectedEquipment.id}-${selectedEquipment.month}`}

@@ -43,7 +43,7 @@ const CategorySelector = () => {
       {categories.map((category) => (
         <Link
           key={category.id}
-          href={`/equipment/${category.id}`}
+          href={`/equipment?mainCateId=${category.id}`}
           className="group"
         >
           <div className="border-border relative h-40 overflow-hidden rounded-md border bg-[url('/images/auth/auth-bg-2.webp')] bg-cover bg-bottom transition-colors duration-300">

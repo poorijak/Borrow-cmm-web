@@ -28,7 +28,7 @@ const EquipmentCard = ({
     onOpenAvailability({ ...equipment, month: `${year}-${month}` });
   };
   return (
-    <Card className="relative flex h-full flex-col justify-between rounded-lg py-3 md:py-6">
+    <Card className="relative flex h-full  flex-col justify-between rounded-lg py-3 md:py-6">
       <Badge className="absolute top-3 right-3 z-10 rounded-full px-3 py-1">
         <label className="flex items-center gap-2 text-xs text-white">
           {availableQty}/{totalStock}
@@ -63,8 +63,6 @@ const EquipmentCard = ({
           </div>
           <h1 className="text-base font-bold md:text-xl">{title}</h1>
         </div>
-        <div className="flex flex-col gap-2.5">
-          {/* <Separator /> */}
           <Button
             type="button"
             className="mt-auto w-full rounded-sm"
@@ -72,7 +70,6 @@ const EquipmentCard = ({
           >
             เลือก
           </Button>
-        </div>
       </CardContent>
     </Card>
   );

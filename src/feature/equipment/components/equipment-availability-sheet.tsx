@@ -147,6 +147,7 @@ export default function EquipmentAvailabilitySheet({
                   isAfter(day, addDays(date.from, 2))
                 : isAfter(day, addDays(today, 3)))
             }
+            showOutsideDays={false}
             numberOfMonths={1}
             captionLayout="dropdown"
             formatters={{
