@@ -209,7 +209,7 @@ const BorrowRequestInfo = ({
               <TabsList className="relative z-10 flex h-12 w-fit justify-start rounded-none bg-transparent p-0">
                 {tabs.map((tab) => {
                   const content = (
-                    <span className="flex items-center gap-2">
+                    <span className="flex items-center gap-2 bg-white">
                       {tab.name}
                       <span className="hidden md:inline-flex">
                         <StatusBadge status={tab.status} />
@@ -222,7 +222,7 @@ const BorrowRequestInfo = ({
                       <TabsTrigger
                         key={tab.value}
                         value={tab.value}
-                        className="data-[state=active]:border-b-primary data-[state=active]:text-primary relative flex-none rounded-none border-b-2 border-transparent bg-transparent px-5 py-3 text-sm font-medium text-slate-500 shadow-none transition-none data-[state=active]:shadow-none"
+                        className="data-[state=active]:border-b-primary data-[state=active]:text-primary relative flex-none rounded-none border-b-2 border-transparent bg-white px-5 py-3 text-sm font-medium text-slate-500 shadow-none transition-none data-[state=active]:bg-white dark:data-[state=active]:bg-white data-[state=active]:shadow-none"
                         asChild
                       >
                         <Link href={tab.href}>{content}</Link>
@@ -234,7 +234,7 @@ const BorrowRequestInfo = ({
                     <TabsTrigger
                       key={tab.value}
                       value={tab.value}
-                      className="data-[state=active]:border-b-primary data-[state=active]:text-primary relative flex-none rounded-none border-b-2 border-transparent bg-transparent px-5 py-3 text-sm font-medium text-slate-500 shadow-none transition-none data-[state=active]:shadow-none"
+                      className="data-[state=active]:border-b-primary data-[state=active]:text-primary relative flex-none rounded-none border-b-2 border-transparent bg-white px-5 py-3 text-sm font-medium text-slate-500 shadow-none transition-none data-[state=active]:bg-white dark:data-[state=active]:bg-white data-[state=active]:shadow-none"
                     >
                       {content}
                     </TabsTrigger>

@@ -4,13 +4,12 @@ import { EquipmentItem } from "../types";
 import { cn } from "@/lib/utils";
 import React, { useState, useEffect, useRef } from "react";
 import EquipmentCard from "./equipment-card";
+import EquipmentCardSkeleton from "./equipment-card-skeleton";
 import EquipmentAvailabilitySheet from "./equipment-availability-sheet";
 import { Icon } from "@iconify/react";
 import { Input } from "@/components/ui/input";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
-import { Separator } from "@/components/ui/separator";
 import { useDebounce } from "@/hooks/useDebounce";
-import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { useEquipmentSocket } from "@/feature/admin/equipment/hooks/useEquipmentSocket";
@@ -121,7 +120,7 @@ const EquipmentContent = ({ initialMainCateId }: EquipmentContentProps) => {
   return (
     <div className="flex w-full flex-col space-y-5">
       <div className="flex w-full min-w-0 flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-        <div className="flex w-full max-w-full min-w-0 flex-1 scrollbar-none items-center gap-2 overflow-x-auto px-1 pb-2 md:pb-0">
+        <div className="flex w-full max-w-full min-w-0 flex-1 items-center gap-2 overflow-x-auto px-1 pb-2 md:pb-0">
           {[{ id: "all", title: "ทั้งหมด" }, ...(categories.data ?? [])].map(
             (cate) => (
               <button
@@ -136,7 +135,7 @@ const EquipmentContent = ({ initialMainCateId }: EquipmentContentProps) => {
                   "w-auto shrink-0 rounded-full px-4 py-1 text-sm whitespace-nowrap",
                   (mainCateId ?? "all") === cate.id
                     ? "bg-primary text-white"
-                    : "text-muted-foreground bg-white",
+                    : "text-muted-foreground",
                 )}
               >
                 {cate.title}
@@ -164,7 +163,7 @@ const EquipmentContent = ({ initialMainCateId }: EquipmentContentProps) => {
       </div>
 
       {mainCateId && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex w-full max-w-full gap-2 overflow-x-scroll">
           {subCategories.isError ? (
             <Button
               variant="outline"
@@ -173,7 +172,19 @@ const EquipmentContent = ({ initialMainCateId }: EquipmentContentProps) => {
               โหลดหมวดย่อยใหม่
             </Button>
           ) : subCategories.isPending ? (
-            <Skeleton className="h-8 w-48" />
+            <div
+              className="flex gap-2"
+              role="status"
+              aria-label="กำลังโหลดหมวดย่อย"
+            >
+              {Array.from({ length: 5 }, (_, index) => (
+                <Skeleton
+                  key={index}
+                  aria-hidden="true"
+                  className="h-7 w-24 shrink-0 rounded-full motion-reduce:animate-none"
+                />
+              ))}
+            </div>
           ) : (
             [
               { id: "all", title: "ทั้งหมด" },
@@ -184,10 +195,10 @@ const EquipmentContent = ({ initialMainCateId }: EquipmentContentProps) => {
                 type="button"
                 aria-pressed={selectedSub === sub.id}
                 className={cn(
-                  "w-auto shrink-0 rounded-full px-4 py-1 text-sm whitespace-nowrap",
+                  "w-fit shrink-0 rounded-full px-4 py-1 text-sm",
                   selectedSub === sub.id
                     ? "bg-primary text-white"
-                    : "text-muted-foreground bg-white",
+                    : "text-muted-foreground",
                 )}
                 onClick={() =>
                   updateParams(
@@ -217,25 +228,10 @@ const EquipmentContent = ({ initialMainCateId }: EquipmentContentProps) => {
           </Button>
         </div>
       )}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {isDataLoading
           ? Array.from({ length: 8 }).map((_, index) => (
-              <Card
-                key={index}
-                className="relative flex h-full flex-col justify-between rounded-lg py-3 md:py-6"
-              >
-                <Skeleton className="-mt-3 h-45 min-w-full rounded-t-md rounded-b-none md:-mt-6 md:h-[300px]" />
-                <CardContent className="flex flex-1 flex-col gap-3 px-3 pt-1 md:px-6">
-                  <Skeleton className="h-5 w-3/4 md:h-6" />
-                  <Skeleton className="h-3 w-1/2 md:h-4" />
-
-                  <div className="mt-auto pt-3">
-                    <Separator />
-                  </div>
-
-                  <Skeleton className="h-9 w-full rounded-sm" />
-                </CardContent>
-              </Card>
+              <EquipmentCardSkeleton key={index} />
             ))
           : filteredEquipments.map((e) => (
               <EquipmentCard
@@ -251,9 +247,15 @@ const EquipmentContent = ({ initialMainCateId }: EquipmentContentProps) => {
 
       <div ref={loadMoreRef} className="h-px" aria-hidden="true" />
       {equipmentQuery.isFetchingNextPage && (
-        <p role="status" className="text-muted-foreground text-center text-sm">
-          กำลังโหลด...
-        </p>
+        <div
+          className="grid grid-cols-2 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          role="status"
+          aria-label="กำลังโหลดอุปกรณ์เพิ่มเติม"
+        >
+          {Array.from({ length: 8 }, (_, index) => (
+            <EquipmentCardSkeleton key={index} />
+          ))}
+        </div>
       )}
       {equipmentQuery.isFetchNextPageError && (
         <Button

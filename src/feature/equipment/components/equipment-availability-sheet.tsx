@@ -155,7 +155,7 @@ export default function EquipmentAvailabilitySheet({
                 return format(date, "LLLL", { locale: th });
               },
             }}
-            className="w-full"
+            className="relative w-full p-0 text-center"
             components={{
               DayButton: ({ children, modifiers, day, ...props }) => {
                 const date = format(day.date, "yyyy-MM-dd");
@@ -164,7 +164,12 @@ export default function EquipmentAvailabilitySheet({
                 );
 
                 return (
-                  <CalendarDayButton day={day} modifiers={modifiers} {...props}>
+                  <CalendarDayButton
+                    className="aspect-auto min-h-12"
+                    day={day}
+                    modifiers={modifiers}
+                    {...props}
+                  >
                     {children}
                     {!modifiers.outside && availability && (
                       <span
@@ -199,6 +204,14 @@ export default function EquipmentAvailabilitySheet({
   const Title = isMobile ? DrawerTitle : SheetTitle;
   const header = (
     <>
+      <div className="relative h-[300px] w-full shrink-0">
+        <CustomImage
+          src={getPublicUrl(equipment.mainImage)}
+          alt={equipment.title}
+          fill
+          className="rounded-md bg-[#D9D9D9]/20 object-contain p-4"
+        />
+      </div>
       <div className="flex flex-col gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
           {equipment.category && <Badge>{equipment.category.title}</Badge>}
@@ -208,14 +221,6 @@ export default function EquipmentAvailabilitySheet({
         </div>
         <Title className="text-2xl font-semibold">{equipment.title}</Title>
       </div>
-      <div className="relative h-[300px] w-full shrink-0">
-        <CustomImage
-          src={getPublicUrl(equipment.mainImage)}
-          alt={equipment.title}
-          fill
-          className="rounded-md bg-[#D9D9D9]/20 object-contain p-4"
-        />
-      </div>
     </>
   );
 
@@ -224,7 +229,7 @@ export default function EquipmentAvailabilitySheet({
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent>
           <div className="min-h-0 overflow-y-auto">
-            <div className="flex flex-col gap-5 p-4">
+            <div className="flex flex-col gap-5 px-4 pt-4 pb-2.5">
               {header}
               <DrawerDescription className="sr-only">
                 {description}

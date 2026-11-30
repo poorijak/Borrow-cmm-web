@@ -12,8 +12,8 @@ const EquipmentSection = () => {
       <div className="flex justify-between">
         <h1 className="w-60 text-2xl font-bold">บริการสำหรับนักศึกษา</h1>
       </div>
-      <div className="flex flex-col justify-center gap-12 pt-8 md:flex-row md:gap-4">
-        <div className="group relative h-48 w-full shrink-0 cursor-pointer rounded-[20px] border bg-linear-to-b from-[#0065F4] to-[#004EBC] shadow-sm md:w-[480px]">
+      <div className="flex flex-col items-center justify-center gap-12 px-0 md:px-10 pt-8 md:flex-row md:items-stretch md:gap-4">
+        <div className="group relative h-48 w-full max-w-[480px] min-w-0 cursor-pointer rounded-[20px] border bg-linear-to-b from-[#0065F4] to-[#004EBC] shadow-sm md:flex-1">
           <div className="pointer-events-none absolute -top-20 bottom-10 left-1/2 size-70 -translate-x-1/2">
             <Image
               showLoadingEffect
@@ -40,7 +40,7 @@ const EquipmentSection = () => {
             </h2>
           </Link>
         </div>
-        <div className="group relative h-48 w-full shrink-0 cursor-pointer rounded-[20px] border bg-linear-to-b from-[#0065F4] to-[#004EBC] shadow-sm md:w-[480px]">
+        <div className="group relative h-48 w-full max-w-[480px] min-w-0 cursor-pointer rounded-[20px] border bg-linear-to-b from-[#0065F4] to-[#004EBC] shadow-sm md:flex-1">
           <div className="pointer-events-none absolute -top-10 bottom-10 left-1/2 size-55 -translate-x-1/2">
             <Image
               loading="lazy"
@@ -68,7 +68,7 @@ const EquipmentSection = () => {
             </div>
           </Link>
         </div>
-        <div className="group relative aspect-square h-48 w-full shrink-0 cursor-pointer overflow-hidden rounded-lg border bg-white shadow-sm md:w-[480px]">
+        <div className="group relative h-48 w-full max-w-[480px] min-w-0 cursor-pointer overflow-hidden rounded-lg border bg-white shadow-sm md:flex-1">
           <Link href="/laboratory">
             <div className="absolute inset-0 z-0 bg-[url('/images/cmm/Lab_borrow.webp')] bg-cover bg-center transition-transform duration-500 group-hover:scale-110" />
 

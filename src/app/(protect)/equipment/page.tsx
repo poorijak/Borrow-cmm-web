@@ -13,7 +13,7 @@ const page = () => {
     <div className="space-y-5">
       <BreadcrumLink items={breadcrumb} page="อุปกรณ์ทั้งหมด" />
       <h1 className="text-3xl font-bold">อุปกรณ์ทั้งหมด</h1>
-      <Suspense fallback={<p role="status">กำลังโหลดอุปกรณ์...</p>}>
+      <Suspense fallback={null}>
         <EquipmentContent />
       </Suspense>
     </div>

@@ -7,7 +7,7 @@ const page = () => {
   return (
     <div className="w-full md:w-fit p-3">
       <AuthHeader>
-        <Suspense fallback={<div>กำลังโหลด...</div>}>
+        <Suspense fallback={null}>
           <AuthProvider />
         </Suspense>
         <AuthFooter />

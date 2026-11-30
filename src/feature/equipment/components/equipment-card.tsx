@@ -28,25 +28,24 @@ const EquipmentCard = ({
     onOpenAvailability({ ...equipment, month: `${year}-${month}` });
   };
   return (
-    <Card className="relative flex h-full  flex-col justify-between rounded-lg py-3 md:py-6">
+    <Card className="relative flex h-full flex-col justify-between rounded-lg">
       <Badge className="absolute top-3 right-3 z-10 rounded-full px-3 py-1">
         <label className="flex items-center gap-2 text-xs text-white">
           {availableQty}/{totalStock}
         </label>
       </Badge>
-      <CardContent className="flex flex-1 flex-col gap-[12px] px-3 pt-1 md:px-6">
+      <CardContent className="flex flex-1 flex-col gap-[24px] px-3 pt-1 md:px-6">
         <div className="flex w-full items-center justify-center rounded-md p-5 md:mb-3">
-          <div className="relative aspect-square size-36 md:size-40">
+          <div className="relative aspect-square size-36 md:size-50">
             <Image
               src={getPublicUrl(mainImage)}
               fill
               alt="Preview Equipment"
               className="object-contain"
-              sizes="(max-width: 768px) 60vw, (max-width: 1024px) 25vw, 20vw"
             />
           </div>
         </div>
-        <div className="mb-2.5 flex flex-col gap-2">
+        <div className="flex flex-col gap-2">
           <div className="flex flex-wrap gap-1.5">
             <Badge
               variant="secondary"
@@ -61,15 +60,15 @@ const EquipmentCard = ({
               {equipment.subCategory.title}
             </Badge>
           </div>
-          <h1 className="text-base font-bold md:text-xl">{title}</h1>
+          <h1 className="truncate text-base font-bold md:text-xl">{title}</h1>
         </div>
-          <Button
-            type="button"
-            className="mt-auto w-full rounded-sm"
-            onClick={handleOpenAvailability}
-          >
-            เลือก
-          </Button>
+        <Button
+          type="button"
+          className="mt-auto w-full rounded-sm"
+          onClick={handleOpenAvailability}
+        >
+          เลือก
+        </Button>
       </CardContent>
     </Card>
   );

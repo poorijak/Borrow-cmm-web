@@ -150,6 +150,9 @@ export default function LaboratoryAvailabilitySheet({
               },
             }}
             className="w-full"
+            classNames={{
+              day: "relative w-full p-0 text-center",
+            }}
             components={{
               DayButton: ({ children, modifiers, day, ...props }) => {
                 const date = format(day.date, "yyyy-MM-dd");
@@ -158,7 +161,12 @@ export default function LaboratoryAvailabilitySheet({
                 );
 
                 return (
-                  <CalendarDayButton day={day} modifiers={modifiers} {...props}>
+                  <CalendarDayButton
+                    {...props}
+                    day={day}
+                    modifiers={modifiers}
+                    className={cn(props.className, "aspect-auto min-h-12")}
+                  >
                     {children}
                     {!modifiers.outside && availability && (
                       <span

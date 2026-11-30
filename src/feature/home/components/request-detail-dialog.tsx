@@ -68,7 +68,7 @@ export default function RequestDetailDialog({
   }
   return (
     <Drawer open={!!requestId} onOpenChange={onOpenChange}>
-      <DrawerContent>
+      <DrawerContent className="bg-white">
         <div className="flex items-center justify-between gap-4 px-5 pb-3">
           <DrawerTitle className="font-semibold">รายละเอียดคำขอ</DrawerTitle>
           <DrawerClose asChild>

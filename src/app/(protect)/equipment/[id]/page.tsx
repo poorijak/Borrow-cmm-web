@@ -11,7 +11,7 @@ const page = async ({ params }: equipmentPageProps) => {
   const user = await getUser();
 
   return (
-    <Suspense>
+    <Suspense fallback={null}>
       <EquipmentWrapper id={id} user={user} />
     </Suspense>
   );
