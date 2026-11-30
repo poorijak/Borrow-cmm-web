@@ -259,13 +259,6 @@ export default function LaboratoryAvailabilitySheet({
             {header}
             {content}
           </div>
-          <div className="shrink-0 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
-            <DrawerClose asChild>
-              <Button variant="outline" className="w-full">
-                ปิด
-              </Button>
-            </DrawerClose>
-          </div>
         </DrawerContent>
       </Drawer>
     );

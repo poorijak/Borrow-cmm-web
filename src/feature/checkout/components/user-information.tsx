@@ -34,7 +34,6 @@ const UserInformation = () => {
 
   const isInitializedRef = useRef(false);
 
-  // Auto-fill on initial load when data is available
   useEffect(() => {
     if (data && !isInitializedRef.current) {
       const currentFullName = getValues("step1.fullName");

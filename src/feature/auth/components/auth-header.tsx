@@ -11,7 +11,7 @@ const AuthHeader = ({ children }: AuthHeaderType) => {
     <div>
       <Card className="min-w-full shadow-none md:min-w-lg">
         <CardHeader className="w-full">
-          <div className="flex flex-col gap-3 text-center">
+          <div className="flex flex-col gap-2 text-center">
             <div className="relative size-14 w-full">
               <Image
                 src="/images/cmm/CMM_Logo_main.webp"

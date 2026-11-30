@@ -169,7 +169,7 @@ const StepperForm = () => {
           </Button>
         </div>
       ) : (
-        <div className="flex h-full flex-col justify-between gap-10">
+        <div className="flex h-full flex-col justify-between gap-[24px]">
           <div className="space-y-5">
             <Stepper
               steps={steps}

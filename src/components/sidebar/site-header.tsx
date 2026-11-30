@@ -41,7 +41,7 @@ const SiteHeader = ({ user, type = "Student" }: SiteHeaderProps) => {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 w-full border-b bg-white",
+        "sticky top-0 z-50 w-full border-b bg-background",
         type === "Admin" && "md:border-none",
       )}
     >

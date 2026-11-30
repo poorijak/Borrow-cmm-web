@@ -48,7 +48,7 @@
   --color-kumo-brand: oklch(0.5772 0.2324 260);
   --color-kumo-danger: oklch(0.577 0.245 27.325);
   --radius: 0.65rem;
-  --background: hsl(0 0% 100%);
+  --background: #fbfbfb;
   --foreground: var(--black);
   --card: hsl(0 0% 100%);
   --card-foreground: hsl(222.2 84% 4.9%);

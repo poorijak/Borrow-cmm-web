@@ -187,6 +187,7 @@ const OrderTable = ({ page, status }: OrderTableProps) => {
 
       <DataTable>
         <DataTableContent
+          className="[&_tbody_tr]:bg-white"
           data={data?.data ?? []}
           columns={columns}
           isLoading={isLoading}
