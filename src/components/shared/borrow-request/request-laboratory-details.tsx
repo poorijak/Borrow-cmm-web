@@ -154,7 +154,12 @@ const RequestLaboratoryDetails = ({
                       })}
                     </p>
                     <p className="flex items-center gap-2">
-                      {item.slot === "afternoon" ? (
+                      {item.slot === "full_day" ? (
+                        <CalendarIcon
+                          size={15}
+                          className="text-muted-foreground shrink-0"
+                        />
+                      ) : item.slot === "afternoon" ? (
                         <Sunset
                           size={15}
                           className="text-muted-foreground shrink-0"
@@ -165,7 +170,11 @@ const RequestLaboratoryDetails = ({
                           className="text-muted-foreground shrink-0"
                         />
                       )}
-                      {item.slot === "afternoon" ? "ช่วงบ่าย" : "ช่วงเช้า"}
+                      {item.slot === "full_day"
+                        ? "ทั้งวัน"
+                        : item.slot === "afternoon"
+                          ? "ช่วงบ่าย"
+                          : "ช่วงเช้า"}
                     </p>
                   </div>
                 </div>

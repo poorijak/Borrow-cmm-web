@@ -249,7 +249,12 @@ const BagItemCard = ({
           </p>
           {labItem && (
             <div>
-              {labItem?.slot === "afternoon" ? (
+              {labItem.slot === "full_day" ? (
+                <div className="flex items-center gap-2">
+                  <Calendar size={15} className="text-muted-foreground" />
+                  <span>ทั้งวัน</span>
+                </div>
+              ) : labItem.slot === "afternoon" ? (
                 <div className="flex items-center gap-2">
                   <Sunset size={15} className="text-muted-foreground" />
                   <span>ช่วงบ่าย</span>

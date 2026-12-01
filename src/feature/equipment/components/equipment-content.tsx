@@ -1,7 +1,7 @@
 "use client";
 
 import { EquipmentItem } from "../types";
-import { cn } from "@/lib/utils";
+import FilterInput from "@/components/shared/filter-input";
 import React, { useState, useEffect, useRef } from "react";
 import EquipmentCard from "./equipment-card";
 import EquipmentCardSkeleton from "./equipment-card-skeleton";
@@ -120,107 +120,94 @@ const EquipmentContent = ({ initialMainCateId }: EquipmentContentProps) => {
 
   return (
     <div className="flex w-full flex-col space-y-5">
-      <div className="flex w-full min-w-0 flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-        <div className="flex w-full max-w-full min-w-0 flex-1 items-center gap-2 overflow-x-auto px-1 pb-2 md:pb-0">
-          {[{ id: "all", title: "ทั้งหมด" }, ...(categories.data ?? [])].map(
-            (cate) => (
-              <button
-                key={cate.id}
-                onClick={() =>
+      <div className="bg-background sticky  pb-5 top-16 z-30 space-y-4 border-b py-3">
+        <div className="flex w-full min-w-0 flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+          <div className="flex w-full min-w-0 flex-col gap-3 md:flex-row">
+            {categories.isPending ? (
+              <Skeleton className="h-9 w-full" />
+            ) : (
+              <FilterInput
+                className="w-full justify-start md:w-fit"
+                title="หมวดหมู่หลัก"
+                type="radio"
+                seletedValue={[mainCateId ?? "all"]}
+                filterOptions={[
+                  { label: "ทั้งหมด", value: "all" },
+                  ...(categories.data ?? []).map((category) => ({
+                    label: category.title,
+                    value: category.id,
+                  })),
+                ]}
+                onFilterChange={(value) =>
                   updateParams(
                     "mainCateId",
-                    cate.id === "all" ? undefined : cate.id,
+                    value === "all" ? undefined : value,
                   )
                 }
-                className={cn(
-                  "w-auto shrink-0 rounded-full px-4 py-1 text-sm whitespace-nowrap",
-                  (mainCateId ?? "all") === cate.id
-                    ? "bg-primary text-white"
-                    : "text-muted-foreground",
-                )}
-              >
-                {cate.title}
-              </button>
-            ),
-          )}
-        </div>
+              />
+            )}
+            {mainCateId &&
+              (subCategories.isPending ? (
+                <Skeleton
+                  className="h-9 w-full"
+                  aria-label="กำลังโหลดหมวดย่อย"
+                />
+              ) : subCategories.isError ? (
+                <Button
+                  variant="outline"
+                  onClick={() => void subCategories.refetch()}
+                >
+                  โหลดหมวดย่อยใหม่
+                </Button>
+              ) : (
+                <div className="w-full md:w-fit">
+                  <FilterInput
+                    className="w-full justify-start md:w-fit"
+                    title="หมวดหมู่ย่อย"
+                    type="radio"
+                    seletedValue={[selectedSub]}
+                    filterOptions={[
+                      { label: "ทั้งหมด", value: "all" },
+                      ...(subCategories.data ?? []).map((sub) => ({
+                        label: sub.title,
+                        value: sub.id,
+                      })),
+                    ]}
+                    onFilterChange={(value) =>
+                      updateParams(
+                        "subCategoryId",
+                        value === "all" ? undefined : value,
+                      )
+                    }
+                  />
+                </div>
+              ))}
+          </div>
 
-        {/* Search */}
-        <div className="relative w-full shrink-0 md:w-72">
-          <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
-            <Icon
-              icon="lucide:search"
-              className="text-muted-foreground h-4 w-4"
+          {/* Search */}
+          <div className="relative w-full shrink-0 md:w-72">
+            <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
+              <Icon
+                icon="lucide:search"
+                className="text-muted-foreground h-4 w-4"
+              />
+            </div>
+            <Input
+              type="text"
+              placeholder="ค้นหาอุปกรณ์"
+              value={localSearch}
+              onChange={(e) => setLocalSearch(e.target.value)}
+              className="pl-9 placeholder:text-xs"
             />
           </div>
-          <Input
-            type="text"
-            placeholder="ค้นหาอุปกรณ์"
-            value={localSearch}
-            onChange={(e) => setLocalSearch(e.target.value)}
-            className="pl-9 placeholder:text-xs"
-          />
         </div>
+
+        {categories.isError && (
+          <Button variant="outline" onClick={() => void categories.refetch()}>
+            โหลดหมวดหลักใหม่
+          </Button>
+        )}
       </div>
-
-      {mainCateId && (
-        <div className="flex w-full max-w-full gap-2 overflow-x-scroll">
-          {subCategories.isError ? (
-            <Button
-              variant="outline"
-              onClick={() => void subCategories.refetch()}
-            >
-              โหลดหมวดย่อยใหม่
-            </Button>
-          ) : subCategories.isPending ? (
-            <div
-              className="flex gap-2"
-              role="status"
-              aria-label="กำลังโหลดหมวดย่อย"
-            >
-              {Array.from({ length: 5 }, (_, index) => (
-                <Skeleton
-                  key={index}
-                  aria-hidden="true"
-                  className="h-7 w-24 shrink-0 rounded-full motion-reduce:animate-none"
-                />
-              ))}
-            </div>
-          ) : (
-            [
-              { id: "all", title: "ทั้งหมด" },
-              ...(subCategories.data ?? []),
-            ].map((sub) => (
-              <button
-                key={sub.id}
-                type="button"
-                aria-pressed={selectedSub === sub.id}
-                className={cn(
-                  "w-fit shrink-0 rounded-full px-4 py-1 text-sm",
-                  selectedSub === sub.id
-                    ? "bg-primary text-white"
-                    : "text-muted-foreground",
-                )}
-                onClick={() =>
-                  updateParams(
-                    "subCategoryId",
-                    sub.id === "all" ? undefined : sub.id,
-                  )
-                }
-              >
-                {sub.title}
-              </button>
-            ))
-          )}
-        </div>
-      )}
-      {categories.isError && (
-        <Button variant="outline" onClick={() => void categories.refetch()}>
-          โหลดหมวดหลักใหม่
-        </Button>
-      )}
-
-      <Separator />
       {equipmentQuery.isError && (
         <div role="alert">
           <Button
@@ -231,7 +218,7 @@ const EquipmentContent = ({ initialMainCateId }: EquipmentContentProps) => {
           </Button>
         </div>
       )}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="relative z-0 mt-5 grid grid-cols-2 gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {isDataLoading
           ? Array.from({ length: 8 }).map((_, index) => (
               <EquipmentCardSkeleton key={index} />
@@ -251,7 +238,7 @@ const EquipmentContent = ({ initialMainCateId }: EquipmentContentProps) => {
       <div ref={loadMoreRef} className="h-px" aria-hidden="true" />
       {equipmentQuery.isFetchingNextPage && (
         <div
-          className="grid grid-cols-2 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          className="relative z-0 grid grid-cols-2 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
           role="status"
           aria-label="กำลังโหลดอุปกรณ์เพิ่มเติม"
         >

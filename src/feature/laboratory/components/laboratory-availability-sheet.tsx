@@ -2,26 +2,13 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerTitle,
-} from "@/components/ui/drawer";
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { useIsMobile } from "@/hooks/use-mobile";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useGetMonthlyLaboratoryAvailability } from "../hooks/useLaboratory";
 import CustomImage from "@/components/custom/image";
 import { getPublicUrl } from "@/lib/utils";
 import type { Laboratory } from "../types";
-import type { LaboratorySortType } from "@/common/types";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
@@ -52,7 +39,14 @@ export default function LaboratoryAvailabilitySheet({
   );
   const month = format(calendarMonth, "yyyy-MM");
   const [date, setDate] = useState<Date>();
-  const [slot, setSlot] = useState<LaboratorySortType>();
+  const [selectedSlot, setSelectedSlot] = useState<
+    "morning" | "afternoon" | "full_day"
+  >();
+  const slots: Array<"morning" | "afternoon"> = selectedSlot
+    ? selectedSlot === "full_day"
+      ? ["morning", "afternoon"]
+      : [selectedSlot]
+    : [];
   const addToBag = useAddToBag();
   const today = startOfToday();
   const selectedDayKey = date ? format(date, "yyyy-MM-dd") : undefined;
@@ -66,17 +60,22 @@ export default function LaboratoryAvailabilitySheet({
     date &&
     !isBefore(date, today) &&
     !isAfter(date, addDays(today, 7)) &&
-    slot &&
-    selectedDay?.availableSlots.includes(slot),
+    slots.length > 0 &&
+    slots.every((slot) => selectedDay?.availableSlots.includes(slot)),
   );
+
   const handleAddToBag = () => {
-    if (!validDate || !date || !slot || addToBag.isPending) return;
+    if (!validDate || !date || !slots.length || addToBag.isPending) return;
     addToBag.mutate(
-      { labId: laboratory.id, startDate: format(date, "yyyy-MM-dd"), slot },
+      {
+        labId: laboratory.id,
+        startDate: format(date, "yyyy-MM-dd"),
+        slots,
+      },
       {
         onSuccess: () => {
           setDate(undefined);
-          setSlot(undefined);
+          setSelectedSlot(undefined);
           onOpenChange(false);
         },
       },
@@ -133,7 +132,7 @@ export default function LaboratoryAvailabilitySheet({
             selected={date}
             onSelect={(date) => {
               setDate(date);
-              setSlot(undefined);
+              setSelectedSlot(undefined);
             }}
             disabled={(day) =>
               addToBag.isPending ||
@@ -217,28 +216,39 @@ export default function LaboratoryAvailabilitySheet({
               ตั้งแต่เวลา - ถึงเวลา <span className="text-destructive">*</span>
             </h1>
             <p className="text-muted-foreground text-xs">
-              ครึ่งเช้า 08:00 น. - 12:00 น. | ครึ่งบ่าย 13:00 น. - 16:30 น.{" "}
+              ทั้งวัน | ครึ่งเช้า 08:00 น. - 12:00 น. | ครึ่งบ่าย 13:00 น. -
+              16:30 น.
             </p>
             <div className="flex gap-2">
-              {(["morning", "afternoon"] as const).map((value) => (
+              {(["morning", "afternoon", "full_day"] as const).map((value) => (
                 <Button
                   key={value}
-                  variant={slot === value ? "default" : "outline"}
+                  variant={selectedSlot === value ? "default" : "outline"}
                   className="flex-1"
-                  aria-pressed={slot === value}
+                  aria-pressed={selectedSlot === value}
                   disabled={
                     addToBag.isPending ||
-                    !selectedDay?.availableSlots.includes(value)
+                    (value === "full_day"
+                      ? !selectedDay?.availableSlots.includes("morning") ||
+                        !selectedDay?.availableSlots.includes("afternoon")
+                      : !selectedDay?.availableSlots.includes(value))
                   }
-                  onClick={() => setSlot(value)}
+                  onClick={() =>
+                    setSelectedSlot(selectedSlot === value ? undefined : value)
+                  }
                 >
-                  {value === "morning" ? "ช่วงเช้า" : "ช่วงบ่าย"}
+                  {value === "morning"
+                    ? "ช่วงเช้า"
+                    : value === "afternoon"
+                      ? "ช่วงบ่าย"
+                      : "ทั้งวัน"}
                 </Button>
               ))}
             </div>
           </div>
+          <Separator className="my-2.5" />
           <Button
-            className="mt-5 w-full"
+            className="w-full"
             disabled={!validDate || addToBag.isPending}
             onClick={handleAddToBag}
           >

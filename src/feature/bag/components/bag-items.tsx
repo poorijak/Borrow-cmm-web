@@ -125,6 +125,7 @@ const BagItems = ({ userId, onOpenChange }: BagItemsProps) => {
       ) : (
         <div className="flex min-h-0 flex-1 flex-col gap-4">
           <TabsMenu
+            className="[&_[data-slot=tabs-trigger]]:bg-white [&_[data-slot=tabs-trigger][data-state=active]]:bg-white"
             stretch
             tabItems={tabItems}
             defaultValue={hasEquipment ? "equipment" : "lab"}

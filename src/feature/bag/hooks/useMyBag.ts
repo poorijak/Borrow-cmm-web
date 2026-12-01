@@ -55,6 +55,7 @@ export const useAddToBag = () => {
       startDate?: string;
       endDate?: string;
       slot?: LaboratorySortType;
+      slots?: LaboratorySortType[];
     }) => {
       const { data } = await api.post<BorrowBag>("/bag/addToBag", payload);
       return data;

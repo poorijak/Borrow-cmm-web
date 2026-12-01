@@ -41,7 +41,7 @@ const EquipmentSection = () => {
           </Link>
         </div>
         <div className="group relative h-48 w-full max-w-[480px] min-w-0 cursor-pointer rounded-[20px] border bg-linear-to-b from-[#0065F4] to-[#004EBC] shadow-sm md:flex-1">
-          <div className="pointer-events-none absolute -top-10 bottom-10 left-1/2 size-55 -translate-x-1/2">
+          <div className="pointer-events-none absolute -top-17 bottom-10 left-1/2 size-70 -translate-x-1/2">
             <Image
               alt="Preview-category"
               src="/images/cmm/SET_PHOTO_1.webp"
