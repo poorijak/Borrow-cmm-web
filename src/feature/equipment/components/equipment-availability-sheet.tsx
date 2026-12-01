@@ -93,7 +93,9 @@ export default function EquipmentAvailabilitySheet({
   const content = (
     <div className="space-y-4 px-4 pb-4">
       <Separator />
-      <span className="text-xl font-bold">เลือกวันที่ต้องการใช้</span>
+      <span className="block pb-2.5 text-xl font-bold">
+        เลือกวันที่ต้องการใช้
+      </span>
 
       {isPending && (
         <div role="status" className="space-y-4">
@@ -156,6 +158,13 @@ export default function EquipmentAvailabilitySheet({
               },
             }}
             className="relative w-full p-0 text-center"
+            classNames={{
+              month_grid: "block w-full [&_thead]:block",
+              weeks: "block",
+              weekdays: "w-full grid grid-cols-7",
+              week: "mt-2 grid w-full grid-cols-7",
+              day: "relative block h-auto min-w-0 p-0 text-center",
+            }}
             components={{
               DayButton: ({ children, modifiers, day, ...props }) => {
                 const date = format(day.date, "yyyy-MM-dd");

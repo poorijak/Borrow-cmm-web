@@ -28,7 +28,7 @@ const EquipmentCard = ({
     onOpenAvailability({ ...equipment, month: `${year}-${month}` });
   };
   return (
-    <Card className="relative flex h-full flex-col justify-between rounded-lg">
+    <Card className="relative pb-5 flex h-full flex-col justify-between rounded-lg">
       <Badge className="absolute top-3 right-3 z-10 rounded-full px-3 py-1">
         <label className="flex items-center gap-2 text-xs text-white">
           {availableQty}/{totalStock}

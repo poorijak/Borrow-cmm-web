@@ -12,15 +12,15 @@ const EquipmentSection = () => {
       <div className="flex justify-between">
         <h1 className="w-60 text-2xl font-bold">บริการสำหรับนักศึกษา</h1>
       </div>
-      <div className="flex flex-col items-center justify-center gap-12 px-0 md:px-10 pt-8 md:flex-row md:items-stretch md:gap-4">
+      <div className="flex flex-col items-center justify-center gap-12 px-0 pt-8 md:flex-row md:items-stretch md:gap-4 md:px-10">
         <div className="group relative h-48 w-full max-w-[480px] min-w-0 cursor-pointer rounded-[20px] border bg-linear-to-b from-[#0065F4] to-[#004EBC] shadow-sm md:flex-1">
           <div className="pointer-events-none absolute -top-20 bottom-10 left-1/2 size-70 -translate-x-1/2">
             <Image
-              showLoadingEffect
               alt="Preview-category"
               src="/images/cmm/Equipment_cate.webp"
               fill
               unoptimized
+              showLoadingEffect={false}
               className="object-contain transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none"
             />
           </div>
@@ -43,11 +43,10 @@ const EquipmentSection = () => {
         <div className="group relative h-48 w-full max-w-[480px] min-w-0 cursor-pointer rounded-[20px] border bg-linear-to-b from-[#0065F4] to-[#004EBC] shadow-sm md:flex-1">
           <div className="pointer-events-none absolute -top-10 bottom-10 left-1/2 size-55 -translate-x-1/2">
             <Image
-              loading="lazy"
               alt="Preview-category"
               src="/images/cmm/SET_PHOTO_1.webp"
+              showLoadingEffect={false}
               fill
-              showLoadingEffect
               unoptimized
               className="object-contain transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none"
             />

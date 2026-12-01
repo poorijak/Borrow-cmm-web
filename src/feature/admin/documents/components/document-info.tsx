@@ -141,11 +141,7 @@ export default function DocumentInfo({ id }: { id: string }) {
           </div>
           <div className="mt-20 flex h-[80dvh] w-full min-w-0">
             {pdf.isPending ? (
-              <div
-                role="status"
-                className="flex h-full w-full flex-col gap-4"
-              >
-                <span className="sr-only">กำลังโหลด PDF...</span>
+              <div role="status" className="flex h-full w-full flex-col gap-4">
                 <Skeleton className="h-12 w-full shrink-0 motion-reduce:animate-none" />
                 <Skeleton className="w-full flex-1 motion-reduce:animate-none" />
               </div>

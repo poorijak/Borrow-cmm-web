@@ -11,6 +11,7 @@ import { cn, getPublicUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLaboratorySocket } from "@/feature/admin/laboratory/hooks/useLaboratorySocket";
+import { Separator } from "@/components/ui/separator";
 
 interface LabContentProps {
   bookingDate?: string;
@@ -40,6 +41,7 @@ const LabContent = ({ bookingDate, slot, user }: LabContentProps) => {
 
   return (
     <div>
+      <Separator className="my-5" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {data && data.length > 0
           ? data?.map((lab) => {

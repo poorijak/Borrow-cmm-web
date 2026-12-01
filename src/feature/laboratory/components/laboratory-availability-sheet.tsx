@@ -151,7 +151,11 @@ export default function LaboratoryAvailabilitySheet({
             }}
             className="w-full"
             classNames={{
-              day: "relative w-full p-0 text-center",
+              month_grid: "block w-full [&_thead]:block",
+              weeks: "block",
+              weekdays: "grid w-full grid-cols-7",
+              week: "mt-2 grid w-full grid-cols-7",
+              day: "relative block h-auto min-w-0 p-0 text-center",
             }}
             components={{
               DayButton: ({ children, modifiers, day, ...props }) => {
@@ -165,7 +169,10 @@ export default function LaboratoryAvailabilitySheet({
                     {...props}
                     day={day}
                     modifiers={modifiers}
-                    className={cn(props.className, "aspect-auto min-h-12")}
+                    className={cn(
+                      props.className,
+                      "aspect-auto h-auto min-h-12 min-w-0",
+                    )}
                   >
                     {children}
                     {!modifiers.outside && availability && (

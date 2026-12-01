@@ -18,6 +18,7 @@ import {
   useGetEquipmentCategories,
   useGetEquipmentSubCategories,
 } from "../hooks/useEquipment";
+import { Separator } from "@/components/ui/separator";
 
 interface EquipmentContentProps {
   initialMainCateId?: string;
@@ -218,6 +219,8 @@ const EquipmentContent = ({ initialMainCateId }: EquipmentContentProps) => {
           โหลดหมวดหลักใหม่
         </Button>
       )}
+
+      <Separator />
       {equipmentQuery.isError && (
         <div role="alert">
           <Button
