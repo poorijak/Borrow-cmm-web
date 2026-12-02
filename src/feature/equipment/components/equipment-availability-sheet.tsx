@@ -93,9 +93,7 @@ export default function EquipmentAvailabilitySheet({
   const content = (
     <div className="space-y-4 px-4 pb-4">
       <Separator />
-      <span className="block pb-2.5 text-xl font-bold">
-        เลือกวันที่ต้องการใช้
-      </span>
+      <span className="block text-xl font-bold">เลือกวันที่ต้องการใช้</span>
 
       {isPending && (
         <div role="status" className="space-y-4">
@@ -133,7 +131,7 @@ export default function EquipmentAvailabilitySheet({
         </div>
       )}
       {!isPending && !isError && (
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-[24px]">
           <Calendar
             locale={th}
             month={calendarMonth}
@@ -218,10 +216,10 @@ export default function EquipmentAvailabilitySheet({
           src={getPublicUrl(equipment.mainImage)}
           alt={equipment.title}
           fill
-          className="rounded-md bg-[#D9D9D9]/20 object-contain p-4"
+          className="rounded-lg border bg-[#D9D9D9]/20 object-contain p-4"
         />
       </div>
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2.5 pb-4">
         <div className="flex flex-wrap items-center gap-2">
           {equipment.category && <Badge>{equipment.category.title}</Badge>}
           {equipment.subCategory && (

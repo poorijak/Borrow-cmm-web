@@ -109,7 +109,7 @@ const BorrowRequestInfo = ({
     <div className={cn("space-y-6 [--request-inset:1.25rem]", className)}>
       <div
         className={cn(
-          "sticky top-0 z-20 -mx-5 flex w-[calc(100%_+_2.5rem)] flex-col gap-2 bg-white px-5 pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:-top-[2px] before:h-[2px] before:bg-white before:content-[''] md:relative md:top-auto md:z-auto md:mx-0 md:w-full md:px-0 md:before:hidden",
+          "sticky top-0 z-20 -mx-5 flex w-[calc(100%_+_2.5rem)] flex-col gap-2 px-5 pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:-top-[2px] before:h-[2px] before:bg-white before:content-[''] md:relative md:top-auto md:z-auto md:mx-0 md:w-full md:px-0 md:before:hidden",
           isAdminRequest && "relative top-auto z-auto before:hidden",
         )}
       >
@@ -222,7 +222,7 @@ const BorrowRequestInfo = ({
                       <TabsTrigger
                         key={tab.value}
                         value={tab.value}
-                        className="data-[state=active]:border-b-primary data-[state=active]:text-primary relative flex-none rounded-none border-b-2 border-transparent bg-white px-5 py-3 text-sm font-medium text-slate-500 shadow-none transition-none data-[state=active]:bg-white dark:data-[state=active]:bg-white data-[state=active]:shadow-none"
+                        className="data-[state=active]:border-b-primary data-[state=active]:text-primary relative flex-none rounded-none border-b-2 border-transparent bg-white px-5 py-3 text-sm font-medium text-slate-500 shadow-none transition-none data-[state=active]:bg-white data-[state=active]:shadow-none dark:data-[state=active]:bg-white"
                         asChild
                       >
                         <Link href={tab.href}>{content}</Link>
@@ -234,7 +234,7 @@ const BorrowRequestInfo = ({
                     <TabsTrigger
                       key={tab.value}
                       value={tab.value}
-                      className="data-[state=active]:border-b-primary data-[state=active]:text-primary relative flex-none rounded-none border-b-2 border-transparent bg-white px-5 py-3 text-sm font-medium text-slate-500 shadow-none transition-none data-[state=active]:bg-white dark:data-[state=active]:bg-white data-[state=active]:shadow-none"
+                      className="data-[state=active]:border-b-primary data-[state=active]:text-primary relative flex-none rounded-none border-b-2 border-transparent bg-white px-5 py-3 text-sm font-medium text-slate-500 shadow-none transition-none data-[state=active]:bg-white data-[state=active]:shadow-none dark:data-[state=active]:bg-white"
                     >
                       {content}
                     </TabsTrigger>

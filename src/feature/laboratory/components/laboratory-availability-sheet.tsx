@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -23,6 +24,7 @@ import {
 import { useAddToBag } from "@/feature/bag/hooks/useMyBag";
 import { cn } from "cn";
 import { th } from "date-fns/locale";
+import { Sun, Sunrise, Sunset } from "lucide-react";
 
 export default function LaboratoryAvailabilitySheet({
   laboratory,
@@ -85,7 +87,9 @@ export default function LaboratoryAvailabilitySheet({
   const content = (
     <div className="space-y-4 px-4 pb-4">
       <Separator />
-      <span className="text-xl font-bold">เลือกวันที่ต้องการใช้</span>
+      <span className="mb-2 block text-xl font-bold">
+        เลือกวันที่ต้องการใช้
+      </span>
 
       {isPending && (
         <div role="status" className="space-y-4">
@@ -123,7 +127,7 @@ export default function LaboratoryAvailabilitySheet({
         </div>
       )}
       {!isPending && !isError && (
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-[24px]">
           <Calendar
             locale={th}
             month={calendarMonth}
@@ -148,7 +152,7 @@ export default function LaboratoryAvailabilitySheet({
                 return format(date, "LLLL", { locale: th });
               },
             }}
-            className="w-full"
+            className="w-full p-1 md:p-3"
             classNames={{
               month_grid: "block w-full [&_thead]:block",
               weeks: "block",
@@ -177,7 +181,7 @@ export default function LaboratoryAvailabilitySheet({
                     {!modifiers.outside && availability && (
                       <span
                         className={cn(
-                          "flex flex-wrap justify-center gap-1",
+                          "flex flex-wrap justify-center gap-0.5 md:gap-1",
                           modifiers.selected
                             ? "text-xs text-inherit"
                             : "text-primary text-xs",
@@ -208,45 +212,57 @@ export default function LaboratoryAvailabilitySheet({
           />
           <Separator />
           <div
-            className="flex flex-col gap-2.5"
+            className="flex flex-col"
             role="group"
             aria-label="เลือกช่วงเวลา"
           >
-            <h1 className="text-lg font-bold">
+            <h1 className="mb-2 text-lg font-bold">
               ตั้งแต่เวลา - ถึงเวลา <span className="text-destructive">*</span>
             </h1>
-            <p className="text-muted-foreground text-xs">
-              ทั้งวัน | ครึ่งเช้า 08:00 น. - 12:00 น. | ครึ่งบ่าย 13:00 น. -
-              16:30 น.
+            <p className="text-muted-foreground mb-[12px] text-xs">
+              ครึ่งเช้า 08:00 น. - 12:00 น. | ครึ่งบ่าย 13:00 น. - 16:30 น.
             </p>
-            <div className="flex gap-2">
-              {(["morning", "afternoon", "full_day"] as const).map((value) => (
-                <Button
-                  key={value}
-                  variant={selectedSlot === value ? "default" : "outline"}
-                  className="flex-1"
-                  aria-pressed={selectedSlot === value}
-                  disabled={
-                    addToBag.isPending ||
-                    (value === "full_day"
-                      ? !selectedDay?.availableSlots.includes("morning") ||
-                        !selectedDay?.availableSlots.includes("afternoon")
-                      : !selectedDay?.availableSlots.includes(value))
-                  }
-                  onClick={() =>
-                    setSelectedSlot(selectedSlot === value ? undefined : value)
-                  }
-                >
-                  {value === "morning"
-                    ? "ช่วงเช้า"
-                    : value === "afternoon"
-                      ? "ช่วงบ่าย"
-                      : "ทั้งวัน"}
-                </Button>
-              ))}
-            </div>
+            <Tabs
+              value={selectedSlot ?? ""}
+              onValueChange={(value) =>
+                setSelectedSlot(value as typeof selectedSlot)
+              }
+            >
+              <TabsList className="w-full">
+                {(["morning", "afternoon", "full_day"] as const).map(
+                  (value) => (
+                    <TabsTrigger
+                      key={value}
+                      value={value}
+                      className="flex items-center gap-2.5 data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                      disabled={
+                        addToBag.isPending ||
+                        (value === "full_day"
+                          ? !selectedDay?.availableSlots.includes("morning") ||
+                            !selectedDay?.availableSlots.includes("afternoon")
+                          : !selectedDay?.availableSlots.includes(value))
+                      }
+                    >
+                      <span className="text-muted-foreground">
+                        {value === "morning" ? (
+                          <Sunrise className="size-4" />
+                        ) : value === "afternoon" ? (
+                          <Sunset />
+                        ) : (
+                          <Sun />
+                        )}
+                      </span>
+                      {value === "morning"
+                        ? "ช่วงเช้า"
+                        : value === "afternoon"
+                          ? "ช่วงบ่าย"
+                          : "ทั้งวัน"}
+                    </TabsTrigger>
+                  ),
+                )}
+              </TabsList>
+            </Tabs>
           </div>
-          <Separator className="my-2.5" />
           <Button
             className="w-full"
             disabled={!validDate || addToBag.isPending}
@@ -262,12 +278,12 @@ export default function LaboratoryAvailabilitySheet({
   const Title = isMobile ? DrawerTitle : SheetTitle;
   const header = (
     <>
-      <div className="relative h-[300px] w-full shrink-0">
+      <div className="relative h-[300px] w-full shrink-0 px-4">
         <CustomImage
           src={getPublicUrl(laboratory.image)}
           alt={laboratory.name}
           fill
-          className="object-cover"
+          className="rounded-lg border object-cover"
         />
       </div>
       <div className="flex flex-col gap-2.5 p-4">

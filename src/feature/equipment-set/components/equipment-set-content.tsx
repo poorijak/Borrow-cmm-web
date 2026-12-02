@@ -150,7 +150,7 @@ const EquipmentSetContent = ({ userId }: EquipmentSetContentProps) => {
 
   return (
     <div className="flex w-full flex-col space-y-6">
-      <div className="flex flex-col gap-10">
+      <div className="flex flex-col">
         <div className="flex flex-col gap-7">
           <h2 className="text-foreground text-lg font-semibold">
             วันที่เริ่มใช้ - วันที่คืน{" "}
@@ -201,8 +201,6 @@ const EquipmentSetContent = ({ userId }: EquipmentSetContentProps) => {
             </div>
           </div>
         </div>
-
-        <Separator />
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">

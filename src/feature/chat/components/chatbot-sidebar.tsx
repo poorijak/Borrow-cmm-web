@@ -228,6 +228,7 @@ const ChatbotSidebar = ({ userId, userName }: ChatbotSidebarProps) => {
         setPendingInput(null);
         setEquipmentMode(null);
         setSelectedEquipmentIds([]);
+        setText("")
       },
       onSettled: () => {
         sendingRef.current = false;

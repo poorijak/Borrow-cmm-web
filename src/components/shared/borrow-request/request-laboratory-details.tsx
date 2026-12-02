@@ -11,6 +11,7 @@ import { LabDetailApproval } from "@/types";
 import { CalendarIcon, Sunrise, Sunset } from "lucide-react";
 import { format } from "date-fns";
 import { th } from "date-fns/locale";
+import { usePathname } from "next/navigation";
 
 interface RequestLaboratoryDetailsProps {
   actions?: React.ReactNode;
@@ -27,6 +28,7 @@ const RequestLaboratoryDetails = ({
 }: RequestLaboratoryDetailsProps) => {
   const [rejectOpen, setRejectOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
     const container = containerRef.current;
@@ -65,8 +67,9 @@ const RequestLaboratoryDetails = ({
 
   const canUpdateStatus =
     handleUpdateStatusDetail &&
-    (labDetail?.status === "pending_teacher" ||
-      labDetail?.status === "pending_staff");
+    ((labDetail.status === "pending_teacher" &&
+      pathname.startsWith("/approve/")) ||
+      (labDetail.status === "pending_staff" && pathname.startsWith("/admin/")));
 
   return (
     <div
