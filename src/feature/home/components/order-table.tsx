@@ -175,7 +175,7 @@ const OrderTable = ({ page, status }: OrderTableProps) => {
   ];
 
   return (
-    <div className="container mx-auto space-y-6 py-10">
+    <div className="container space-y-6 py-10">
       <div className="flex flex-col gap-2">
         <h2 className="text-2xl font-bold">รายการคำขอของคุณ</h2>
         <p className="text-muted-foreground text-sm">

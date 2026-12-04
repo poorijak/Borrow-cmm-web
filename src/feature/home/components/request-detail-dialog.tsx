@@ -56,7 +56,7 @@ export default function RequestDetailDialog({
   if (isDesktop) {
     return (
       <Dialog open={!!requestId} onOpenChange={onOpenChange}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-[min(90vw,80rem)]">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto bg-white sm:max-w-[min(90vw,80rem)]">
           <DialogTitle className="sr-only">รายละเอียดคำขอ</DialogTitle>
           <DialogDescription className="sr-only">
             ข้อมูลผู้ยืมและรายการในคำขอที่เลือก

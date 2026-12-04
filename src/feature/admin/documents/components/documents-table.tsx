@@ -34,7 +34,13 @@ const statuses: Record<DocumentStatus, string> = {
   FAILED: "ประมวลผลไม่สำเร็จ",
 };
 
-function DocumentStatusCell({ document }: { document: DocumentRow }) {
+function DocumentStatusCell({
+  document,
+  canManage,
+}: {
+  document: DocumentRow;
+  canManage: boolean;
+}) {
   const retry = useRetryDocument();
   const handleRetry = () => {
     retry.mutate(document.id, {
@@ -87,7 +93,7 @@ function DocumentStatusCell({ document }: { document: DocumentRow }) {
         <div className="flex items-center gap-2">
           <Badge variant={status === "FAILED" ? "destructive" : "secondary"}>
             {statuses[status]}
-            {status === "FAILED" && (
+            {canManage && status === "FAILED" && (
               <button
                 type="button"
                 disabled={retry.isPending}
@@ -122,7 +128,7 @@ function DocumentStatusCell({ document }: { document: DocumentRow }) {
   );
 }
 
-const columns: ColumnDef<DocumentRow>[] = [
+const columns = (canManage: boolean): ColumnDef<DocumentRow>[] => [
   {
     accessorKey: "title",
     header: "เอกสาร",
@@ -164,7 +170,9 @@ const columns: ColumnDef<DocumentRow>[] = [
   {
     accessorKey: "status",
     header: "สถานะ",
-    cell: ({ row }) => <DocumentStatusCell document={row.original} />,
+    cell: ({ row }) => (
+      <DocumentStatusCell document={row.original} canManage={canManage} />
+    ),
   },
   {
     accessorKey: "createdAt",
@@ -183,8 +191,10 @@ const columns: ColumnDef<DocumentRow>[] = [
 
 export default function DocumentsTable({
   filters,
+  canManage,
 }: {
   filters: DocumentsFilters;
+  canManage: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -303,7 +313,9 @@ export default function DocumentsTable({
         <>
           <DataTableContent
             data={documents.data?.data ?? []}
-            columns={columns}
+            columns={columns(canManage).filter(
+              (column) => canManage || column.id !== "actions",
+            )}
             isLoading={documents.isPending}
           />
           <Pagination

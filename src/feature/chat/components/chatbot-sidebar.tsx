@@ -9,7 +9,7 @@ import {
   InputGroupButton,
   InputGroupTextarea,
 } from "@/components/ui/input-group";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type UIEvent } from "react";
 import {
   useConversationList,
   useMessagesList,
@@ -33,19 +33,11 @@ import { Trace, TraceLine, TraceTitle } from "@/components/ui/trace";
 import ChatEquipmentCards from "./chat-equipment-cards";
 import { Icon } from "@iconify/react";
 import { Separator } from "@/components/ui/separator";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useGetEquipmentsInfinite } from "@/feature/admin/equipment/hooks/useEquipment";
 import CustomImage from "@/components/custom/image";
-import { getPublicUrl } from "@/lib/utils";
-import { Card, CardContent } from "@/components/ui/card";
+import ChatEquipmentSelect from "./chat-equipment-select";
 
-type EquipmentMode = "compare" | "information";
+type  EquipmentMode = "compare" | "information";
 
 interface ChatbotSidebarProps {
   userId: string;
@@ -110,6 +102,18 @@ const ChatbotSidebar = ({ userId, userName }: ChatbotSidebarProps) => {
     limit: 20,
     status: "active",
   });
+  const { fetchNextPage, hasNextPage, isFetchingNextPage } = equipmentInfinity;
+
+  const handleEquipmentScroll = (event: UIEvent<HTMLDivElement>) => {
+    const viewport = event.target as HTMLElement;
+    if (
+      hasNextPage &&
+      !isFetchingNextPage &&
+      viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 40
+    ) {
+      fetchNextPage();
+    }
+  };
 
   const equipmentOptions =
     equipmentInfinity.data?.pages.flatMap((page) => page.data) ?? [];
@@ -222,13 +226,12 @@ const ChatbotSidebar = ({ userId, userName }: ChatbotSidebarProps) => {
     setPendingInput(next);
     sendingRef.current = true;
 
-
     send.mutate(next, {
       onSuccess: () => {
         setPendingInput(null);
         setEquipmentMode(null);
         setSelectedEquipmentIds([]);
-        setText("")
+        setText("");
       },
       onSettled: () => {
         sendingRef.current = false;
@@ -589,83 +592,37 @@ const ChatbotSidebar = ({ userId, userName }: ChatbotSidebarProps) => {
                     );
                   })}
                   {(compareEq || selectedEquipmentIds.length === 0) && (
-                    <Select
-                      value=""
+                    <ChatEquipmentSelect
+                      options={availableEquipmentOptions}
                       disabled={
                         !!pendingInput || availableEquipmentOptions.length === 0
                       }
-                      onValueChange={(id) =>
+                      ariaLabel="เลือกอุปกรณ์"
+                      onScroll={handleEquipmentScroll}
+                      onSelect={(id) =>
                         setSelectedEquipmentIds((cur) =>
                           cur.includes(id) ? cur : [...cur, id],
                         )
                       }
-                    >
-                      <SelectTrigger
-                        size="sm"
-                        className="gap-1.5 rounded-full px-2.5 text-xs font-medium"
-                        aria-label="เลือกอุปกรณ์"
-                      >
-                        <SelectValue placeholder="เพิ่มอุปกรณ์" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {availableEquipmentOptions.map((item) => (
-                          <SelectItem key={item.id} value={item.id}>
-                            <div className="flex items-center gap-1">
-                              <div className="relative size-7">
-                                <CustomImage
-                                  src={getPublicUrl(item.mainImage)}
-                                  fill
-                                  alt=""
-                                  className="bg-muted-foreground/5 shrink-0 rounded-full object-contain p-1"
-                                />
-                              </div>
-                              {item.title}
-                            </div>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    />
                   )}
                   {compareEq && selectedEquipmentIds.length === 0 && (
                     <div className="flex items-center gap-2">
                       <span className="text-muted-foreground text-sm">กับ</span>
-                      <Select
-                        value=""
+                      <ChatEquipmentSelect
+                        options={availableEquipmentOptions}
                         disabled={
                           !!pendingInput ||
                           availableEquipmentOptions.length === 0
                         }
-                        onValueChange={(id) =>
+                        ariaLabel="เพิ่มอุปกรณ์สำหรับเปรียบเทียบ"
+                        onScroll={handleEquipmentScroll}
+                        onSelect={(id) =>
                           setSelectedEquipmentIds((cur) =>
                             cur.includes(id) ? cur : [...cur, id],
                           )
                         }
-                      >
-                        <SelectTrigger
-                          size="sm"
-                          className="gap-1.5 rounded-full px-2.5 text-xs font-medium"
-                          aria-label="เพิ่มอุปกรณ์สำหรับเปรียบเทียบ"
-                        >
-                          <SelectValue placeholder="เพิ่มอุปกรณ์" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {availableEquipmentOptions.map((item) => (
-                            <SelectItem key={item.id} value={item.id}>
-                              <div className="flex items-center gap-1">
-                                <div className="relative size-7">
-                                  <CustomImage
-                                    src={getPublicUrl(item.mainImage)}
-                                    fill
-                                    alt=""
-                                    className="bg-muted-foreground/5 shrink-0 rounded-full object-contain p-1"
-                                  />
-                                </div>
-                                {item.title}
-                              </div>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      />
                     </div>
                   )}
                 </>

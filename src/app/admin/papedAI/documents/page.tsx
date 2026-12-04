@@ -1,6 +1,8 @@
 import DocumentsTable from "@/feature/admin/documents/components/documents-table";
 import DocumentsHeader from "@/feature/admin/documents/components/documents-header";
 import type { DocumentType } from "@/feature/admin/documents/types";
+import { getUser } from "@/feature/users/server/user";
+import { ROLES } from "@/feature/users/types";
 
 interface DocumentsPageProps {
   searchParams: Promise<{
@@ -15,12 +17,14 @@ export default async function DocumentsPage({
   searchParams,
 }: DocumentsPageProps) {
   const query = await searchParams;
+  const canManage = (await getUser())?.role === ROLES.ADMIN;
   const page = Number(query.page ?? 1);
   const limit = Number(query.limit ?? 10);
   return (
     <div className="space-y-5">
-      <DocumentsHeader />
+      <DocumentsHeader canManage={canManage} />
       <DocumentsTable
+        canManage={canManage}
         filters={{
           page: Number.isSafeInteger(page) && page > 0 ? page : 1,
           limit:

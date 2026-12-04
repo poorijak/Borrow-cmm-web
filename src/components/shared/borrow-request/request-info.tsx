@@ -56,6 +56,7 @@ const BorrowRequestInfo = ({
 }: BorrowRequestInfoProps) => {
   const pathname = usePathname();
   const isAdminRequest = pathname.startsWith("/admin/requests");
+  const isApproval = pathname.startsWith("/approve");
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [previewImageKey, setPreviewImageKey] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -109,7 +110,8 @@ const BorrowRequestInfo = ({
     <div className={cn("space-y-6 [--request-inset:1.25rem]", className)}>
       <div
         className={cn(
-          "sticky top-0 z-20 -mx-5 flex w-[calc(100%_+_2.5rem)] flex-col gap-2 px-5 pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:-top-[2px] before:h-[2px] before:bg-white before:content-[''] md:relative md:top-auto md:z-auto md:mx-0 md:w-full md:px-0 md:before:hidden",
+          "sticky top-0 z-20 -mx-5 flex w-[calc(100%_+_2.5rem)] flex-col gap-2 bg-white px-5 pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:-top-[2px] before:h-[2px] before:bg-white before:content-[''] md:relative md:top-auto md:z-auto md:mx-0 md:w-full md:px-0 md:before:hidden",
+          isApproval && "top-16 pt-3",
           isAdminRequest && "relative top-auto z-auto before:hidden",
         )}
       >
@@ -204,6 +206,7 @@ const BorrowRequestInfo = ({
               className={cn(
                 "sticky top-26 z-20 w-full bg-white md:relative md:top-auto md:z-auto",
                 isAdminRequest && "relative top-auto z-auto",
+                isApproval && "top-47"
               )}
             >
               <TabsList className="relative z-10 flex h-12 w-fit justify-start rounded-none bg-transparent p-0">

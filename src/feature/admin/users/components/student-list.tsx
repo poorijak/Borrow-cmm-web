@@ -16,12 +16,18 @@ import { Calendar, ChevronsUpDown } from "lucide-react";
 import DropdownStatus from "@/components/shared/dropdown-status";
 
 interface StudentListProps {
+  canManage: boolean;
   page: number;
   search: string;
   createdAt: QuerySortType;
 }
 
-const StudentList = ({ page, search, createdAt }: StudentListProps) => {
+const StudentList = ({
+  page,
+  search,
+  createdAt,
+  canManage,
+}: StudentListProps) => {
   // เปลี่ยนมาใช้ Hook สำหรับ Student โดยล็อค role เป็น 'student'
   const { data, isLoading } = useGetStudent(undefined, page, search, createdAt);
 
@@ -80,6 +86,7 @@ const StudentList = ({ page, search, createdAt }: StudentListProps) => {
 
         return (
           <DropdownStatus
+            readOnly={!canManage}
             value={value}
             onStatusChange={(setNewRole) => {
               mutate({ id: row.original.id, newRole: setNewRole });

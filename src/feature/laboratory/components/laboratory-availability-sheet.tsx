@@ -234,7 +234,7 @@ export default function LaboratoryAvailabilitySheet({
                     <TabsTrigger
                       key={value}
                       value={value}
-                      className="flex items-center gap-2.5 data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                      className="flex items-center gap-2.5"
                       disabled={
                         addToBag.isPending ||
                         (value === "full_day"

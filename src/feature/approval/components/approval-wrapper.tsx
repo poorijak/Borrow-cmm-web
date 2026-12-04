@@ -77,7 +77,6 @@ const ApprovalWrapper = ({ token }: ApprovalWrapperProps) => {
   return (
     <BorrowRequestInfo
       data={data}
-      className="[--request-sticky-top:4rem]"
       handleUpdateStatusDetail={handleUpdateStatusDetail}
       isUpdating={updateRequest.isPending}
     />

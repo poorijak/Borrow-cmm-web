@@ -29,7 +29,7 @@ export const useRequestDetail = (requestId?: string | null) => {
       if (!requestId) throw new Error("Request ID is required");
 
       const { data } = await api.get<requestBorrowType>(
-        `/request/${encodeURIComponent(requestId)}`,
+        `/request/me/${encodeURIComponent(requestId)}`,
         { signal },
       );
       return data;

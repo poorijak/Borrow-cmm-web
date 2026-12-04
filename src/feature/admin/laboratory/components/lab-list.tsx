@@ -27,12 +27,18 @@ import DeleteLabModal from "./delete-lab-modal";
 import { useLaboratorySocket } from "../hooks/useLaboratorySocket";
 
 interface LaboratoryListProps {
+  canManage: boolean;
   page: number;
   status: ActiveStatus;
   search: string;
 }
 
-const LaboratoryList = ({ page, status, search }: LaboratoryListProps) => {
+const LaboratoryList = ({
+  page,
+  status,
+  search,
+  canManage,
+}: LaboratoryListProps) => {
   const { data, isLoading } = useLaboratory(status, search, page, undefined);
   useLaboratorySocket();
   const [isUpsertOpen, setIsUpsertOpen] = useState(false);
@@ -100,6 +106,7 @@ const LaboratoryList = ({ page, status, search }: LaboratoryListProps) => {
 
         return (
           <DropdownStatus
+            readOnly={!canManage}
             value={value}
             onStatusChange={(setNewStatus) => {
               mutate({ id: row.original.id, newStatus: setNewStatus });
@@ -227,7 +234,11 @@ const LaboratoryList = ({ page, status, search }: LaboratoryListProps) => {
         />
         <DataTableContent
           data={laboratory}
-          columns={columns}
+          columns={
+            canManage
+              ? columns
+              : columns.filter((column) => column.id !== "actions")
+          }
           isLoading={isLoading}
         />
         <Pagination

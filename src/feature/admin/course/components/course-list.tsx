@@ -24,13 +24,20 @@ import DataTableSearch from "@/components/shared/data-table-search";
 import DeleteCourseModal from "./delete-equipment-modal";
 
 interface CourseListProps {
+  canManage: boolean;
   status: ActiveStatus;
   page: number;
   courseId?: string;
   search: string;
 }
 
-const CourseList = ({ search, status, page, courseId }: CourseListProps) => {
+const CourseList = ({
+  search,
+  status,
+  page,
+  courseId,
+  canManage,
+}: CourseListProps) => {
   const router = useRouter();
   const sp = useSearchParams();
   const pathName = usePathname();
@@ -38,7 +45,13 @@ const CourseList = ({ search, status, page, courseId }: CourseListProps) => {
   const [isUpsertOpen, setIsUpsertOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isSelected, setIsSelected] = useState<Course | undefined>(undefined);
-  const { data, isLoading } = useCourse(status, search, courseId, page, undefined);
+  const { data, isLoading } = useCourse(
+    status,
+    search,
+    courseId,
+    page,
+    undefined,
+  );
   const { mutate } = useUpdateStatus();
 
   const courses = data?.data ?? [];
@@ -88,6 +101,7 @@ const CourseList = ({ search, status, page, courseId }: CourseListProps) => {
 
         return (
           <DropdownStatus
+            readOnly={!canManage}
             value={value}
             onStatusChange={(setNewStatus) => {
               mutate({ id: row.original.id, newStatus: setNewStatus });
@@ -209,7 +223,11 @@ const CourseList = ({ search, status, page, courseId }: CourseListProps) => {
         </div>
         <DataTableContent
           data={courses}
-          columns={columns}
+          columns={
+            canManage
+              ? columns
+              : columns.filter((column) => column.id !== "actions")
+          }
           isLoading={isLoading}
         />
         <Pagination

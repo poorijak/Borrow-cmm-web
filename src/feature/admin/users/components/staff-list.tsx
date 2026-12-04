@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar, ChevronsUpDown, FolderTree, User2 } from "lucide-react";
 
 interface StaffListProps {
+  canManage: boolean;
   page: number;
   search: string;
   createdAt: QuerySortType;
@@ -25,6 +26,7 @@ interface StaffListProps {
 }
 
 const StaffList = ({
+  canManage,
   page,
   search,
   createdAt,
@@ -96,6 +98,7 @@ const StaffList = ({
 
         return (
           <DropdownStatus
+            readOnly={!canManage}
             value={value}
             onStatusChange={(setNewRole) => {
               mutate({ id: row.original.id, newRole: setNewRole });
@@ -255,7 +258,11 @@ const StaffList = ({
           handelFillter={handelFillter}
           handleClearAll={handleClearAll}
         />
-        <DataTableContent data={staff} columns={columns} isLoading={isLoading} />
+        <DataTableContent
+          data={staff}
+          columns={columns}
+          isLoading={isLoading}
+        />
         <Pagination
           page={page}
           totalPages={data?.meta.totalPage ?? 1}

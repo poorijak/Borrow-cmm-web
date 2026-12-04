@@ -22,19 +22,26 @@ import { toast } from "sonner";
 
 interface RequestWrapperProps {
   id: string;
+  canManage: boolean;
+  canUpdateRequest: boolean;
 }
 
-const RequestWrapper = ({ id }: RequestWrapperProps) => {
+const RequestWrapper = ({
+  id,
+  canManage,
+  canUpdateRequest,
+}: RequestWrapperProps) => {
   const { data: request, isLoading, isError, refetch } = useGetRequestById(id);
   useRequestSocket();
   const { mutate: markRead } = useMarkRequestRead();
   const markedRequest = useRef<string | null>(null);
   const isRead = request?.request?.isRead;
   useEffect(() => {
-    if (isRead !== false || markedRequest.current === id) return;
+    if (!canUpdateRequest || isRead !== false || markedRequest.current === id)
+      return;
     markedRequest.current = id;
     markRead(id);
-  }, [id, isRead, markRead]);
+  }, [id, isRead, markRead, canUpdateRequest]);
   const updateStatus = useUpdateRequestStatus();
   const updateUsageStatus = useUpdateUsageStatus();
 
@@ -159,16 +166,18 @@ const RequestWrapper = ({ id }: RequestWrapperProps) => {
       <BreadcrumLink items={breadcrumb} page={request.request.requestCode} />
       <BorrowRequestInfo
         data={request}
-        handleUpdateStatusDetail={handleUpdateStatus}
+        handleUpdateStatusDetail={
+          canUpdateRequest ? handleUpdateStatus : undefined
+        }
         isUpdating={isBusy}
-        equipmentActions={equipmentActions}
-        laboratoryActions={laboratoryActions}
-        className="[--request-sticky-top:4rem]"
+        equipmentActions={canUpdateRequest ? equipmentActions : undefined}
+        laboratoryActions={canUpdateRequest ? laboratoryActions : undefined}
         equipmentItem={
           <AdminEquipmentItems
             requestId={id}
             detailStatus={equipmentStatus}
             canEdit={
+              canManage &&
               !isBusy &&
               (equipmentStatus === "pending_staff" ||
                 equipmentStatus === "approved")

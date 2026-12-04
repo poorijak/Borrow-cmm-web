@@ -6,11 +6,16 @@ import React, { useState } from "react";
 import UpsetEquipmentModal from "./upsert-equipment-modal";
 
 interface EquipmentHeaderProps {
+  canManage: boolean;
   type: "equipmentPage" | "equipmentWithCate";
   mainCateId?: string;
 }
 
-const EquipmentHeader = ({ type, mainCateId }: EquipmentHeaderProps) => {
+const EquipmentHeader = ({
+  type,
+  mainCateId,
+  canManage,
+}: EquipmentHeaderProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
@@ -24,19 +29,23 @@ const EquipmentHeader = ({ type, mainCateId }: EquipmentHeaderProps) => {
           )}
         </div>
       </header>
-      <Button size="lg" onClick={() => setIsModalOpen(true)}>
-        <span>
-          <Plus />
-        </span>
-        เพิ่มอุปกรณ์ใหม่
-      </Button>
+      {canManage && (
+        <Button size="lg" onClick={() => setIsModalOpen(true)}>
+          <span>
+            <Plus />
+          </span>
+          เพิ่มอุปกรณ์ใหม่
+        </Button>
+      )}
 
-      <UpsetEquipmentModal
-        open={isModalOpen}
-        onOpenChange={setIsModalOpen}
-        type={type}
-        mainCateId={mainCateId}
-      />
+      {canManage && (
+        <UpsetEquipmentModal
+          open={isModalOpen}
+          onOpenChange={setIsModalOpen}
+          type={type}
+          mainCateId={mainCateId}
+        />
+      )}
     </div>
   );
 };

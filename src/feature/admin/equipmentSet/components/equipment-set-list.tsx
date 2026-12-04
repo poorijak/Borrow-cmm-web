@@ -54,12 +54,18 @@ import AddEquipmentInSetModal from "./addEquipmentInSet-modal";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 interface EquipmentSetListProps {
+  canManage: boolean;
   status?: ActiveStatus;
   page: number;
   search?: string;
 }
 
-const EquipmentSetList = ({ page, status, search }: EquipmentSetListProps) => {
+const EquipmentSetList = ({
+  page,
+  status,
+  search,
+  canManage,
+}: EquipmentSetListProps) => {
   const pathName = usePathname();
   const sp = useSearchParams();
   const router = useRouter();
@@ -224,6 +230,7 @@ const EquipmentSetList = ({ page, status, search }: EquipmentSetListProps) => {
         return (
           <div className="flex justify-center">
             <DropdownStatus
+              readOnly={!canManage}
               value={value}
               onStatusChange={(setNewStatus) => {
                 updateStatus({
@@ -316,7 +323,11 @@ const EquipmentSetList = ({ page, status, search }: EquipmentSetListProps) => {
       <DataTable>
         <DataTableContent
           data={equipmentSets}
-          columns={columns}
+          columns={
+            canManage
+              ? columns
+              : columns.filter((column) => column.id !== "actions")
+          }
           isLoading={isLoading}
           renderSubComponent={({ row }) => (
             <div className="m-2 space-y-4 p-4">
@@ -326,13 +337,15 @@ const EquipmentSetList = ({ page, status, search }: EquipmentSetListProps) => {
                   {row.original.equipmentSetItems?.length || 0} รายการ)
                 </p>
 
-                <Button
-                  variant="outline"
-                  onClick={() => handleOpenAddEquipmentInSet(row.original)}
-                >
-                  <Pencil />
-                  แก้ไขอุปกรณ์
-                </Button>
+                {canManage && (
+                  <Button
+                    variant="outline"
+                    onClick={() => handleOpenAddEquipmentInSet(row.original)}
+                  >
+                    <Pencil />
+                    แก้ไขอุปกรณ์
+                  </Button>
+                )}
               </div>
               <Table>
                 <TableHeader>

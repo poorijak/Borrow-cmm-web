@@ -114,7 +114,7 @@ function EmbeddingModelForm({ settings }: { settings: PapedAiSettings }) {
   );
 }
 
-export default function SettingContent() {
+export default function SettingContent({ canManage }: { canManage: boolean }) {
   const settings = useEmbeddingModel();
 
   if (settings.isPending) {
@@ -145,6 +145,18 @@ export default function SettingContent() {
       </div>
     );
   }
+
+  if (!canManage)
+    return (
+      <Card className="w-full max-w-xl">
+        <CardHeader>
+          <CardTitle>โมเดลสำหรับค้นหาเอกสาร</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {EMBEDDING_MODELS[settings.data.activeEmbedding]}
+        </CardContent>
+      </Card>
+    );
 
   return (
     <EmbeddingModelForm

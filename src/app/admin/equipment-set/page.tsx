@@ -2,6 +2,8 @@ import EquipmentSetHeader from "@/feature/admin/equipmentSet/components/equipmen
 import EquipmentSetList from "@/feature/admin/equipmentSet/components/equipment-set-list";
 import { ActiveStatus } from "@/common/types";
 import React from "react";
+import { getUser } from "@/feature/users/server/user";
+import { ROLES } from "@/feature/users/types";
 
 interface EquipmentSetPageProps {
   searchParams: Promise<{
@@ -12,6 +14,7 @@ interface EquipmentSetPageProps {
 }
 
 const page = async ({ searchParams }: EquipmentSetPageProps) => {
+  const canManage = (await getUser())?.role === ROLES.ADMIN;
   const resolvedSearchParams = await searchParams;
   const status = resolvedSearchParams.status as ActiveStatus;
   const page = parseInt(resolvedSearchParams.eqSetPage || "1");
@@ -19,8 +22,13 @@ const page = async ({ searchParams }: EquipmentSetPageProps) => {
 
   return (
     <div className="space-y-5">
-      <EquipmentSetHeader />
-      <EquipmentSetList status={status} page={page} search={search} />
+      <EquipmentSetHeader canManage={canManage} />
+      <EquipmentSetList
+        status={status}
+        page={page}
+        search={search}
+        canManage={canManage}
+      />
     </div>
   );
 };

@@ -2,6 +2,8 @@ import StaffList from "@/feature/admin/users/components/staff-list";
 import UserHeader from "@/feature/admin/users/components/user-header";
 import { QuerySortType } from "@/common/types";
 import React from "react";
+import { getUser } from "@/feature/users/server/user";
+import { ROLES } from "@/feature/users/types";
 
 interface StaffPageProps {
   searchParams: Promise<{
@@ -14,6 +16,7 @@ interface StaffPageProps {
 }
 
 const page = async ({ searchParams }: StaffPageProps) => {
+  const canManage = (await getUser())?.role === ROLES.ADMIN;
   const page = parseInt((await searchParams).page || "1");
   const search = (await (await searchParams).search) || "";
   const createdAt = (await (await searchParams).createdAt) as QuerySortType;
@@ -30,6 +33,7 @@ const page = async ({ searchParams }: StaffPageProps) => {
         createdAt={createdAt}
         updatedAt={updatedAt}
         role={role}
+        canManage={canManage}
       />
     </div>
   );
