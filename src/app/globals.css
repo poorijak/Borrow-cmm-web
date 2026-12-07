@@ -41,12 +41,15 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --color-black: var(--black);
 }
 
 :root {
+  --color-kumo-brand: oklch(0.5772 0.2324 260);
+  --color-kumo-danger: oklch(0.577 0.245 27.325);
   --radius: 0.65rem;
-  --background: hsl(0 0% 100%);
-  --foreground: hsl(222.2 84% 4.9%);
+  --background: #fbfbfb;
+  --foreground: var(--black);
   --card: hsl(0 0% 100%);
   --card-foreground: hsl(222.2 84% 4.9%);
   --popover: hsl(0 0% 100%);
@@ -58,6 +61,7 @@
   --muted: hsl(210 40% 96.1%);
   --muted-foreground: hsl(215.4 16.3% 46.9%);
   --accent: hsl(210 40% 96.1%);
+  --black: #1c1c1c;
   --accent-foreground: hsl(222.2 47.4% 11.2%);
   --destructive: hsl(0 84.2% 60.2%);
   --destructive-foreground: hsl(210 40% 98%);
@@ -80,8 +84,14 @@
 }
 
 .dark {
+  --color-kumo-brand: color-mix(in oklch, oklch(0.5772 0.2324 260), black 10%);
+  --color-kumo-danger: color-mix(
+    in oklch,
+    oklch(0.577 0.245 27.325),
+    black 10%
+  );
   --background: hsl(222.2 84% 4.9%);
-  --foreground: hsl(210 40% 98%);
+  --foreground: var(--black);
   --card: hsl(222.2 84% 4.9%);
   --card-foreground: hsl(210 40% 98%);
   --popover: hsl(222.2 84% 4.9%);
@@ -116,14 +126,84 @@
 
 @theme {
   --font-sans: var(--font-line-seed), system-ui, sans-serif;
+  --text-xs: calc(0.75rem + 1.5px);
+  --text-sm: calc(0.875rem + 1.5px);
+  --text-base: calc(1rem + 1.5px);
+  --text-lg: calc(1.125rem + 1.5px);
+  --text-xl: calc(1.25rem + 1.5px);
+  --text-2xl: calc(1.5rem + 1.5px);
+  --text-3xl: calc(1.875rem + 1.5px);
+  --text-4xl: calc(2.25rem + 1.5px);
+  --text-5xl: calc(3rem + 1.5px);
+  --text-6xl: calc(3.75rem + 1.5px);
+  --text-7xl: calc(4.5rem + 1.5px);
+  --text-8xl: calc(6rem + 1.5px);
+  --text-9xl: calc(8rem + 1.5px);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-line-seed), system-ui, sans-serif;
+  }
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes ring-shrink {
+  0% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+
+  100% {
+    /* สิ้นสุด: บีบลงมาเหลือ ring หนา 2px */
+    box-shadow: 0 0 0 2px var(--primary);
+  }
+}
+
+.animate-ring-shrink {
+  animation: ring-shrink 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes chatbot-look-around {
+  0%,
+  12%,
+  88%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20%,
+  30% {
+    transform: translate(-2px, 0);
+  }
+  40%,
+  50% {
+    transform: translate(2px, 0);
+  }
+  60%,
+  68% {
+    transform: translate(0, -1.5px);
+  }
+  76%,
+  82% {
+    transform: translate(0, 1.5px);
+  }
+}
+
+.chatbot-eyes {
+  animation: chatbot-look-around 8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chatbot-eyes {
+    animation: none;
   }
 }

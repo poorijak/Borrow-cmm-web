@@ -1,7 +1,7 @@
 import React from "react";
 import RequestHeader from "@/feature/admin/requests/components/list/request-header";
 import RequestList from "@/feature/admin/requests/components/list/request-list";
-import { RequestQueryType } from "@/types";
+import { RequestQueryType } from "@/feature/admin/requests/types";
 
 interface RequestPageProps {
   searchParams: Promise<{
@@ -24,7 +24,7 @@ const page = async ({ searchParams }: RequestPageProps) => {
   const teacherId = params.teacherId?.split(",");
 
   return (
-    <div className="space-y-5">
+    <div className="-m-5 min-h-[calc(100dvh-4rem)] space-y-5 bg-white p-5">
       <RequestHeader />
       <RequestList
         page={page}

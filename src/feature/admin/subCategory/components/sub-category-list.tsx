@@ -3,7 +3,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import React, { useState } from "react";
 import { useGetSubCategories } from "../hooks/useSubCate";
-import { Categories, SubCategories } from "@/types";
+import { Categories, SubCategories } from "../types";
 import { Button } from "@/components/ui/button";
 import { ChevronsUpDown, EllipsisVertical, Pencil, Trash2 } from "lucide-react";
 import {
@@ -17,13 +17,15 @@ import EditSubCateModal from "./edit-sub-category-modal";
 import Pagination from "@/components/shared/pagination";
 import { useRouter, useSearchParams } from "next/navigation";
 import DeleleCategoryModal from "../../equipmentCategory/components/delete-modal";
+import { useSubCategorySocket } from "../../equipmentCategory/hooks/useCategorySocket";
 
 interface SubCategoryListProps {
+  canManage: boolean;
   id: string;
   page: number;
 }
 
-const SubCategoryList = ({ id, page }: SubCategoryListProps) => {
+const SubCategoryList = ({ id, page, canManage }: SubCategoryListProps) => {
   // state
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -43,6 +45,7 @@ const SubCategoryList = ({ id, page }: SubCategoryListProps) => {
   const sp = useSearchParams();
   const { data } = useGetSubCategories(id, page);
 
+  useSubCategorySocket();
   const meta = data?.meta;
   const subCategores = data?.data ?? [];
 
@@ -75,7 +78,7 @@ const SubCategoryList = ({ id, page }: SubCategoryListProps) => {
       ),
       size: 50,
       cell: ({ row }) => {
-        return <div className="text-center">{row.original.equipmentCout}</div>;
+        return <div className="text-center">{row.original.equipmentCount}</div>;
       },
     },
     {
@@ -138,7 +141,11 @@ const SubCategoryList = ({ id, page }: SubCategoryListProps) => {
       <div className="space-y-5">
         <DataTable
           data={subCategores}
-          columns={columns}
+          columns={
+            canManage
+              ? columns
+              : columns.filter((column) => column.id !== "actions")
+          }
           searchbar={false}
           className="min-h-[297px]"
         />

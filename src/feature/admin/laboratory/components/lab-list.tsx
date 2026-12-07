@@ -9,29 +9,38 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Icon } from "@iconify/react";
-import { ActiveStatus, LaboratoryAdmin } from "@/types";
+import { ActiveStatus } from "@/common/types";
+import { LaboratoryAdmin } from "@/feature/laboratory/types";
 import { ChevronsUpDown, EllipsisVertical, Pencil, Trash2 } from "lucide-react";
 import React, { useState } from "react";
 import { useLaboratory, useUpdateStatus } from "../hooks/useLaboratory";
 import TabsMenu from "@/components/shared/tabsMenu";
 import DataTableContent, { DataTable } from "@/components/shared/data-table";
 import { ColumnDef } from "@tanstack/react-table";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import { getPublicUrl } from "@/lib/utils";
 import DataTableSearch from "@/components/shared/data-table-search";
 import Pagination from "@/components/shared/pagination";
 import { useRouter, useSearchParams } from "next/navigation";
 import UpsertLabModal from "./upsert-lab-modal";
 import DeleteLabModal from "./delete-lab-modal";
+import { useLaboratorySocket } from "../hooks/useLaboratorySocket";
 
 interface LaboratoryListProps {
+  canManage: boolean;
   page: number;
   status: ActiveStatus;
   search: string;
 }
 
-const LaboratoryList = ({ page, status, search }: LaboratoryListProps) => {
-  const { data } = useLaboratory(status, search, page, undefined);
+const LaboratoryList = ({
+  page,
+  status,
+  search,
+  canManage,
+}: LaboratoryListProps) => {
+  const { data, isLoading } = useLaboratory(status, search, page, undefined);
+  useLaboratorySocket();
   const [isUpsertOpen, setIsUpsertOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isSelected, setIsSeleted] = useState<LaboratoryAdmin | undefined>(
@@ -97,6 +106,7 @@ const LaboratoryList = ({ page, status, search }: LaboratoryListProps) => {
 
         return (
           <DropdownStatus
+            readOnly={!canManage}
             value={value}
             onStatusChange={(setNewStatus) => {
               mutate({ id: row.original.id, newStatus: setNewStatus });
@@ -222,7 +232,15 @@ const LaboratoryList = ({ page, status, search }: LaboratoryListProps) => {
           className="w-80"
           placeholder="เช่น ห้องปฏิบัติการ WINDOW , CB30603"
         />
-        <DataTableContent data={laboratory} columns={columns} />
+        <DataTableContent
+          data={laboratory}
+          columns={
+            canManage
+              ? columns
+              : columns.filter((column) => column.id !== "actions")
+          }
+          isLoading={isLoading}
+        />
         <Pagination
           page={page}
           total={data?.meta.totalCount}

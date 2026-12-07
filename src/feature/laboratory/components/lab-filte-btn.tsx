@@ -40,6 +40,7 @@ const LabFilterBtn = () => {
 
     router.push(`${pathName}?${newParams.toString()}`);
   };
+
   const handlePickDate = (selectedDate: Date | undefined) => {
     setDate(selectedDate);
     if (selectedDate) {
@@ -60,7 +61,7 @@ const LabFilterBtn = () => {
   return (
     <div className="flex flex-col items-center gap-10 md:flex-row md:justify-between">
       <div className="flex w-full flex-col gap-5 md:flex-row">
-        <div className="border-border flex flex-col items-start gap-7 px-0 pb-5 md:border-r md:px-5 md:pb-0">
+        <div className="border-border flex flex-col items-start gap-7 pr-5 pb-5 md:border-r md:pb-0">
           <h1 className="text-lg font-bold">
             วันที่ใช้ห้อง <span className="text-destructive">*</span>
           </h1>
@@ -75,7 +76,7 @@ const LabFilterBtn = () => {
                     <>เลือกเวลาที่เข้าใช้ห้อง</>
                   )}
                 </Button>
-                <Badge className="absolute -top-4 -left-1 -rotate-4">
+                <Badge className="absolute -top-4 -left-1 -rotate-3">
                   วันที่เข้าใช้ห้อง
                 </Badge>
               </div>

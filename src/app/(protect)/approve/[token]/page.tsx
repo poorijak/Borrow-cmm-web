@@ -1,7 +1,5 @@
-import ApprovalContent from "@/feature/approval/components/approval-content";
-import ApprovalHeader from "@/feature/approval/components/approval-header";
-import ApprovalWrapper from "@/feature/approval/components/approval-wrapper";
 import React from "react";
+import ApprovalWrapper from "@/feature/approval/components/approval-wrapper";
 
 interface ApprovalPageProps {
   params: { token: string };
@@ -13,7 +11,7 @@ const page = async ({ params }: ApprovalPageProps) => {
   console.log("token ", token);
 
   return (
-    <div className="w-full">
+    <div className="-m-5 min-h-[calc(100dvh-4rem)] bg-white p-5">
       <ApprovalWrapper token={token} />
     </div>
   );

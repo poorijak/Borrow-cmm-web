@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { NextRequest } from "next/server";
 import { decodeJwt } from "jose";
-import { jwtPayload, ROLES } from "@/types";
+import { jwtPayload } from "@/feature/auth/types";
+import { ROLES } from "@/feature/users/types";
 
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -24,13 +25,11 @@ export async function middleware(request: NextRequest) {
 
   if (!accessToken && refreshToken) {
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/auth/refresh`,
-        {
-          method: "GET",
-          headers: { Cookie: `refreshToken=${refreshToken}` },
-        },
-      );
+      const apiUrl = process.env.API_INTERNAL_URL;
+      const response = await fetch(`${apiUrl}/auth/refresh`, {
+        method: "GET",
+        headers: { Cookie: `refreshToken=${refreshToken}` },
+      });
 
       if (response.ok) {
         const nextResponse = NextResponse.next();

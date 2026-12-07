@@ -4,7 +4,8 @@ import TabsMenu from "@/components/shared/tabsMenu";
 import React, { useState } from "react";
 import { useCourse, useUpdateStatus } from "../hooks/useCourse";
 import { ColumnDef } from "@tanstack/react-table";
-import { ActiveStatus, Course } from "@/types";
+import { ActiveStatus } from "@/common/types";
+import { Course } from "../types";
 import DropdownStatus from "@/components/shared/dropdown-status";
 import { Icon } from "@iconify/react";
 import { Button } from "@/components/ui/button";
@@ -23,13 +24,20 @@ import DataTableSearch from "@/components/shared/data-table-search";
 import DeleteCourseModal from "./delete-equipment-modal";
 
 interface CourseListProps {
+  canManage: boolean;
   status: ActiveStatus;
   page: number;
   courseId?: string;
   search: string;
 }
 
-const CourseList = ({ search, status, page, courseId }: CourseListProps) => {
+const CourseList = ({
+  search,
+  status,
+  page,
+  courseId,
+  canManage,
+}: CourseListProps) => {
   const router = useRouter();
   const sp = useSearchParams();
   const pathName = usePathname();
@@ -37,7 +45,13 @@ const CourseList = ({ search, status, page, courseId }: CourseListProps) => {
   const [isUpsertOpen, setIsUpsertOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isSelected, setIsSelected] = useState<Course | undefined>(undefined);
-  const { data } = useCourse(status, search, courseId, page, undefined);
+  const { data, isLoading } = useCourse(
+    status,
+    search,
+    courseId,
+    page,
+    undefined,
+  );
   const { mutate } = useUpdateStatus();
 
   const courses = data?.data ?? [];
@@ -87,6 +101,7 @@ const CourseList = ({ search, status, page, courseId }: CourseListProps) => {
 
         return (
           <DropdownStatus
+            readOnly={!canManage}
             value={value}
             onStatusChange={(setNewStatus) => {
               mutate({ id: row.original.id, newStatus: setNewStatus });
@@ -206,7 +221,15 @@ const CourseList = ({ search, status, page, courseId }: CourseListProps) => {
         <div className="w-80">
           <DataTableSearch placeholder="ค้นหารายวิชา เช่น Web Development, CMM123" />
         </div>
-        <DataTableContent data={courses} columns={columns} />
+        <DataTableContent
+          data={courses}
+          columns={
+            canManage
+              ? columns
+              : columns.filter((column) => column.id !== "actions")
+          }
+          isLoading={isLoading}
+        />
         <Pagination
           totalPages={data?.meta.totalPage ?? 1}
           total={data?.meta.totalCount}

@@ -1,7 +1,10 @@
+"use client";
 import { Separator } from "@/components/ui/separator";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import Link from "next/link";
 import React from "react";
+import { ArrowRight } from "lucide-react";
+import { ArrowRightIcon } from "@phosphor-icons/react";
 
 const EquipmentSection = () => {
   return (
@@ -9,30 +12,77 @@ const EquipmentSection = () => {
       <div className="flex justify-between">
         <h1 className="w-60 text-2xl font-bold">บริการสำหรับนักศึกษา</h1>
       </div>
-      <div className="flex flex-col gap-4 md:flex-row">
-        <div className="group relative aspect-square h-48 w-full cursor-pointer overflow-hidden rounded-lg border md:w-[450px]">
-          <Link href="/equipment" className="">
+      <div className="flex flex-col items-center justify-center gap-12 px-0 pt-8 md:flex-row md:items-stretch md:gap-4 md:px-10">
+        <div className="group relative h-48 w-full max-w-[480px] min-w-0 cursor-pointer rounded-[20px] border bg-linear-to-b from-[#0065F4] to-[#004EBC] shadow-sm md:flex-1">
+          <div className="pointer-events-none absolute -top-20 bottom-10 left-1/2 size-70 -translate-x-1/2">
             <Image
               alt="Preview-category"
               src="/images/cmm/Equipment_cate.webp"
               fill
               unoptimized
-              className="object-contain transition-transform duration-200 group-hover:scale-110" // ใช้ object-cover ถ้าอยากให้รูปเต็มพื้นที่โดยไม่สนสัดส่วน
+              showLoadingEffect={false}
+              className="object-contain transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none"
             />
-            <h2 className="absolute bottom-2 left-5 text-lg font-bold">
+          </div>
+          <Link
+            href="/equipment"
+            className="focus-visible:outline-primary absolute inset-0 rounded-[11px] focus-visible:outline-2 focus-visible:outline-offset-4"
+          >
+            <div className="absolute right-5 bottom-3 flex size-8 items-center justify-center rounded-full bg-white">
+              <ArrowRightIcon
+                weight="bold"
+                className="transition-transform duration-300 group-hover:-rotate-45"
+                size={20}
+              />
+            </div>
+            <h2 className="absolute bottom-2 left-5 text-2xl font-bold text-white">
               ยืมอุปกรณ์
             </h2>
           </Link>
         </div>
-        <div className="group relative aspect-square h-48 w-full cursor-pointer overflow-hidden rounded-lg border md:w-[450px]">
+        <div className="group relative h-48 w-full max-w-[480px] min-w-0 cursor-pointer rounded-[20px] border bg-linear-to-b from-[#0065F4] to-[#004EBC] shadow-sm md:flex-1">
+          <div className="pointer-events-none absolute -top-17 bottom-10 left-1/2 size-70 -translate-x-1/2">
+            <Image
+              alt="Preview-category"
+              src="/images/cmm/SET_PHOTO_1.webp"
+              showLoadingEffect={false}
+              fill
+              unoptimized
+              className="object-contain transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none"
+            />
+          </div>
+          <Link
+            href="/equipment-set"
+            className="focus-visible:outline-primary absolute inset-0 rounded-[20px] focus-visible:outline-2 focus-visible:outline-offset-4"
+          >
+            <h2 className="absolute bottom-2 left-5 text-2xl font-bold text-white">
+              ยืมเซ็ตอุปกรณ์
+            </h2>
+            <div className="absolute right-5 bottom-3 flex size-8 items-center justify-center rounded-full bg-white">
+              <ArrowRightIcon
+                weight="bold"
+                className="transition-transform duration-300 group-hover:-rotate-45"
+                size={20}
+              />
+            </div>
+          </Link>
+        </div>
+        <div className="group relative h-48 w-full max-w-[480px] min-w-0 cursor-pointer overflow-hidden rounded-lg border bg-white shadow-sm md:flex-1">
           <Link href="/laboratory">
             <div className="absolute inset-0 z-0 bg-[url('/images/cmm/Lab_borrow.webp')] bg-cover bg-center transition-transform duration-500 group-hover:scale-110" />
 
-            <div className="absolute inset-0 z-10 bg-black/20 group-hover:bg-black/40" />
+            <div className="absolute inset-0 z-10 group-hover:bg-black/40" />
 
             <h2 className="absolute bottom-2 left-5 z-20 text-lg font-bold text-white">
               จองห้องปฏิบัติการ
             </h2>
+            <div className="absolute right-5 bottom-3 z-20 flex size-8 items-center justify-center rounded-full bg-white">
+              <ArrowRightIcon
+                weight="bold"
+                className="transition-transform duration-300 group-hover:-rotate-45"
+                size={20}
+              />
+            </div>
           </Link>
         </div>
       </div>

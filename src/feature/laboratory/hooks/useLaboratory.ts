@@ -1,6 +1,30 @@
 import api from "@/lib/axios";
-import { Laboratory, LaboratorySortType } from "@/types";
+import { Laboratory } from "../types";
+import { LaboratorySortType } from "@/common/types";
 import { useQuery } from "@tanstack/react-query";
+
+export const useGetMonthlyLaboratoryAvailability = (
+  laboratoryId: string,
+  month: string,
+) =>
+  useQuery({
+    queryKey: ["laboratory", laboratoryId, "monthly-availability", month],
+    enabled: Boolean(laboratoryId && month),
+    queryFn: async () => {
+      const { data } = await api.get<{
+        laboratoryId: string;
+        month: string;
+        days: {
+          date: string;
+          availableSlots: LaboratorySortType[];
+          availableQty: number;
+        }[];
+      }>(`/laboratory/${laboratoryId}/monthly-availability`, {
+        params: { month },
+      });
+      return data;
+    },
+  });
 
 export const useGetLaboratory = (
   bookingDate?: string,
@@ -16,7 +40,6 @@ export const useGetLaboratory = (
             slot,
           },
         });
-
         return data;
       } else {
         const { data } = await api.get<Laboratory[]>("/laboratory");

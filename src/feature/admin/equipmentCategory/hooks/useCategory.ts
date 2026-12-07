@@ -1,13 +1,26 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { upsertCategory } from "../server/category";
 import { toast } from "sonner";
 import { CategoryFormValue } from "@/schemas";
-import { ActiveStatus, CategoriesResponse } from "@/types";
+import { ActiveStatus } from "@/common/types";
+import { CategoriesResponse } from "../types";
 import api from "@/lib/axios";
+import { number } from "zod";
 
 interface updateStatusValue {
   id: string;
   newStatus: ActiveStatus;
+}
+
+interface GetCategoriseParams {
+  page?: number;
+  limit?: number;
+  status?: ActiveStatus;
 }
 
 export const useMutationCategory = () => {
@@ -46,16 +59,34 @@ export const useDeleteCategory = () => {
   return mutate;
 };
 
-export const useGetCategories = (
+export function useGetCategories(
+  params?: GetCategoriseParams,
+): ReturnType<typeof useQuery<CategoriesResponse>>;
+
+export function useGetCategories(
   page?: number,
   limit?: number,
-  status?: ActiveStatus
-) => {
-  const query = useQuery({
-    queryKey: ["categories", status, page],
-    queryFn: async ({ queryKey }) => {
-      const [, status, page] = queryKey as ["categories", ActiveStatus, number];
+  status?: ActiveStatus,
+): ReturnType<typeof useQuery<CategoriesResponse>>;
 
+export function useGetCategories(
+  pageOrParams?: number | GetCategoriseParams,
+  limitArg?: number,
+  statusArg?: ActiveStatus,
+) {
+  const isObject = typeof pageOrParams === "object" && pageOrParams !== null;
+
+  const { page, limit, status } = isObject
+    ? pageOrParams
+    : {
+        page: pageOrParams,
+        limit: limitArg,
+        status: statusArg,
+      };
+
+  const query = useQuery({
+    queryKey: ["categories", status, page, limit],
+    queryFn: async () => {
       const { data } = await api.get<CategoriesResponse>("/categories", {
         params: { status, page, limit },
       });
@@ -64,6 +95,22 @@ export const useGetCategories = (
     },
   });
   return query;
+}
+
+export const useGetCategoriesInfinite = () => {
+  return useInfiniteQuery({
+    queryKey: ["categories", "infinite"],
+    initialPageParam: 1,
+    queryFn: async () => {
+      const { data } = await api.get<CategoriesResponse>("/categories");
+      return data;
+    },
+
+    getNextPageParam: (lastPage) => {
+      const { page, totalPages } = lastPage.meta;
+      return page < totalPages ? page + 1 : undefined;
+    },
+  });
 };
 
 export const useUpdateStatus = () => {
@@ -102,10 +149,10 @@ export const useUpdateStatus = () => {
             data: oldData.data.map((item) =>
               item.id === variables.id
                 ? { ...item, status: variables.newStatus }
-                : item
+                : item,
             ),
           };
-        }
+        },
       );
 
       return { prevCategories };
@@ -123,4 +170,29 @@ export const useUpdateStatus = () => {
     },
   });
   return mutate;
+};
+
+export const useGetAllCategories = (enabled = true) => {
+  return useQuery({
+    queryKey: ["categories", "all"],
+    enabled,
+    queryFn: async ({ signal }) => {
+      const { data: firstPage } = await api.get<CategoriesResponse>(
+        "/categories",
+        {
+          params: { page: 1, limit: 100 },
+          signal,
+        },
+      );
+      const categories = [...firstPage.data];
+      for (let page = 2; page <= firstPage.meta.totalPages; page++) {
+        const { data } = await api.get<CategoriesResponse>("/categories", {
+          params: { page, limit: 100 },
+          signal,
+        });
+        categories.push(...data.data);
+      }
+      return categories;
+    },
+  });
 };

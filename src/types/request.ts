@@ -1,99 +1,183 @@
-import { Course } from "./course";
-import { User } from "./user";
-import { EquipmentStatus, LabStatus, RequestStatus } from "./checkout";
-import { Equipment } from "./equipment";
-import { Laboratory } from "./laboratory";
-import { LaboratorySortType } from "./params";
+import type { EquipmentTagStatus } from "@/common/types";
+import {
+  EquipmentStatus,
+  LabStatus,
+  RequestStatus,
+} from "@/feature/checkout/types";
+import { Laboratory } from "@/feature/laboratory/types";
+import { LaboratorySortType } from "@/common/types";
 
-export interface BorrowRequestTableItem {
+export interface SubjectDetail {
+  code: string;
+  label: string;
+}
+
+export interface TeacherDetail {
   id: string;
-  status: EquipmentStatus | LabStatus;
-  requestType: string;
-  borrower: string;
+  name: string;
+  email: string;
+  profileImage: string | null;
   createdAt: string;
-  subject: {
-    subjectId: string;
-    sujectCode: string;
-  };
-  teacher: {
-    teacherId: string;
-    teacherName: string;
-  };
-  purpose: string;
+  updatedAt: string;
+  borrowedQTY: number;
+  overDueQTY: number;
+  role: "administrater" | "moderater" | "student" | "instructor";
 }
 
-export interface BorrowRequestResponse {
-  data: BorrowRequestTableItem[];
-  meta: {
-    totalCount: number;
-    page: number;
-    totalPage: number;
-  };
-}
-
-export type RequestQueryType = "equipment" | "lab";
-
-export interface EquipmentRequestItemDetail {
-  id: string;
-  detailId: string;
-  equipmentId: string;
-  quantity: number;
-  equipment: Equipment;
-}
-
-export interface LabBookingWithLab {
-  id: string;
-  laboratoryId: string;
-  detailId: string;
-  bookingDate: string;
-  slot: LaboratorySortType;
-  status: LabStatus;
-  laboratory: Laboratory;
-}
-
-export interface EquipmentDetailWithRelations {
-  id: string;
-  requestId: string;
-  status: EquipmentStatus;
-  subjectId: string;
-  teacherId: string;
-  purpose: string;
-  additionalItems: string | null;
-  borrowDate: string;
-  returnDate: string;
-  actualReturnDate: string | null;
-  remark: string | null;
-  equipmentRequestItems: EquipmentRequestItemDetail[];
-  course?: Course;
-  teacher?: User;
-}
-
-export interface LabBookingDetailWithRelations {
-  id: string;
-  requestId: string;
-  status: LabStatus;
-  subjectId: string;
-  teacherId: string;
-  usageDetails: string;
-  memberNames: string;
-  remark: string | null;
-  labBookings: LabBookingWithLab[];
-  course?: Course;
-  teacher?: User;
-}
-
-export interface BorrowRequestDetail {
+export interface BorrowRequestUserInfo {
+  isRead: boolean;
   id: string;
   userId: string;
   fullName: string;
+  requestCode: string;
   studentId: string;
   phone: string;
   email: string;
   educationLevel: string;
   idCardImage: string;
-  status: RequestStatus;
+  status: RequestStatus | string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface RequestEquipmentTag {
+  id: string;
+  tagCode: string;
+  equipmentId: string;
+  status: EquipmentTagStatus;
   createdAt: string;
   updatedAt: string;
-  equipmentDetail: EquipmentDetailWithRelations | null;
-  labBookingDetails: LabBookingDetailWithRelations | null;
 }
+
+export interface RequestEquipmentBooking {
+  equipmentId: string;
+  equipmentTagId: string;
+  bookingDate: string;
+  returnDate: string;
+  equipmentTag: RequestEquipmentTag;
+}
+
+export interface ApprovalEquipmentItem {
+  id: string;
+  detailId: string;
+  equipmentId: string;
+  quantity: number;
+  borrowDate: string;
+  returnDate: string;
+  isAvailable: boolean;
+  availableQty?: number;
+  type: "single";
+  equipment: {
+    id: string;
+    title: string;
+    mainImage: string;
+    totalStock?: number;
+    subCategoryId?: string;
+    equipmentTags?: RequestEquipmentTag[];
+  };
+}
+
+export interface ApprovalEquipmentSetItemDetail {
+  quantity: number;
+  equipment: {
+    id: string;
+    title?: string;
+    mainImage?: string;
+    equipmentTags?: RequestEquipmentTag[];
+  };
+}
+
+export interface ApprovalEquipmentSetItem {
+  id: string;
+  detailId: string;
+  equipmentSetId: string;
+  quantity: number;
+  borrowDate: string;
+  returnDate: string;
+  isAvailable: boolean;
+  type: "set";
+  equipmentSet: {
+    id: string;
+    title: string;
+    mainImage: string;
+    equipmentSetItems?: ApprovalEquipmentSetItemDetail[];
+  };
+}
+
+export type ApprovalEquipmentEntity =
+  ApprovalEquipmentItem | ApprovalEquipmentSetItem;
+
+// ข้อมูลรายละเอียดการยืมอุปกรณ์
+export interface EquipmentDetailApproval {
+  id: string;
+  subjectId: string;
+  purpose: string;
+  teacherId: string;
+  teacherDetail: TeacherDetail;
+  additionalItems: string | null;
+  status: EquipmentStatus;
+  subjectDetail: SubjectDetail;
+  equipmentEntity: ApprovalEquipmentEntity[];
+  equipmentBookings?: RequestEquipmentBooking[];
+  createdAt?: string;
+  updatedAt?: string;
+  borrowDate?: string;
+  returnDate?: string;
+  actualReturnDate?: string | null;
+  teacherApprovedAt?: string | null;
+  teacherRejectedAt?: string | null;
+  staffId?: string | null;
+  staffApprovedAt?: string | null;
+  staffRejectedAt?: string | null;
+  rejectReason?: string | null;
+}
+
+export interface LabBookingApprovalItem {
+  id: string;
+  detailId?: string;
+  bookingDate: string;
+  slot: LaboratorySortType;
+  status: LabStatus;
+  laboratoryId: string;
+  laboratory: Laboratory;
+  expiresAt?: string;
+}
+
+export interface LabDetailApproval {
+  id: string;
+  requestId?: string;
+  subjectId: string;
+  teacherId: string;
+  teacherDetail: TeacherDetail | null;
+  usageDetails: string;
+  memberNames: string;
+  status: LabStatus;
+  subjectDetail: SubjectDetail;
+  labBookings: LabBookingApprovalItem[];
+  teacherApprovedAt?: string | null;
+  teacherRejectedAt?: string | null;
+  staffId?: string | null;
+  staffApprovedAt?: string | null;
+  staffRejectedAt?: string | null;
+  rejectReason?: string | null;
+}
+
+export interface RequestBorrowType {
+  request: BorrowRequestUserInfo;
+  equipmentDetail: EquipmentDetailApproval | null;
+  labDetail: LabDetailApproval | null;
+}
+
+export type {
+  RequestStatus,
+  EquipmentStatus,
+  LabStatus,
+} from "@/feature/checkout/types";
+
+export { ReqStatus, EqStatus } from "@/feature/checkout/types";
+
+export type requestBorrowType = RequestBorrowType;
+export type BorrowRequestType = RequestBorrowType;
+export type BorrowRequestApproval = BorrowRequestUserInfo;
+export type FindRequestApprovalResponse = RequestBorrowType;
+export type subjectDetailType = SubjectDetail;

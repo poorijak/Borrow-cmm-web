@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 import SidebarMain from "../sidebar/sidebar-main";
 import { adminServices, studentService } from "../sidebar/sidebar-list";
 import SideFooter from "../sidebar/sidebar-footer";
-import { User } from "@/types";
+import { User } from "@/feature/users/types";
 
 interface AppSidebar {
   type: "Admin" | "Student";
@@ -29,7 +29,7 @@ export function AppSidebar({ type, user }: AppSidebar) {
   const currentPath = usePathname();
 
   return (
-    <Sidebar variant="floating" collapsible="icon">
+    <Sidebar variant="floating" collapsible="icon" className="z-50">
       <SidebarHeader className="p-5">
         <SidebarMenu>
           <SidebarMenuItem>

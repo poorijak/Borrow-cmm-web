@@ -4,11 +4,30 @@ import {
   Briefcase,
   Building,
   Clipboard,
+  LucideIcon,
   User2,
   UserMinus,
 } from "lucide-react";
+import CpuAi from "@/components/icons/cpu-ai";
 
-export const studentService = [
+export interface SidebarSubItem {
+  title: string;
+  href: string;
+}
+
+export interface SidebarItem {
+  title: string;
+  href: string;
+  icon: LucideIcon;
+  subItems?: SidebarSubItem[];
+}
+
+export interface SidebarGroup {
+  label: string;
+  items: SidebarItem[];
+}
+
+export const studentService: SidebarGroup[] = [
   {
     label: "บริการ",
     items: [
@@ -16,6 +35,16 @@ export const studentService = [
         title: "ยืม/คืนอุปกรณ์",
         href: "/equipment",
         icon: Box,
+        subItems: [
+          {
+            title: "อุปกรณ์",
+            href: "/equipment",
+          },
+          {
+            title: "เซ็ตอุปกรณ์",
+            href: "/equipment-set",
+          },
+        ],
       },
       {
         title: "จองห้องปฏิบัติการ",
@@ -26,7 +55,7 @@ export const studentService = [
   },
 ];
 
-export const adminServices = [
+export const adminServices: SidebarGroup[] = [
   {
     label: "บริการ",
     items: [
@@ -43,22 +72,14 @@ export const adminServices = [
           {
             title: "หมวดหมู่อุปกรณ์",
             href: "/admin/category",
-            // subItems: [
-            //   { title: "กล้อง", href: "/admin/equipmentCategory/camera" },
-            //   { title: "เลนส์", href: "/admin/equipmentCategory/lens" },
-            //   { title: "ไฟ", href: "/admin/equipmentCategory/light" },
-            //   {
-            //     title: "ไมโครโฟน",
-            //     href: "/admin/equipmentCategory/microphone",
-            //   },
-            //   { title: "ขาตั้งกล้อง", href: "/admin/equipmentCategory/tripod" },
-            //   { title: "ชุดพร้อมใช้", href: "/admin/equipmentCategory/sets" },
-            //   { title: "อื่นๆ", href: "/admin/equipmentCategory/others" },
-            // ],
           },
           {
             title: "อุปกรณ์",
             href: "/admin/equipment",
+          },
+          {
+            title: "เซ็ตอุปกรณ์",
+            href: "/admin/equipment-set",
           },
         ],
       },
@@ -71,6 +92,21 @@ export const adminServices = [
         title: "จัดการห้องปฏิบัติการ",
         href: "/admin/laboratory",
         icon: Building,
+      },
+      {
+        title: "ป้าเป็ด AI",
+        href: "/admin/papedAI",
+        icon: CpuAi,
+        subItems: [
+          {
+            title: "คลังข้อมูลป้าเป็ด AI",
+            href: "/admin/papedAI/documents",
+          },
+          {
+            title: "ตั้งค่าป้าเป็ด AI",
+            href: "/admin/papedAI/setting",
+          },
+        ],
       },
     ],
   },

@@ -8,7 +8,7 @@ import { Save } from "lucide-react";
 import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useMutateCourse } from "../hooks/useCourse";
-import { Course } from "@/types";
+import { Course } from "../types";
 
 interface UpsertCourseModalProps {
   open: boolean;
@@ -27,15 +27,15 @@ const UpsertCourseModal = ({
     resolver: zodResolver(courseFormSchema),
     defaultValues: data
       ? {
-          label: data.label,
-          code: data.code,
-          courseId: data.id,
-        }
+        label: data.label,
+        code: data.code,
+        courseId: data.id,
+      }
       : {
-          label: "",
-          code: "",
-          courseId: "",
-        },
+        label: "",
+        code: "",
+        courseId: "",
+      },
     mode: "onSubmit",
   });
 

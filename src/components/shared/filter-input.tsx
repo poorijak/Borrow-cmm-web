@@ -9,6 +9,7 @@ import {
 } from "../ui/dropdown-menu";
 import { Badge } from "../ui/badge";
 import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface Options<T> {
   label: string;
@@ -22,6 +23,7 @@ interface FilterInputProps<T> {
   onFilterChange: (value: T) => void;
   icon?: React.ReactNode;
   type?: "checkbox" | "radio";
+  className?: string;
 }
 
 const FilterInput = <T extends string | number>({
@@ -31,18 +33,22 @@ const FilterInput = <T extends string | number>({
   onFilterChange,
   icon,
   type = "checkbox",
+  className,
 }: FilterInputProps<T>) => {
   const selectedOptions = filterOptions.filter((v) =>
     seletedValue.includes(v.value),
   );
 
   return (
-    <div>
+    <div className={cn("min-w-0", className)}>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Badge
             variant="outline"
-            className="flex items-center gap-2 rounded-md border-dashed border-slate-300 px-3 py-2 hover:cursor-pointer"
+            className={cn(
+              "flex items-center gap-2 rounded-md border-dashed border-slate-300 px-3 py-2 hover:cursor-pointer",
+              className,
+            )}
           >
             {icon}
             <div className="flex items-center gap-2 text-slate-600">
@@ -50,7 +56,7 @@ const FilterInput = <T extends string | number>({
             </div>
 
             {selectedOptions.length > 0 && (
-              <div className="ml-1 flex items-center gap-1 border-l pl-2">
+              <div className="ml-1 flex w-full items-center justify-between gap-1 border-l pl-2">
                 {selectedOptions.length <= 1 ? (
                   <Badge variant="secondary" className="px-1 font-normal">
                     {selectedOptions[0]?.label}
@@ -72,7 +78,7 @@ const FilterInput = <T extends string | number>({
                 )}
               </div>
             )}
-            <ChevronDown className="size-4 opacity-50" />
+            <ChevronDown className="size-7 shrink-0 opacity-50" />
           </Badge>
         </DropdownMenuTrigger>
 

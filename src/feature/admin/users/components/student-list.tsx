@@ -6,23 +6,30 @@ import { useGetStudent, useUpdateRole } from "../hooks/useUser";
 import DataTableContent, { DataTable } from "@/components/shared/data-table";
 import DataTableToolsBar from "@/components/shared/data-table-toolsbar";
 import Pagination from "@/components/shared/pagination";
-import { QuerySortType, User } from "@/types"; // เปลี่ยน Staff เป็น Student type
+import { QuerySortType } from "@/common/types";
+import { User } from "@/feature/users/types";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { Calendar, ChevronsUpDown } from "lucide-react";
 import DropdownStatus from "@/components/shared/dropdown-status";
 
 interface StudentListProps {
+  canManage: boolean;
   page: number;
   search: string;
   createdAt: QuerySortType;
 }
 
-const StudentList = ({ page, search, createdAt }: StudentListProps) => {
+const StudentList = ({
+  page,
+  search,
+  createdAt,
+  canManage,
+}: StudentListProps) => {
   // เปลี่ยนมาใช้ Hook สำหรับ Student โดยล็อค role เป็น 'student'
-  const { data } = useGetStudent(undefined, page, search, createdAt);
+  const { data, isLoading } = useGetStudent(undefined, page, search, createdAt);
 
   const router = useRouter();
   const sp = useSearchParams();
@@ -45,6 +52,7 @@ const StudentList = ({ page, search, createdAt }: StudentListProps) => {
                 alt="profile"
                 fill
                 src={row.original.profileImage}
+                fallbackSrc="/images/placeholder/no-picture-profile.webp"
               />
             </div>
           </div>
@@ -78,6 +86,7 @@ const StudentList = ({ page, search, createdAt }: StudentListProps) => {
 
         return (
           <DropdownStatus
+            readOnly={!canManage}
             value={value}
             onStatusChange={(setNewRole) => {
               mutate({ id: row.original.id, newRole: setNewRole });
@@ -213,7 +222,11 @@ const StudentList = ({ page, search, createdAt }: StudentListProps) => {
           handelFillter={handelFillter}
           handleClearAll={handleClearAll}
         />
-        <DataTableContent data={students} columns={columns} />
+        <DataTableContent
+          data={students}
+          columns={columns}
+          isLoading={isLoading}
+        />
         <Pagination
           page={page}
           totalPages={data?.meta.totalPage ?? 1}

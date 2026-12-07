@@ -40,6 +40,10 @@ type SidebarContextProps = {
   setOpenMobile: (open: boolean) => void
   isMobile: boolean
   toggleSidebar: () => void
+  openRight: boolean
+  openRightMobile: boolean
+  setOpenRightMobile: (open: boolean) => void
+  toggleRightSidebar: () => void
 }
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null)
@@ -68,6 +72,15 @@ function SidebarProvider({
 }) {
   const isMobile = useIsMobile()
   const [openMobile, setOpenMobile] = React.useState(false)
+  const [openRight, setOpenRight] = React.useState(false)
+  const [openRightMobile, setOpenRightMobile] = React.useState(false)
+  const toggleRightSidebar = React.useCallback(() => {
+    if (isMobile) {
+      setOpenRightMobile((open) => !open)
+    } else {
+      setOpenRight((open) => !open)
+    }
+  }, [isMobile])
 
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
@@ -122,8 +135,12 @@ function SidebarProvider({
       openMobile,
       setOpenMobile,
       toggleSidebar,
+      openRight,
+      openRightMobile,
+      setOpenRightMobile,
+      toggleRightSidebar,
     }),
-    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
+    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar, openRight, openRightMobile, toggleRightSidebar]
   )
 
   return (
@@ -155,6 +172,7 @@ function Sidebar({
   side = "left",
   variant = "sidebar",
   collapsible = "offcanvas",
+  mobileFullscreen = false,
   className,
   children,
   ...props
@@ -162,8 +180,15 @@ function Sidebar({
   side?: "left" | "right"
   variant?: "sidebar" | "floating" | "inset"
   collapsible?: "offcanvas" | "icon" | "none"
+  mobileFullscreen?: boolean
 }) {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  const context = useSidebar()
+  const { isMobile } = context
+  const state = side === "right"
+    ? (context.openRight ? "expanded" : "collapsed")
+    : context.state
+  const openMobile = side === "right" ? context.openRightMobile : context.openMobile
+  const setOpenMobile = side === "right" ? context.setOpenRightMobile : context.setOpenMobile
 
   if (collapsible === "none") {
     return (
@@ -187,7 +212,10 @@ function Sidebar({
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="bg-sidebar text-sidebar-foreground w-(--sidebar-width) p-0 [&>button]:hidden"
+          className={cn(
+            "bg-sidebar text-sidebar-foreground w-(--sidebar-width) p-0 [&>button]:hidden",
+            mobileFullscreen && "w-screen max-w-none sm:max-w-none"
+          )}
           style={
             {
               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,

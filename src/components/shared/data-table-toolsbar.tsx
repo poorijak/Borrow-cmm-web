@@ -31,17 +31,13 @@ const DataTableToolsBar = <T extends string | number>({
   pageParams,
 }: DataTableToolsBarProps<T>) => {
   return (
-    <div>
+    <div className="min-w-0">
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <p className="text-muted-foreground">กรอง</p>
-          <Button variant="link" onClick={handleClearAll}>
-            <Icon icon="heroicons:arrow-path-20-solid" />
-            รีเซ็ตตัวกรอง
-          </Button>
         </div>
-        <div className="flex flex-col justify-between gap-5 md:flex-row">
-          <div className="flex items-center gap-3 overflow-auto pb-5">
+        <div className="flex min-w-0 flex-col justify-between gap-5 md:flex-row">
+          <div className="flex min-w-0 items-center gap-3 overflow-x-auto md:flex-1">
             {filterConfig
               .sort((a, b) => {
                 const aCount =
@@ -59,6 +55,7 @@ const DataTableToolsBar = <T extends string | number>({
                 return (
                   <FilterInput
                     key={key}
+                    className="shrink-0"
                     title={title}
                     icon={icon}
                     filterOptions={option}
@@ -70,8 +67,12 @@ const DataTableToolsBar = <T extends string | number>({
                   />
                 );
               })}
+            <Button className="shrink-0" variant="link" onClick={handleClearAll}>
+              <Icon icon="heroicons:arrow-path-20-solid" />
+              รีเซ็ตตัวกรอง
+            </Button>
           </div>
-          <div>
+          <div className="shrink-0">
             <DataTableSearch
               pageParams={pageParams}
               placeholder={searchbarPlacehodler}

@@ -5,9 +5,10 @@ import { useGetStaff, useUpdateRole } from "../hooks/useUser";
 import DataTableContent, { DataTable } from "@/components/shared/data-table";
 import DataTableToolsBar from "@/components/shared/data-table-toolsbar";
 import Pagination from "@/components/shared/pagination";
-import { QuerySortType, Role, Staff } from "@/types";
+import { QuerySortType } from "@/common/types";
+import { Role, Staff } from "@/feature/users/types";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import { getPublicUrl } from "@/lib/utils";
 import { ColumnDef } from "@tanstack/react-table";
 import DropdownStatus from "@/components/shared/dropdown-status";
@@ -16,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar, ChevronsUpDown, FolderTree, User2 } from "lucide-react";
 
 interface StaffListProps {
+  canManage: boolean;
   page: number;
   search: string;
   createdAt: QuerySortType;
@@ -24,13 +26,14 @@ interface StaffListProps {
 }
 
 const StaffList = ({
+  canManage,
   page,
   search,
   createdAt,
   updatedAt,
   role,
 }: StaffListProps) => {
-  const { data } = useGetStaff(
+  const { data, isLoading } = useGetStaff(
     undefined,
     page,
     search,
@@ -60,6 +63,7 @@ const StaffList = ({
                 alt="preview image"
                 fill
                 src={row.original.profileImage}
+                fallbackSrc="/images/placeholder/no-picture-profile.webp"
               />
             </div>
           </div>
@@ -94,6 +98,7 @@ const StaffList = ({
 
         return (
           <DropdownStatus
+            readOnly={!canManage}
             value={value}
             onStatusChange={(setNewRole) => {
               mutate({ id: row.original.id, newRole: setNewRole });
@@ -253,7 +258,11 @@ const StaffList = ({
           handelFillter={handelFillter}
           handleClearAll={handleClearAll}
         />
-        <DataTableContent data={staff} columns={columns} />
+        <DataTableContent
+          data={staff}
+          columns={columns}
+          isLoading={isLoading}
+        />
         <Pagination
           page={page}
           totalPages={data?.meta.totalPage ?? 1}

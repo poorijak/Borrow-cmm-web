@@ -1,7 +1,9 @@
 import EquipmentHeader from "@/feature/admin/equipment/components/equipement-header";
 import EquipmentList from "@/feature/admin/equipment/components/equipment-list";
-import { ActiveStatus, QuerySortType } from "@/types";
+import { ActiveStatus, QuerySortType } from "@/common/types";
 import React from "react";
+import { getUser } from "@/feature/users/server/user";
+import { ROLES } from "@/feature/users/types";
 
 interface EquipmentPageProps {
   searchParams: Promise<{
@@ -15,6 +17,7 @@ interface EquipmentPageProps {
 }
 
 const page = async ({ searchParams }: EquipmentPageProps) => {
+  const canManage = (await getUser())?.role === ROLES.ADMIN;
   const status = (await searchParams).status as ActiveStatus;
   const page = parseInt((await searchParams).eqPage || "1");
   const mainCate = await (await searchParams).mainCategory;
@@ -24,7 +27,7 @@ const page = async ({ searchParams }: EquipmentPageProps) => {
 
   return (
     <div className="space-y-5">
-      <EquipmentHeader type="equipmentPage" />
+      <EquipmentHeader type="equipmentPage" canManage={canManage} />
       <EquipmentList
         type="equipmentPage"
         categoryId={mainCate}
@@ -33,6 +36,7 @@ const page = async ({ searchParams }: EquipmentPageProps) => {
         page={page}
         totalStock={totalStock}
         search={search}
+        canManage={canManage}
       />
     </div>
   );

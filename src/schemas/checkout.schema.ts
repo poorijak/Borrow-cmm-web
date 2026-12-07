@@ -6,11 +6,28 @@ const baseSchema = z.object({
   phone: z.string().min(10, "เบอร์โทรศัพท์ต้องมี 10 หลัก"),
   email: z.string().email("รูปแบบ Email ไม่ถูกต้อง"),
   educationLevel: z.string().min(1, "กรุณาเลือกระดับการศึกษา"),
+  usedUserProfile: z.boolean(),
 });
 
-const step1UserSchema = baseSchema.extend({
-  idCardImageFile: z.instanceof(File, { message: "กรุณาแนบรูปบัตรนักศึกษา" }),
-});
+const step1UserSchema = baseSchema
+  .extend({
+    idCardImageFile: z.instanceof(File).optional(),
+    idCardImageKey: z.string().optional(),
+  })
+  .superRefine((data, ctx) => {
+    const imageFile = data.idCardImageFile instanceof File;
+    const imageKey =
+      typeof data.idCardImageKey === "string" &&
+      data.idCardImageKey.trim().length > 0;
+
+    if (!imageFile && !imageKey) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["idCardImageFile"],
+        message: "กรุณาเลือกรูปภาพหรือใช้รูปเดิม",
+      });
+    }
+  });
 
 const step1UserSchemaRequest = baseSchema.extend({
   idCardImageKey: z.string(),
@@ -21,13 +38,6 @@ const step2EquipmentSchema = z.object({
   teacherId: z.string().min(1, "กรุณาเลือกอาจารย์"),
   purpose: z.string().min(5, "กรุณาระบุวัตถุประสงค์"),
   additionalItems: z.string().optional(),
-  borrowRange: z.object(
-    {
-      from: z.coerce.date(),
-      to: z.coerce.date(),
-    },
-    { required_error: "กรุณาเลือกวันที่ยืม-คืน" },
-  ),
 });
 
 const step3LabSchema = z.object({

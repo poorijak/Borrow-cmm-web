@@ -3,7 +3,7 @@ import LabContent from "@/feature/laboratory/components/lab-content";
 import LabFilterBtn from "@/feature/laboratory/components/lab-filte-btn";
 import LabHeader from "@/feature/laboratory/components/lab-header";
 import { getUser } from "@/feature/users/server/user";
-import { LaboratorySortType } from "@/types";
+import { LaboratorySortType } from "@/common/types";
 import React, { Suspense } from "react";
 
 interface LaboratoryPageProps {
@@ -18,12 +18,6 @@ const page = async ({ searchParams }: LaboratoryPageProps) => {
   return (
     <div>
       <LabHeader />
-      <div className="mb-10 space-y-10">
-        <Suspense fallback={null}>
-          <LabFilterBtn />
-        </Suspense>
-        <Separator />
-      </div>
       <LabContent bookingDate={bookingDate} user={user} slot={slot} />
     </div>
   );

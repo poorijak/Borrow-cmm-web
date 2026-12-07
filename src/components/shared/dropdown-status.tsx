@@ -26,33 +26,41 @@ interface DropdownStatusProps<T extends string> {
   value: T;
   onStatusChange: (v: T) => void;
   option: Option<T>[];
+  readOnly?: boolean;
 }
 
 export default function DropdownStatus<T extends string>({
   value,
   onStatusChange,
   option,
+  readOnly = false,
 }: DropdownStatusProps<T>) {
   const currentStatus = option.find((o) => o.value === value);
+  const badge = (
+    <Badge
+      style={{ backgroundColor: currentStatus?.style?.bgColor }}
+      className={cn(
+        "text-md rounded-md py-1 md:py-1.5",
+        !readOnly && "hover:cursor-pointer",
+        currentStatus?.clasName,
+      )}
+    >
+      {currentStatus?.icon}
+      <span style={{ color: currentStatus?.style?.textColor }}>
+        {currentStatus?.label}
+      </span>
+      {!readOnly && (
+        <ChevronDown style={{ color: currentStatus?.style?.textColor }} />
+      )}
+    </Badge>
+  );
+
+  if (readOnly) return badge;
 
   return (
     <div>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Badge
-            style={{ backgroundColor: currentStatus?.style?.bgColor }}
-            className={cn(
-              "rounded-md py-1 hover:cursor-pointer md:py-1.5",
-              currentStatus?.clasName,
-            )}
-          >
-            {currentStatus?.icon}
-            <span style={{ color: currentStatus?.style?.textColor }}>
-              {currentStatus?.label}
-            </span>
-            <ChevronDown style={{ color: currentStatus?.style?.textColor }} />
-          </Badge>
-        </DropdownMenuTrigger>
+        <DropdownMenuTrigger asChild>{badge}</DropdownMenuTrigger>
 
         <DropdownMenuContent>
           {option.map((opt, i) => (

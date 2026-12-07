@@ -1,13 +1,15 @@
 "use client";
 
 import React from "react";
-import ApprovalHeader from "./approval-header";
-import ApprovalContent from "./approval-content";
-import { useGetRequest } from "../hooks/useApproval";
+import { useApprovalSocket } from "../hooks/useApprovalSocket";
+import { useGetRequest, useUpdateRequest } from "../hooks/useApproval";
 import { AxiosError } from "axios";
 import ForbiddenErrorPage from "@/components/error/components/403-error";
 import NotFoundErrorPage from "@/components/error/components/404-error";
-import Loading from "@/components/shared/loading";
+import RequestInfoSkeleton from "@/components/shared/borrow-request/request-info-skeleton";
+import BorrowRequestInfo from "@/components/shared/borrow-request/request-info";
+import type { HandleUpdateStatusDetail } from "@/components/shared/borrow-request/types";
+import { toast } from "sonner";
 
 interface ApprovalWrapperProps {
   token: string;
@@ -15,55 +17,69 @@ interface ApprovalWrapperProps {
 
 const ApprovalWrapper = ({ token }: ApprovalWrapperProps) => {
   const { data, isLoading, error } = useGetRequest(token);
+  useApprovalSocket();
+
+  const updateRequest = useUpdateRequest();
+  const handleUpdateStatusDetail: HandleUpdateStatusDetail = async (action) => {
+    try {
+      await updateRequest.mutateAsync({ token, ...action });
+      toast.success(
+        action.status === "approved"
+          ? "อนุมัติคำขอเรียบร้อยแล้ว"
+          : "ไม่อนุมัติคำขอเรียบร้อยแล้ว",
+      );
+    } catch (error) {
+      if (action.status === "approved")
+        toast.error("ไม่สามารถอนุมัติคำขอได้ กรุณาลองใหม่");
+      throw error;
+    }
+  };
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-[65vh] w-full items-center justify-center">
-        <Loading />
-      </div>
-    );
+    return <RequestInfoSkeleton />;
   }
 
   if (error) {
     const axiosError = error as AxiosError;
     const statusCode = axiosError.response?.status;
 
-    if (statusCode === 403)
+    if (statusCode === 403) {
       return (
         <div className="flex min-h-[65vh] w-full items-center justify-center">
           <ForbiddenErrorPage />
         </div>
       );
-    if (statusCode === 404)
+    }
+
+    if (statusCode === 404) {
       return (
-        <div>
-          <div className="flex min-h-[65vh] w-full items-center justify-center"></div>
-          <NotFoundErrorPage />;
+        <div className="flex min-h-[65vh] w-full items-center justify-center">
+          <NotFoundErrorPage />
         </div>
       );
+    }
 
     return (
       <div className="p-10 text-center text-red-500">
-        Error: {axiosError.message}
+        Error: {axiosError.message || "เกิดข้อผิดพลาดในการโหลดข้อมูล"}
       </div>
     );
   }
 
-  if (!data?.request)
+  if (!data?.request) {
     return (
-      <div>
-        <div className="flex min-h-[65vh] w-full items-center justify-center"></div>
-        <NotFoundErrorPage />;
+      <div className="flex min-h-[65vh] w-full items-center justify-center">
+        <NotFoundErrorPage />
       </div>
     );
+  }
 
   return (
-    <div>
-      <ApprovalHeader fullName={data.request.fullName} />
-      <div className="flex flex-col gap-10 md:px-24">
-        <ApprovalContent token={token} request={data} />
-      </div>
-    </div>
+    <BorrowRequestInfo
+      data={data}
+      handleUpdateStatusDetail={handleUpdateStatusDetail}
+      isUpdating={updateRequest.isPending}
+    />
   );
 };
 

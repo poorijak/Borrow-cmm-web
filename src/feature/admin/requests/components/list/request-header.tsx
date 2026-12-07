@@ -1,14 +1,8 @@
-"use client";
-
-import React from "react";
-
 const RequestHeader = () => {
   return (
-    <div className="flex items-center justify-between">
+    <div className="space-y-5">
       <header>
-        <div className="text-3xl font-bold">
-          <h2>คำขอทั้งหมด</h2>
-        </div>
+        <h2 className="text-3xl font-bold">คำขอทั้งหมด</h2>
       </header>
     </div>
   );

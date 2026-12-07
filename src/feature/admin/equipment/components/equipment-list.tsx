@@ -4,9 +4,18 @@ import TabsMenu from "@/components/shared/tabsMenu";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React, { useState } from "react";
 import { useGetEquipments } from "../hooks/useEquipment";
-import { ActiveStatus, Equipment, QuerySortType } from "@/types";
+import {
+  ActiveStatus,
+  EquipmentTagStatus,
+  QuerySortType,
+} from "@/common/types";
+import {
+  Equipment,
+  EquipmentPagination,
+  EquipmentTag,
+} from "@/feature/equipment/types";
 import { ColumnDef } from "@tanstack/react-table";
-import Image from "next/image";
+import Image from "@/components/custom/image";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,25 +24,50 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import {
+  ChevronDown,
   ChevronsUpDown,
+  ChevronUp,
   EllipsisVertical,
   FolderTree,
   Pencil,
+  Plus,
   Trash2,
 } from "lucide-react";
 import { getPublicUrl } from "@/lib/utils";
 import DropdownStatus from "@/components/shared/dropdown-status";
 import { Icon } from "@iconify/react";
+import { PiCopy as CopyIcon } from "react-icons/pi";
+import { toast } from "sonner";
 import Pagination from "@/components/shared/pagination";
-import { useUpdateStatus } from "../server/equipment";
+import {
+  useUpdateEqupmentTagStatus,
+  useUpdateStatus,
+} from "../server/equipment";
 import UpsetEquipmentModal from "./upsert-equipment-modal";
 import DeleteEquipmentModal from "./delete-equipment-modal";
+import CreateTagModal from "./create-tag-modal";
 import { useGetCategories } from "../../equipmentCategory/hooks/useCategory";
 import { useGetSubCategoryAll } from "../../subCategory/hooks/useSubCate";
 import DataTableContent, { DataTable } from "@/components/shared/data-table";
 import DataTableToolsBar from "@/components/shared/data-table-toolsbar";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import DeleteEquipmentTagModal from "./delete-equipment-tag-modal";
+import { useEquipmentSocket } from "../hooks/useEquipmentSocket";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface EquipmentListProps {
+  canManage: boolean;
   categoryId?: string;
   status: ActiveStatus;
   subCategoryId?: string;
@@ -49,6 +83,7 @@ interface CategoriesOptions {
 }
 
 const EquipmentList = ({
+  canManage,
   categoryId,
   page,
   status,
@@ -65,10 +100,15 @@ const EquipmentList = ({
   // state
   const [isOpenUpsert, setIsOpenUpsert] = useState(false);
   const [isOpenDelete, setIsOpenDelete] = useState(false);
+  const [isOpenDeleteTag, setIsOpenDeleteTag] = useState(false);
   const [isSelected, setIsSelected] = useState<Equipment>();
+  const [selectedTag, setSelectedTag] = useState<EquipmentTag | null>(null);
+  const [selectedEquipmentForTag, setSelectedEquipmentForTag] = useState<{
+    id: string;
+  } | null>(null);
 
   // hooks
-  const { data } = useGetEquipments(
+  const { data, isLoading } = useGetEquipments(
     undefined,
     page,
     categoryId,
@@ -77,10 +117,13 @@ const EquipmentList = ({
     totalStock,
     search,
   );
+
   const { data: categories } = useGetCategories();
   const { data: subCategories } = useGetSubCategoryAll();
 
-  const { mutate } = useUpdateStatus();
+  const { mutate: updateEquipmentStatus } = useUpdateStatus();
+  const { mutate: updateEquipmentTagStatus } = useUpdateEqupmentTagStatus();
+  useEquipmentSocket();
 
   // handle funciton
   const handlePageChange = (newPage: number) => {
@@ -96,6 +139,10 @@ const EquipmentList = ({
   const handelCloseDelete = (open: boolean) => {
     setIsOpenDelete(open);
     if (!open) setIsSelected(undefined);
+  };
+  const handelCloseDeleteTag = (open: boolean) => {
+    setIsOpenDeleteTag(open);
+    if (!open) setSelectedTag(null);
   };
 
   const categoryOptions: CategoriesOptions[] =
@@ -152,6 +199,8 @@ const EquipmentList = ({
   //var
   const equipments = data?.data ?? [];
 
+  console.log(equipments);
+
   const totalStockOptions: { label: string; value: QuerySortType }[] = [
     { label: "น้อยไปมาก", value: "asc" },
     { label: "มากไปน้อย", value: "desc" },
@@ -178,7 +227,26 @@ const EquipmentList = ({
       href: `${pathName}?status=inactive`,
     },
   ];
-  const columns: ColumnDef<Equipment>[] = [
+  const columns: ColumnDef<EquipmentPagination>[] = [
+    {
+      id: "children",
+      header: () => null,
+      size: 50,
+      cell: ({ row }) => (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={row.getToggleExpandedHandler()}
+          className="h-auto p-1"
+        >
+          {row.getIsExpanded() ? (
+            <ChevronUp className="text-muted-foreground size-5" />
+          ) : (
+            <ChevronDown className="text-muted-foreground size-5" />
+          )}
+        </Button>
+      ),
+    },
     {
       accessorKey: "title",
       header: () => <div className="text-center">อุปกรณ์</div>,
@@ -187,16 +255,35 @@ const EquipmentList = ({
         const title = row.original.title;
         return (
           <div className="group relative ml-5 flex items-center gap-3">
-            <div className="relative size-10 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5">
-              <Image
-                className="rounded-sm border object-cover"
-                alt="preview image"
-                fill
-                src={getPublicUrl(row.original.mainImage)}
-              />
+            <div className="flex items-center gap-3">
+              <div className="relative size-10 shrink-0">
+                <Image
+                  className="rounded-sm border object-cover"
+                  alt="preview image"
+                  fill
+                  src={getPublicUrl(row.original.mainImage)}
+                />
+              </div>
+              {/* <span className="">{title}</span> */}
+              <Tooltip>
+                <TooltipTrigger>
+                  <span className="max-w-[150px] truncate">{title}</span>
+                </TooltipTrigger>
+                <TooltipContent>{title}</TooltipContent>
+              </Tooltip>
             </div>
-
-            <span>{title}</span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigator.clipboard.writeText(row.original.id);
+                toast.success("คัดลอก equipmentId สำเร็จ");
+              }}
+              title="คัดลอก ID แล้ว"
+              className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-black transition-opacity hover:opacity-70"
+            >
+              <CopyIcon size={16} />
+            </button>
           </div>
         );
       },
@@ -226,8 +313,7 @@ const EquipmentList = ({
       header: () => <div className="text-center">จำนวนคงเหลือให้ยืม</div>,
       size: 100,
       cell: ({ row }) => {
-        const { borrowedQty, totalStock, reservedQty } = row.original;
-        const availableQty = totalStock - (borrowedQty + reservedQty);
+        const { availableQty } = row.original;
 
         return <div className="text-center">{availableQty}</div>;
       },
@@ -258,9 +344,13 @@ const EquipmentList = ({
 
         return (
           <DropdownStatus
+            readOnly={!canManage}
             value={value}
             onStatusChange={(setNewStatus) => {
-              mutate({ id: row.original.id, newStatus: setNewStatus });
+              updateEquipmentStatus({
+                id: row.original.id,
+                newStatus: setNewStatus,
+              });
             }}
             option={[
               {
@@ -381,7 +471,179 @@ const EquipmentList = ({
           handleClearAll={handleClearAll}
           searchbarPlacehodler="เช่น กล้อง sony R3"
         />
-        <DataTableContent data={equipments} columns={columns} />
+        <DataTableContent
+          data={equipments}
+          columns={
+            canManage
+              ? columns
+              : columns.filter((column) => column.id !== "actions")
+          }
+          isLoading={isLoading}
+          renderSubComponent={({ row }) => (
+            <div className="space-y-4 p-4">
+              <div className="flex items-center justify-between">
+                <p className="text-lg font-bold">รหัสประจำอุปกรณ์</p>
+                {canManage && (
+                  <Button
+                    size="sm"
+                    icon={<Plus />}
+                    onClick={() =>
+                      setSelectedEquipmentForTag({
+                        id: row.original.id,
+                      })
+                    }
+                  >
+                    เพิ่มรหัสอุปกรณ์ใหม่
+                  </Button>
+                )}
+              </div>
+              <div>
+                <Table>
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="text-muted-foreground">
+                        รหัสอุปกรณ์
+                      </TableHead>
+                      <TableHead className="text-muted-foreground text-center">
+                        สถานะ
+                      </TableHead>
+                      <TableHead className="text-muted-foreground text-right" />
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {row.original.equipmentTags?.map((tag) => {
+                      const match = tag.tagCode.match(/^(.*)[#-](\d+)$/);
+                      const prefix = match ? match[1] : tag.tagCode;
+                      const number = match ? match[2] : "";
+
+                      return (
+                        <TableRow key={tag.id}>
+                          <TableCell>
+                            <p>
+                              {prefix}
+                              <span className="text-primary">#{number}</span>
+                            </p>
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <DropdownStatus
+                              readOnly={!canManage}
+                              value={tag.status}
+                              onStatusChange={(newStatus) =>
+                                updateEquipmentTagStatus({
+                                  id: tag.id,
+                                  newStatus: newStatus as EquipmentTagStatus,
+                                })
+                              }
+                              option={[
+                                {
+                                  value: "available",
+                                  label: "พร้อมใช้งาน",
+                                  icon: (
+                                    <Icon
+                                      icon="icon-park-solid:check-one"
+                                      className="text-green-600"
+                                    />
+                                  ),
+                                  style: {
+                                    bgColor: "#dcfae9",
+                                    textColor: "#1b8c42",
+                                  },
+                                },
+                                {
+                                  value: "borrowed",
+                                  label: "กำลังใช้งาน",
+                                  icon: (
+                                    <Icon
+                                      icon="ph:clock-user-duotone"
+                                      className="text-[#5F16BC]"
+                                    />
+                                  ),
+                                  style: {
+                                    bgColor: "#EEE6FF",
+                                    textColor: "#5F16BC",
+                                  },
+                                },
+                                {
+                                  value: "maintenance",
+                                  label: "ซ่อมบำรุง",
+                                  icon: (
+                                    <Icon
+                                      icon="mdi:cog-sync-outline"
+                                      className="text-amber-600"
+                                    />
+                                  ),
+                                  style: {
+                                    bgColor: "#fef3c7",
+                                    textColor: "#d97706",
+                                  },
+                                },
+                                {
+                                  value: "lost",
+                                  label: "สูญหาย",
+                                  icon: (
+                                    <Icon
+                                      icon="icon-park-solid:close-one"
+                                      className="text-destructive"
+                                    />
+                                  ),
+                                  style: {
+                                    bgColor: "#ffe9e6",
+                                    textColor: "#c72d22",
+                                  },
+                                },
+                                {
+                                  value: "retired",
+                                  label: "เลิกใช้งาน / ชำรุด",
+                                  icon: (
+                                    <Icon
+                                      icon="ph:archive-box-fill"
+                                      className="text-slate-600"
+                                    />
+                                  ),
+                                  style: {
+                                    bgColor: "#f1f5f9",
+                                    textColor: "#475569",
+                                  },
+                                },
+                              ]}
+                            />
+                          </TableCell>
+                          {canManage && (
+                            <TableCell className="text-right">
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label="Action Button"
+                                  >
+                                    <EllipsisVertical />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  <DropdownMenuItem
+                                    variant="destructive"
+                                    onClick={() => {
+                                      setSelectedTag(tag);
+                                      setIsOpenDeleteTag(true);
+                                    }}
+                                  >
+                                    <Trash2 className="text-destructive" />
+                                    ลบ
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </TableCell>
+                          )}
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+          )}
+        />
       </DataTable>
       <Pagination
         page={page}
@@ -399,6 +661,20 @@ const EquipmentList = ({
         open={isOpenDelete}
         onOpenChange={handelCloseDelete}
         data={isSelected}
+      />
+      <DeleteEquipmentTagModal
+        open={isOpenDeleteTag}
+        onOpenChange={handelCloseDeleteTag}
+        tagId={selectedTag?.id}
+        tagCode={selectedTag?.tagCode}
+      />
+
+      <CreateTagModal
+        open={Boolean(selectedEquipmentForTag)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedEquipmentForTag(null);
+        }}
+        equipmentId={selectedEquipmentForTag?.id || ""}
       />
     </div>
   );

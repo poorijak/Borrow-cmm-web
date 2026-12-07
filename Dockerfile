@@ -1,45 +1,50 @@
 # ==============================
-# Next.js Multi-stage Dockerfile
-# ตามแนวทางจาก express-docker-app
+# Next.js Multi-stage Dockerfile (Optimized Standalone)
 # ==============================
 
-# Build stage - ใช้สำหรับ development/testing และ build โปรเจกต์
-FROM node:22-alpine AS builder
-
+# 1. Dependencies stage
+FROM node:22-alpine AS deps
 WORKDIR /app
-
-# ใช้ cache layer: ติดตั้ง deps ก่อน
 COPY package*.json ./
 RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
-# คัดลอกซอร์สทั้งหมด
+# 2. Builder stage
+FROM node:22-alpine AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Build โปรเจกต์ (สร้าง .next)
-RUN npm run build
+ARG API_INTERNAL_URL
+ARG NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_R2_PUBLIC_BASE_URL
 
-
-# Production stage - สำหรับ production deployment
-FROM node:22-alpine AS production
-
-ENV NODE_ENV=production \
+ENV API_INTERNAL_URL=$API_INTERNAL_URL \
+	NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
+	NEXT_PUBLIC_R2_PUBLIC_BASE_URL=$NEXT_PUBLIC_R2_PUBLIC_BASE_URL \
 	NEXT_TELEMETRY_DISABLED=1
 
+RUN npm run build
+
+# 3. Production stage - ใช้ Standalone output จาก Next.js
+FROM node:22-alpine AS production
 WORKDIR /app
 
-# คัดลอก package files และติดตั้งเฉพาะ production deps
-COPY package*.json ./
-RUN if [ -f package-lock.json ]; then npm ci --only=production; else npm install --omit=dev; fi \
-	&& npm cache clean --force
+ENV NODE_ENV=production \
+	NEXT_TELEMETRY_DISABLED=1 \
+	PORT=3000 \
+	HOSTNAME="0.0.0.0"
 
-# คัดลอกไฟล์ build และ assets ที่จำเป็นจาก builder stage
-COPY --from=builder /app/.next ./.next
+RUN addgroup --system --gid 1001 nodejs && \
+	adduser --system --uid 1001 nextjs
+
+# คัดลอก assets และ standalone bundle ที่ Next.js คัดสรรเฉพาะไฟล์จำเป็นมาให้
 COPY --from=builder /app/public ./public
-COPY --from=builder /app/next.config.* ./  
-COPY --from=builder /app/tsconfig*.json ./  
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-# เปิดพอร์ตแอป
+USER nextjs
+
 EXPOSE 3000
 
-# ใช้สคริปต์ start ของโปรเจกต์ (ปกติคือ `next start -p 3000`)
-CMD ["npm", "start"]
+CMD ["node", "server.js"]
+

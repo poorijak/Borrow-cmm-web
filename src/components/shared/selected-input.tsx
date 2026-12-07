@@ -41,15 +41,12 @@ export default function SelectedInput<T>({
     }
   };
 
-  const currentValue = selected ? getUniqueKey(selected) : undefined;
+  const currentValue = selected ? getUniqueKey(selected) : "";
 
   return (
     <div className="w-full">
       {label && (
-        <Label className={cn(
-            "mb-2",
-            error && "text-destructive",
-          )}>
+        <Label className={cn("mb-2", error && "text-destructive")}>
           {label}
           {require && <span className="text-destructive">*</span>}
         </Label>
@@ -57,16 +54,18 @@ export default function SelectedInput<T>({
       <Select onValueChange={handleValueChange} value={currentValue}>
         <SelectTrigger
           className={cn(
-            "w-full",
+            "w-full data-[placeholder]:text-xs",
             error && "border-destructive focus:ring-destructive",
           )}
         >
           <SelectValue placeholder={placeholder}>
-            <span className="text-sm">{currentValue}</span>
+            {selected ? (
+              <span className="text-sm">{renderLabel(selected)}</span>
+            ) : null}
           </SelectValue>
         </SelectTrigger>
 
-        <SelectContent>
+        <SelectContent className="placeholder:text-xs">
           {data?.map((item, i) => (
             <SelectItem key={i} value={getUniqueKey(item)}>
               {renderLabel(item)}

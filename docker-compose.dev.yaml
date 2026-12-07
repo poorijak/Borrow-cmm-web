@@ -7,16 +7,25 @@ services:
     container_name: borrow-web
     ports:
       - "3000:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file:
+      - .env
     volumes:
       - ./src:/app/src
       - ./public:/app/public
       - ./package.json:/app/package.json
+      - ./package-lock.json:/app/package-lock.json
       - ./tsconfig.json:/app/tsconfig.json
+      - ./next.config.ts:/app/next.config.ts
+      - /app/node_modules
+      - /app/.next
     environment:
       CHOKIDAR_USEPOLLING: "true"
-      NODE_ENV: development
-    command: >
-      sh -c "
-        npm install &&
-        npm run dev
-      "
+    command: npm run dev
+    networks:
+      - borrow-api-network
+networks:
+  borrow-api-network:
+    external: true
+    name: borrow-network
