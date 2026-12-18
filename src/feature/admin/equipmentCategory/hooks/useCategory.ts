@@ -171,3 +171,28 @@ export const useUpdateStatus = () => {
   });
   return mutate;
 };
+
+export const useGetAllCategories = (enabled = true) => {
+  return useQuery({
+    queryKey: ["categories", "all"],
+    enabled,
+    queryFn: async ({ signal }) => {
+      const { data: firstPage } = await api.get<CategoriesResponse>(
+        "/categories",
+        {
+          params: { page: 1, limit: 100 },
+          signal,
+        },
+      );
+      const categories = [...firstPage.data];
+      for (let page = 2; page <= firstPage.meta.totalPages; page++) {
+        const { data } = await api.get<CategoriesResponse>("/categories", {
+          params: { page, limit: 100 },
+          signal,
+        });
+        categories.push(...data.data);
+      }
+      return categories;
+    },
+  });
+};

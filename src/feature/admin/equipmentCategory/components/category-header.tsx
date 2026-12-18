@@ -5,7 +5,7 @@ import { Plus } from "lucide-react";
 import React, { useState } from "react";
 import AddCategoryModal from "./upsert-modal";
 
-const CategoryHeader = () => {
+const CategoryHeader = ({ canManage }: { canManage: boolean }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -14,14 +14,20 @@ const CategoryHeader = () => {
         <header className="flex flex-col gap-4">
           <h2 className="text-3xl font-bold">หมวดหมู่อุปกรณ์</h2>
         </header>
-        <div>
-          <Button size="lg" className="w-full" onClick={() => setIsOpen(true)}>
-            <Plus />
-            <span>เพิ่มหมวดหมู่</span>
-          </Button>
-        </div>
+        {canManage && (
+          <div>
+            <Button
+              size="lg"
+              className="w-full"
+              onClick={() => setIsOpen(true)}
+            >
+              <Plus />
+              <span>เพิ่มหมวดหมู่</span>
+            </Button>
+          </div>
+        )}
       </div>
-      <AddCategoryModal onOpenChange={setIsOpen} open={isOpen} />
+      {canManage && <AddCategoryModal onOpenChange={setIsOpen} open={isOpen} />}
     </div>
   );
 };

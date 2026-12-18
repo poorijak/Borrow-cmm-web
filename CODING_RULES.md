@@ -125,7 +125,9 @@ export const useUpdateItemStatus = () => {
 - ใน Client Component เส้นทาง API จะถูก Rewrite ผ่าน Next.js Proxy (`/api/...`) อัตโนมัติ
 
 ### 7. Styling & ClassName Convention
-- ใช้ Tailwind CSS ผ่านฟังก์ชัน `cn(...)` จาก `@/lib/utils` เสมอ เพื่อ Merge Class และแก้ปัญหา Class ทับซ้อน
+- ถ้า class เป็น string คงที่ ให้ใช้ `className="..."` โดยตรง ไม่ต้องครอบด้วย `cn(...)`
+- ใช้ `cn(...)` จาก `@/lib/utils` เมื่อมี class แบบมีเงื่อนไข หรือรวม class จากหลายแหล่ง เช่น `className` ที่รับผ่าน props เพื่อจัดการ Tailwind class ที่ทับซ้อนกัน
+- ลบ import `cn` เมื่อไฟล์ไม่มีจุดที่ต้องใช้งานแล้ว
 - ห้ามเขียน Inline Style ยกเว้นเป็น Dynamic Style ที่กำหนดค่าสีเฉพาะเจาะจงมาจาก Config (เช่น สีพื้นหลังของ Status Badge)
 - รองรับ Responsive Design (Mobile-First หรือ Breakpoints `sm:`, `md:`, `lg:`)
 

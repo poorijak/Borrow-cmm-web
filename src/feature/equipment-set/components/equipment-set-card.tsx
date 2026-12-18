@@ -4,7 +4,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { useAddToBag } from "@/feature/bag/hooks/useMyBag";
+import {
+  useAddToBag,
+  useAddEquipmentSetItemsToBag,
+} from "@/feature/bag/hooks/useMyBag";
 import { cn, getPublicUrl } from "@/lib/utils";
 import Image from "@/components/custom/image";
 import React, { useState } from "react";
@@ -33,6 +36,8 @@ const EquipmentSetCard = ({
   returnDate,
 }: EquipmentSetCardProps) => {
   const { mutateAsync: addToBag } = useAddToBag();
+  const { mutate: addEquipmentSetItemsToBag, isPending: isAddingItems } =
+    useAddEquipmentSetItemsToBag();
 
   const hasSelectedDates = Boolean(bookingDate && returnDate);
   const isInactive = set.status === "inactive";
@@ -43,6 +48,24 @@ const EquipmentSetCard = ({
     await addToBag({
       userId,
       equipmentSetId,
+      startDate: bookingDate,
+      endDate: returnDate,
+    });
+  };
+
+  const handleAddEquipmentSetItemsToBag = (equipmentSetId: string) => {
+    if (
+      !bookingDate ||
+      !returnDate ||
+      isInactive ||
+      !set.isAvailable ||
+      isAddingItems
+    )
+      return;
+
+    addEquipmentSetItemsToBag({
+      equipmentSetId,
+      userId,
       startDate: bookingDate,
       endDate: returnDate,
     });
@@ -201,12 +224,12 @@ const EquipmentSetCard = ({
             {getButtonText()}
           </Button>
           <Button
-            disabled={isButtonDisabled}
-            // onClick={handleAddSetToBag}
+            disabled={isButtonDisabled || isAddingItems}
+            onClick={() => handleAddEquipmentSetItemsToBag(set.id)}
             className="w-3/12 text-sm"
             variant="outline"
           >
-            เพิ่มรายชิ้น
+            {isAddingItems ? "กำลังเพิ่ม..." : "เพิ่มรายชิ้น"}
           </Button>
         </div>
       </CardContent>

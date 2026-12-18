@@ -24,7 +24,7 @@ const page = async ({ searchParams }: RequestPageProps) => {
   const teacherId = params.teacherId?.split(",");
 
   return (
-    <div className="space-y-5">
+    <div className="-m-5 min-h-[calc(100dvh-4rem)] space-y-5 bg-white p-5">
       <RequestHeader />
       <RequestList
         page={page}

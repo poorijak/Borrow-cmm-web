@@ -41,6 +41,8 @@ export const DataTable = ({
 };
 
 interface DataTableProps<TData, TValue> {
+  onRowClick?: (row: TData) => void;
+  expandOnRowClick?: boolean;
   columns: ColumnDef<TData, TValue>[];
   isLoading?: boolean;
   data: TData[];
@@ -55,6 +57,8 @@ interface DataTableProps<TData, TValue> {
 
 export default function DataTableContent<TData, TValue>({
   columns,
+  onRowClick,
+  expandOnRowClick = true,
   data,
   isLoading = false,
   loadingRows = 5,
@@ -170,12 +174,19 @@ export default function DataTableContent<TData, TValue>({
               table.getRowModel().rows.map((row) => (
                 <React.Fragment key={row.id}>
                   <TableRow
+                    tabIndex={onRowClick ? 0 : undefined}
+                    aria-haspopup={onRowClick ? "dialog" : undefined}
+                    onKeyDown={(event) => {
+                      if (event.target !== event.currentTarget || !onRowClick)
+                        return;
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        onRowClick(row.original);
+                      }
+                    }}
                     data-state={row.getIsSelected() && "selected"}
                     className={cn(
-                      row.getCanExpand() && "cursor-pointer",
-                      row.getIsExpanded()
-                        ? "bg-muted hover:bg-muted"
-                        : "bg-white",
+                      (onRowClick || row.getCanExpand()) && "cursor-pointer",
                     )}
                     onClick={(e) => {
                       if (
@@ -185,7 +196,8 @@ export default function DataTableContent<TData, TValue>({
                       ) {
                         return;
                       }
-                      if (row.getCanExpand()) {
+                      onRowClick?.(row.original);
+                      if (expandOnRowClick && row.getCanExpand()) {
                         row.toggleExpanded();
                       }
                     }}

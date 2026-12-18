@@ -36,6 +36,8 @@ import {
 import { getPublicUrl } from "@/lib/utils";
 import DropdownStatus from "@/components/shared/dropdown-status";
 import { Icon } from "@iconify/react";
+import { PiCopy as CopyIcon } from "react-icons/pi";
+import { toast } from "sonner";
 import Pagination from "@/components/shared/pagination";
 import {
   useUpdateEqupmentTagStatus,
@@ -65,6 +67,7 @@ import {
 } from "@/components/ui/tooltip";
 
 interface EquipmentListProps {
+  canManage: boolean;
   categoryId?: string;
   status: ActiveStatus;
   subCategoryId?: string;
@@ -80,6 +83,7 @@ interface CategoriesOptions {
 }
 
 const EquipmentList = ({
+  canManage,
   categoryId,
   page,
   status,
@@ -113,7 +117,7 @@ const EquipmentList = ({
     totalStock,
     search,
   );
-  
+
   const { data: categories } = useGetCategories();
   const { data: subCategories } = useGetSubCategoryAll();
 
@@ -140,7 +144,6 @@ const EquipmentList = ({
     setIsOpenDeleteTag(open);
     if (!open) setSelectedTag(null);
   };
-
 
   const categoryOptions: CategoriesOptions[] =
     categories?.data.map((c) => ({
@@ -252,21 +255,35 @@ const EquipmentList = ({
         const title = row.original.title;
         return (
           <div className="group relative ml-5 flex items-center gap-3">
-            <div className="relative size-10 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5">
-              <Image
-                className="rounded-sm border object-cover"
-                alt="preview image"
-                fill
-                src={getPublicUrl(row.original.mainImage)}
-              />
+            <div className="flex items-center gap-3">
+              <div className="relative size-10 shrink-0">
+                <Image
+                  className="rounded-sm border object-cover"
+                  alt="preview image"
+                  fill
+                  src={getPublicUrl(row.original.mainImage)}
+                />
+              </div>
+              {/* <span className="">{title}</span> */}
+              <Tooltip>
+                <TooltipTrigger>
+                  <span className="max-w-[150px] truncate">{title}</span>
+                </TooltipTrigger>
+                <TooltipContent>{title}</TooltipContent>
+              </Tooltip>
             </div>
-            {/* <span className="">{title}</span> */}
-            <Tooltip>
-              <TooltipTrigger>
-                <span className="max-w-[150px] truncate">{title}</span>
-              </TooltipTrigger>
-              <TooltipContent>{title}</TooltipContent>
-            </Tooltip>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigator.clipboard.writeText(row.original.id);
+                toast.success("คัดลอก equipmentId สำเร็จ");
+              }}
+              title="คัดลอก ID แล้ว"
+              className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-black transition-opacity hover:opacity-70"
+            >
+              <CopyIcon size={16} />
+            </button>
           </div>
         );
       },
@@ -327,6 +344,7 @@ const EquipmentList = ({
 
         return (
           <DropdownStatus
+            readOnly={!canManage}
             value={value}
             onStatusChange={(setNewStatus) => {
               updateEquipmentStatus({
@@ -455,23 +473,29 @@ const EquipmentList = ({
         />
         <DataTableContent
           data={equipments}
-          columns={columns}
+          columns={
+            canManage
+              ? columns
+              : columns.filter((column) => column.id !== "actions")
+          }
           isLoading={isLoading}
           renderSubComponent={({ row }) => (
             <div className="space-y-4 p-4">
               <div className="flex items-center justify-between">
                 <p className="text-lg font-bold">รหัสประจำอุปกรณ์</p>
-                <Button
-                  size="sm"
-                  icon={<Plus />}
-                  onClick={() =>
-                    setSelectedEquipmentForTag({
-                      id: row.original.id,
-                    })
-                  }
-                >
-                  เพิ่มรหัสอุปกรณ์ใหม่
-                </Button>
+                {canManage && (
+                  <Button
+                    size="sm"
+                    icon={<Plus />}
+                    onClick={() =>
+                      setSelectedEquipmentForTag({
+                        id: row.original.id,
+                      })
+                    }
+                  >
+                    เพิ่มรหัสอุปกรณ์ใหม่
+                  </Button>
+                )}
               </div>
               <div>
                 <Table>
@@ -502,6 +526,7 @@ const EquipmentList = ({
                           </TableCell>
                           <TableCell className="text-center">
                             <DropdownStatus
+                              readOnly={!canManage}
                               value={tag.status}
                               onStatusChange={(newStatus) =>
                                 updateEquipmentTagStatus({
@@ -583,31 +608,33 @@ const EquipmentList = ({
                               ]}
                             />
                           </TableCell>
-                          <TableCell className="text-right">
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  aria-label="Action Button"
-                                >
-                                  <EllipsisVertical />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuItem
-                                  variant="destructive"
-                                  onClick={() => {
-                                    setSelectedTag(tag);
-                                    setIsOpenDeleteTag(true);
-                                  }}
-                                >
-                                  <Trash2 className="text-destructive" />
-                                  ลบ
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </TableCell>
+                          {canManage && (
+                            <TableCell className="text-right">
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label="Action Button"
+                                  >
+                                    <EllipsisVertical />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  <DropdownMenuItem
+                                    variant="destructive"
+                                    onClick={() => {
+                                      setSelectedTag(tag);
+                                      setIsOpenDeleteTag(true);
+                                    }}
+                                  >
+                                    <Trash2 className="text-destructive" />
+                                    ลบ
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </TableCell>
+                          )}
                         </TableRow>
                       );
                     })}

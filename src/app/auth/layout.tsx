@@ -6,7 +6,7 @@ type AuthLayoutProps = {
 
 const layout = async ({ children }: AuthLayoutProps) => {
   return (
-    <main className="flex justify-center bg-[url('/images/auth/auth-bg.webp')] bg-cover bg-center items-center h-screen">
+    <main className="flex h-screen items-center justify-center bg-[url('/images/auth/auth-bg.webp')] bg-cover bg-center">
       {children}
     </main>
   );

@@ -4,7 +4,7 @@ const isServer = typeof window === "undefined";
 
 const api = axios.create({
   baseURL: isServer
-    ? process.env.NEXT_PUBLIC_API_URL // SSR: ยิงตรงไป API
+    ? process.env.API_INTERNAL_URL // SSR: ยิงตรงไป API
     : "/api", // Client: ผ่าน proxy
   withCredentials: true,
 });

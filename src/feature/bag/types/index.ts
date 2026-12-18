@@ -24,6 +24,8 @@ export interface BagEquipmentItem {
   isSelected: boolean;
   borrowDate: string;
   returnDate: string;
+  createdAt: string;
+  type: "single";
   equipment: EquipmentInBag;
 }
 
@@ -34,6 +36,7 @@ export interface BagLabItem {
   date: string;
   slot: LaboratorySortType;
   isSelected: boolean;
+  createdAt: string;
   laboratory: LaboratoryInBag;
 }
 
@@ -62,8 +65,12 @@ export interface BagEquipmentSetItem {
   isAvailable: boolean;
   borrowDate: string;
   returnDate: string;
+  createdAt: string;
+  type: "set";
   equipmentSet: EquipmentSetInBag;
 }
+
+export type EquipmentEntityItem = BagEquipmentItem | BagEquipmentSetItem;
 
 export interface BorrowBag {
   id: string;
@@ -73,7 +80,6 @@ export interface BorrowBag {
   updatedAt: string;
   userId: string;
   equipmentCount: number;
-  equipmentItems: BagEquipmentItem[];
-  equipmentSetItems: BagEquipmentSetItem[];
+  equipmentEntity: EquipmentEntityItem[];
   labItems: BagLabItem[];
 }

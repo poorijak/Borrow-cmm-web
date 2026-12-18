@@ -8,6 +8,7 @@ import {
   User2,
   UserMinus,
 } from "lucide-react";
+import CpuAi from "@/components/icons/cpu-ai";
 
 export interface SidebarSubItem {
   title: string;
@@ -91,6 +92,21 @@ export const adminServices: SidebarGroup[] = [
         title: "จัดการห้องปฏิบัติการ",
         href: "/admin/laboratory",
         icon: Building,
+      },
+      {
+        title: "ป้าเป็ด AI",
+        href: "/admin/papedAI",
+        icon: CpuAi,
+        subItems: [
+          {
+            title: "คลังข้อมูลป้าเป็ด AI",
+            href: "/admin/papedAI/documents",
+          },
+          {
+            title: "ตั้งค่าป้าเป็ด AI",
+            href: "/admin/papedAI/setting",
+          },
+        ],
       },
     ],
   },

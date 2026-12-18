@@ -18,12 +18,6 @@ const page = async ({ searchParams }: LaboratoryPageProps) => {
   return (
     <div>
       <LabHeader />
-      <div className="mb-10 space-y-10">
-        <Suspense fallback={null}>
-          <LabFilterBtn />
-        </Suspense>
-        <Separator />
-      </div>
       <LabContent bookingDate={bookingDate} user={user} slot={slot} />
     </div>
   );

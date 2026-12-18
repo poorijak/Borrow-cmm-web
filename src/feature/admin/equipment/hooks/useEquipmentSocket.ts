@@ -20,6 +20,12 @@ export const useEquipmentSocket = () => {
       console.log("Realtime equipment update received:", data);
 
       queryClient.invalidateQueries({ queryKey: ["equipment"] });
+      queryClient.invalidateQueries({
+        predicate: ({ queryKey }) =>
+          queryKey[0] === "request" &&
+          queryKey[2] === "equipment-items" &&
+          queryKey[4] === "upsert-equipment-detail-item",
+      });
     });
     return () => {
       socket.disconnect();

@@ -4,10 +4,6 @@ export type { EquipmentTagStatus };
 
 export interface Equipment extends EquipmentItem {
   updatedAt: string;
-  subCategory: {
-    id: string;
-    title: string;
-  };
   mainCategory: {
     id: string;
     title: string;
@@ -45,4 +41,6 @@ export type EquipmentItem = {
   isAvailable?: boolean;
   status: ActiveStatus;
   subCategoryId?: string;
+  subCategory: { id: string; title: string };
+  category: { id: string; title: string };
 };

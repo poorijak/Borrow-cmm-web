@@ -5,7 +5,7 @@ import { Plus } from "lucide-react";
 import React, { useState } from "react";
 import UpsertEquipmentSetModal from "./upsert-equipment-set-modal";
 
-const EquipmentSetHeader = () => {
+const EquipmentSetHeader = ({ canManage }: { canManage: boolean }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
@@ -15,17 +15,21 @@ const EquipmentSetHeader = () => {
           <h2>เซ็ตอุปกรณ์</h2>
         </div>
       </header>
-      <Button size="lg" onClick={() => setIsModalOpen(true)}>
-        <span>
-          <Plus />
-        </span>
-        เพิ่มเซ็ตอุปกรณ์ใหม่
-      </Button>
+      {canManage && (
+        <Button size="lg" onClick={() => setIsModalOpen(true)}>
+          <span>
+            <Plus />
+          </span>
+          เพิ่มเซ็ตอุปกรณ์ใหม่
+        </Button>
+      )}
 
-      <UpsertEquipmentSetModal
-        open={isModalOpen}
-        onOpenChange={setIsModalOpen}
-      />
+      {canManage && (
+        <UpsertEquipmentSetModal
+          open={isModalOpen}
+          onOpenChange={setIsModalOpen}
+        />
+      )}
     </div>
   );
 };

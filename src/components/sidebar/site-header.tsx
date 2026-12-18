@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { SidebarTrigger } from "../ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, ToggleLeft } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,9 +15,13 @@ import { cn } from "@/lib/utils";
 import { useSignout } from "@/feature/auth/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import BagItems from "@/feature/bag/components/bag-items";
-import { Separator } from "../ui/separator";
 import { useGetMyBag } from "@/feature/bag/hooks/useMyBag";
 import Link from "next/link";
+import { useMyBagSocket } from "@/feature/bag/hooks/useMyBagSocket";
+import { Button } from "@/components/ui/button";
+import { useChatbot } from "@/provider/chatbot-provider";
+import { SignOutIcon } from "@phosphor-icons/react";
+import { Icon } from "@iconify/react";
 
 interface SiteHeaderProps {
   className?: string;
@@ -31,12 +35,14 @@ const SiteHeader = ({ user, type = "Student" }: SiteHeaderProps) => {
 
   const { data } = useGetMyBag();
 
+  useMyBagSocket();
+
   const isMobile = useIsMobile();
 
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 w-full border-b bg-white",
+        "bg-background sticky top-0 z-50 w-full border-b",
         type === "Admin" && "md:border-none",
       )}
     >
@@ -98,17 +104,17 @@ const SiteHeader = ({ user, type = "Student" }: SiteHeaderProps) => {
               </div>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                className="cursor-pointer text-red-500"
-                onClick={() => signOut()}
-              >
-                <span>Sign Out</span>
-              </DropdownMenuItem>
               {(user.role === "administrater" || user.role === "moderater") && (
                 <DropdownMenuItem asChild>
                   <Link href={"/admin"}>หลังบ้าน</Link>
                 </DropdownMenuItem>
               )}
+              <DropdownMenuItem
+                className="cursor-pointer"
+                onClick={() => signOut()}
+              >
+                <span className="text-destructive">ออกจากระบบ</span>
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

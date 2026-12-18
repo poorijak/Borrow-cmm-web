@@ -33,11 +33,12 @@ import StatsuDropdown from "@/components/shared/dropdown-status";
 import { useCategorySocket } from "../hooks/useCategorySocket";
 
 interface CategoriesListProps {
+  canManage: boolean;
   status: ActiveStatus;
   page: number;
 }
 
-const CategoriesList = ({ status, page }: CategoriesListProps) => {
+const CategoriesList = ({ status, page, canManage }: CategoriesListProps) => {
   const { data, isLoading } = useGetCategories(page, undefined, status);
   useCategorySocket();
   const [isModalUpsertOpen, setIsModalUpsertOpen] = useState(false);
@@ -136,6 +137,7 @@ const CategoriesList = ({ status, page }: CategoriesListProps) => {
 
         return (
           <StatsuDropdown
+            readOnly={!canManage}
             value={value}
             onStatusChange={(setNewStatus) => {
               mutate({ id: row.original.id, newStatus: setNewStatus });
@@ -232,7 +234,11 @@ const CategoriesList = ({ status, page }: CategoriesListProps) => {
     <div className="space-y-5">
       <TabsMenu tabItems={tabs} />
       <DataTable
-        columns={columns}
+        columns={
+          canManage
+            ? columns
+            : columns.filter((column) => column.id !== "actions")
+        }
         data={categories}
         searchbar={false}
         isLoading={isLoading}

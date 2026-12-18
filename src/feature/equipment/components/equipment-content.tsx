@@ -1,9 +1,11 @@
 "use client";
 
-import { CategoryDetailResponse, EquipmentItem } from "../types";
-import { cn } from "@/lib/utils";
-import React, { useState, useMemo, useEffect } from "react";
+import { EquipmentItem } from "../types";
+import FilterInput from "@/components/shared/filter-input";
+import React, { useState, useEffect, useRef } from "react";
 import EquipmentCard from "./equipment-card";
+import EquipmentCardSkeleton from "./equipment-card-skeleton";
+import EquipmentAvailabilitySheet from "./equipment-availability-sheet";
 import { Icon } from "@iconify/react";
 import { Input } from "@/components/ui/input";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
@@ -22,52 +24,81 @@ import { addDays, startOfToday, isBefore, isAfter } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useDebounce } from "@/hooks/useDebounce";
-import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { useEquipmentSocket } from "@/feature/admin/equipment/hooks/useEquipmentSocket";
+import {
+  useGetEquipmentInfinite,
+  useGetEquipmentCategories,
+  useGetEquipmentSubCategories,
+} from "../hooks/useEquipment";
+import { Separator } from "@/components/ui/separator";
 
 interface EquipmentContentProps {
-  data: CategoryDetailResponse | undefined;
-  isLoading?: boolean;
-  userId: string;
+  initialMainCateId?: string;
 }
 
-const EquipmentContent = ({
-  data,
-  isLoading,
-  userId,
-}: EquipmentContentProps) => {
-  const isDataLoading = isLoading ?? !data;
-
-  const subCate = useMemo(
-    () => data?.category?.equipmentSubCategories ?? [],
-    [data?.category?.equipmentSubCategories],
-  );
-
-  console.log(
-    "Content",
-    subCate.map((s) => s.equipment),
-  );
+const EquipmentContent = ({ initialMainCateId }: EquipmentContentProps) => {
+  useEquipmentSocket();
+  const [availabilityOpen, setAvailabilityOpen] = useState(false);
+  const [selectedEquipment, setSelectedEquipment] = useState<
+    (EquipmentItem & { month: string }) | null
+  >(null);
 
   const sp = useSearchParams();
   const router = useRouter();
   const pathName = usePathname();
 
-  const selectedSub = sp.get("category") || "all";
+  const mainCateId = sp.get("mainCateId") || initialMainCateId;
+  const selectedSub = sp.get("subCategoryId") || "all";
   const searchParam = sp.get("search") || "";
-
-  const bookingDate = sp.get("bookingDate") || sp.get("startDate");
-  const returnDate = sp.get("returnDate") || sp.get("endDate");
+  const equipmentQuery = useGetEquipmentInfinite(
+    mainCateId,
+    selectedSub === "all" ? undefined : selectedSub,
+    searchParam || undefined,
+  );
+  const categories = useGetEquipmentCategories();
+  const subCategories = useGetEquipmentSubCategories(mainCateId);
+  const isDataLoading = equipmentQuery.isPending;
+  const filteredEquipments =
+    equipmentQuery.data?.pages.flatMap((page) =>
+      page.data.map((equipment) => ({
+        ...equipment,
+        category: equipment.mainCategory,
+      })),
+    ) ?? [];
 
   const [localSearch, setLocalSearch] = useState(searchParam);
   const [debounceValue] = useDebounce({ value: localSearch, delay: 300 });
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+  const { hasNextPage, isFetching, isFetchNextPageError, fetchNextPage } =
+    equipmentQuery;
 
-  const date: DateRange | undefined = useMemo(() => {
-    if (!bookingDate && !returnDate) return undefined;
-    return {
-      from: bookingDate ? parseISO(bookingDate) : undefined,
-      to: returnDate ? parseISO(returnDate) : undefined,
-    };
-  }, [bookingDate, returnDate]);
+  useEffect(() => {
+    const target = loadMoreRef.current;
+    if (!target || !hasNextPage || isFetching || isFetchNextPageError) return;
+    let requested = false;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !requested) {
+          requested = true;
+          observer.disconnect();
+          void fetchNextPage();
+        }
+      },
+      { rootMargin: "200px" },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [
+    hasNextPage,
+    isFetching,
+    isFetchNextPageError,
+    fetchNextPage,
+    mainCateId,
+    selectedSub,
+    searchParam,
+  ]);
 
   useEffect(() => {
     if (debounceValue === searchParam) return;
@@ -89,164 +120,119 @@ const EquipmentContent = ({
 
   const updateParams = (key: string, value: string | undefined) => {
     const newParams = new URLSearchParams(sp.toString());
+    if (key === "mainCateId") newParams.delete("subCategoryId");
     if (value) {
       newParams.set(key, value);
     } else {
       newParams.delete(key);
     }
-    router.push(`${pathName}?${newParams.toString()}`, { scroll: false });
-  };
-
-  const handlePickDate = (selectedDate: DateRange | undefined) => {
-    const newParams = new URLSearchParams(sp.toString());
-    if (selectedDate?.from) {
-      newParams.set("bookingDate", format(selectedDate.from, "yyyy-MM-dd"));
-    } else {
-      newParams.delete("bookingDate");
-    }
-
-    if (selectedDate?.to) {
-      newParams.set("returnDate", format(selectedDate.to, "yyyy-MM-dd"));
-    } else {
-      newParams.delete("returnDate");
-    }
-    newParams.delete("startDate");
-    newParams.delete("endDate");
-    router.push(`${pathName}?${newParams.toString()}`, { scroll: false });
-  };
-
-  const filteredEquipments = useMemo(() => {
-    let equipments: EquipmentItem[] = [];
-    if (selectedSub === "all") {
-      equipments = subCate.flatMap((s) => s.equipment);
-    } else {
-      const targetSub = subCate.find((s) => s.id === selectedSub);
-      equipments = targetSub ? targetSub.equipment : [];
-    }
-
-    if (searchParam) {
-      equipments = equipments.filter((e) =>
-        e.title.toLowerCase().includes(searchParam.toLowerCase()),
-      );
-    }
-
-    return equipments;
-  }, [subCate, selectedSub, searchParam]);
-
-  const today = startOfToday();
-  const maxAdvanceDate = addDays(today, 3);
-
-  const disabledDates = (day: Date) => {
-    if (isBefore(day, today)) return true;
-
-    if (date?.from) {
-      if (isBefore(day, date.from)) return true;
-      if (isAfter(day, addDays(date.from, 2))) return true;
-      return false;
-    }
-
-    if (isAfter(day, maxAdvanceDate)) return true;
-
-    return false;
-  };
-
-  const getFormattedDate = () => {
-    if (date?.from) {
-      if (date.to) {
-        return (
-          <>
-            {format(date.from, "PPP", { locale: th })} -{" "}
-            {format(date.to, "PPP", { locale: th })}
-          </>
-        );
-      } else {
-        return format(date.from, "PPP", { locale: th });
-      }
-    }
-
-    return <span className="text-muted-foreground">เลือกวันยืมและคืน</span>;
+    router.push(
+      `${key === "mainCateId" ? "/equipment" : pathName}?${newParams.toString()}`,
+      { scroll: false },
+    );
   };
 
   return (
     <div className="flex w-full flex-col space-y-5">
-      <div className="flex flex-col gap-10">
-        <div className="flex flex-col gap-7">
-          <h1 className="text-lg font-bold">
-            วันที่เริ่มใช้ - วันที่คืน{" "}
-            <span className="text-destructive">*</span>
-          </h1>
-          <Popover>
-            <PopoverTrigger asChild>
-              <div className="relative w-max">
-                <Button variant="outline" size="lg">
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {getFormattedDate()}
-                </Button>
-                <Badge className="pointer-events-none absolute -top-4 -left-1 z-10 -rotate-3 px-2 py-0.5 text-xs">
-                  ช่วงเวลาที่ต้องการใช้งาน
-                </Badge>
-              </div>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
-              <Calendar
-                initialFocus
-                mode="range"
-                defaultMonth={date?.from}
-                selected={date}
-                onSelect={handlePickDate}
-                numberOfMonths={2}
-                locale={th}
-                disabled={disabledDates}
+      <div className="bg-background sticky  pb-5 top-16 z-30 space-y-4 border-b py-3">
+        <div className="flex w-full min-w-0 flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+          <div className="flex w-full min-w-0 flex-col gap-3 md:flex-row">
+            {categories.isPending ? (
+              <Skeleton className="h-9 w-full" />
+            ) : (
+              <FilterInput
+                className="w-full justify-start md:w-fit"
+                title="หมวดหมู่หลัก"
+                type="radio"
+                seletedValue={[mainCateId ?? "all"]}
+                filterOptions={[
+                  { label: "ทั้งหมด", value: "all" },
+                  ...(categories.data ?? []).map((category) => ({
+                    label: category.title,
+                    value: category.id,
+                  })),
+                ]}
+                onFilterChange={(value) =>
+                  updateParams(
+                    "mainCateId",
+                    value === "all" ? undefined : value,
+                  )
+                }
               />
-            </PopoverContent>
-          </Popover>
-        </div>
+            )}
+            {mainCateId &&
+              (subCategories.isPending ? (
+                <Skeleton
+                  className="h-9 w-full"
+                  aria-label="กำลังโหลดหมวดย่อย"
+                />
+              ) : subCategories.isError ? (
+                <Button
+                  variant="outline"
+                  onClick={() => void subCategories.refetch()}
+                >
+                  โหลดหมวดย่อยใหม่
+                </Button>
+              ) : (
+                <div className="w-full md:w-fit">
+                  <FilterInput
+                    className="w-full justify-start md:w-fit"
+                    title="หมวดหมู่ย่อย"
+                    type="radio"
+                    seletedValue={[selectedSub]}
+                    filterOptions={[
+                      { label: "ทั้งหมด", value: "all" },
+                      ...(subCategories.data ?? []).map((sub) => ({
+                        label: sub.title,
+                        value: sub.id,
+                      })),
+                    ]}
+                    onFilterChange={(value) =>
+                      updateParams(
+                        "subCategoryId",
+                        value === "all" ? undefined : value,
+                      )
+                    }
+                  />
+                </div>
+              ))}
+          </div>
 
-        <Separator />
-      </div>
-
-      <div className="flex w-full min-w-0 flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-        <div className="flex w-full max-w-full min-w-0 flex-1 scrollbar-none items-center gap-2 overflow-x-auto px-1 pb-2 md:pb-0">
-          {[{ id: "all", title: "ทั้งหมด" }, ...subCate].map((cate) => (
-            <button
-              key={cate.id}
-              onClick={() =>
-                updateParams(
-                  "category",
-                  cate.id === "all" ? undefined : cate.id,
-                )
-              }
-              className={cn(
-                "w-auto shrink-0 rounded-full px-4 py-1 text-sm whitespace-nowrap",
-                selectedSub === cate.id
-                  ? "bg-primary text-white"
-                  : "text-muted-foreground bg-white",
-              )}
-            >
-              {cate.title}
-            </button>
-          ))}
-        </div>
-
-        {/* Search */}
-        <div className="relative w-full shrink-0 md:w-72">
-          <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
-            <Icon
-              icon="lucide:search"
-              className="text-muted-foreground h-4 w-4"
+          {/* Search */}
+          <div className="relative w-full shrink-0 md:w-72">
+            <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
+              <Icon
+                icon="lucide:search"
+                className="text-muted-foreground h-4 w-4"
+              />
+            </div>
+            <Input
+              type="text"
+              placeholder="ค้นหาอุปกรณ์"
+              value={localSearch}
+              onChange={(e) => setLocalSearch(e.target.value)}
+              className="pl-9 placeholder:text-xs"
             />
           </div>
-          <Input
-            type="text"
-            placeholder="ค้นหาอุปกรณ์"
-            value={localSearch}
-            onChange={(e) => setLocalSearch(e.target.value)}
-            className="pl-9 placeholder:text-xs"
-          />
         </div>
-      </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {categories.isError && (
+          <Button variant="outline" onClick={() => void categories.refetch()}>
+            โหลดหมวดหลักใหม่
+          </Button>
+        )}
+      </div>
+      {equipmentQuery.isError && (
+        <div role="alert">
+          <Button
+            variant="outline"
+            onClick={() => void equipmentQuery.refetch()}
+          >
+            โหลดอุปกรณ์ไม่สำเร็จ ลองอีกครั้ง
+          </Button>
+        </div>
+      )}
+      <div className="relative z-0 mt-5 grid grid-cols-2 gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {isDataLoading
           ? Array.from({ length: 8 }).map((_, index) => (
             <Card
@@ -283,10 +269,41 @@ const EquipmentContent = ({
           ))}
       </div>
 
-      {!isDataLoading && filteredEquipments.length === 0 && (
-        <div className="text-muted-foreground py-20 text-center">
-          ไม่พบอุปกรณ์ที่ค้นหา
+      <div ref={loadMoreRef} className="h-px" aria-hidden="true" />
+      {equipmentQuery.isFetchingNextPage && (
+        <div
+          className="relative z-0 grid grid-cols-2 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          role="status"
+          aria-label="กำลังโหลดอุปกรณ์เพิ่มเติม"
+        >
+          {Array.from({ length: 8 }, (_, index) => (
+            <EquipmentCardSkeleton key={index} />
+          ))}
         </div>
+      )}
+      {equipmentQuery.isFetchNextPageError && (
+        <Button
+          variant="outline"
+          disabled={equipmentQuery.isFetching}
+          onClick={() => void equipmentQuery.fetchNextPage()}
+        >
+          โหลดไม่สำเร็จ ลองอีกครั้ง
+        </Button>
+      )}
+      {!isDataLoading &&
+        !equipmentQuery.isError &&
+        filteredEquipments.length === 0 && (
+          <div className="text-muted-foreground py-20 text-center">
+            ไม่พบอุปกรณ์ที่ค้นหา
+          </div>
+        )}
+      {selectedEquipment && (
+        <EquipmentAvailabilitySheet
+          key={`${selectedEquipment.id}-${selectedEquipment.month}`}
+          equipment={selectedEquipment}
+          open={availabilityOpen}
+          onOpenChange={setAvailabilityOpen}
+        />
       )}
     </div>
   );

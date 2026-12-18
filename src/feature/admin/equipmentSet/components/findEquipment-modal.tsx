@@ -5,16 +5,9 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn, getPublicUrl } from "@/lib/utils";
 import { Search, X, XIcon } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
-import {
-  useGetEquipments,
-  useGetEquipmentsInfinite,
-} from "../../equipment/hooks/useEquipment";
-import {
-  useGetCategories,
-  useGetCategoriesInfinite,
-} from "../../equipmentCategory/hooks/useCategory";
+import { useGetEquipmentsInfinite } from "../../equipment/hooks/useEquipment";
+import { useGetCategoriesInfinite } from "../../equipmentCategory/hooks/useCategory";
 import CustomImage from "@/components/custom/image";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -43,15 +36,21 @@ const FindEquipmentModal = ({
   const [value, setValue] = useState<string | undefined>(undefined);
   const [debouncedValue] = useDebounce({ value, delay: 300 });
   const [selectedCategory, setSelectedCategory] = useState("");
+  const [loadMoreElement, setLoadMoreElement] = useState<HTMLDivElement | null>(
+    null,
+  );
 
   const [selectedEquipmentList, setSelectedEquipmentList] = useState<
-  Equipment[]
+    Equipment[]
   >([]);
 
   const {
     data: equipmentData,
     fetchNextPage,
     isFetchingNextPage,
+    isFetching,
+    hasNextPage,
+    isFetchNextPageError,
     isLoading,
   } = useGetEquipmentsInfinite({
     search: debouncedValue,
@@ -61,6 +60,7 @@ const FindEquipmentModal = ({
   const { data: categories, isLoading: isCategoryLoading } =
     useGetCategoriesInfinite();
   useCategorySocket();
+
 
   const category = categories?.pages.flatMap((page) => page.data) ?? [];
 
@@ -85,14 +85,42 @@ const FindEquipmentModal = ({
   };
 
   useEffect(() => {
-    const lastPageMeta = equipmentData?.pages.at(-1)?.meta;
-    if (lastPageMeta) {
-      const { page, totalPage } = lastPageMeta;
-      if (page < totalPage) {
-        fetchNextPage();
-      }
-    }
-  }, [equipmentData, fetchNextPage]);
+    if (
+      !open ||
+      !loadMoreElement ||
+      !hasNextPage ||
+      isFetching ||
+      isFetchNextPageError
+    )
+      return;
+    const viewport = loadMoreElement.closest(
+      '[data-slot="scroll-area-viewport"]',
+    );
+    if (!viewport) return;
+    let active = true;
+    let requested = false;
+    const observer = new IntersectionObserver(
+      async ([entry]) => {
+        if (active && entry.isIntersecting && !requested) {
+          requested = true;
+          await fetchNextPage({ cancelRefetch: false });
+        }
+      },
+      { root: viewport, rootMargin: "0px 0px 150px 0px" },
+    );
+    observer.observe(loadMoreElement);
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
+  }, [
+    open,
+    loadMoreElement,
+    hasNextPage,
+    isFetching,
+    isFetchNextPageError,
+    fetchNextPage,
+  ]);
 
   const equipment = equipmentData?.pages.flatMap((page) => page.data) ?? [];
 
@@ -219,7 +247,8 @@ const FindEquipmentModal = ({
                 );
               })}
               {isFetchingNextPage && (
-                <div className="flex gap-2 border-b pb-5">
+                <div role="status" className="flex gap-2 border-b pb-5">
+                  <span className="sr-only">กำลังโหลดอุปกรณ์เพิ่มเติม</span>
                   <Skeleton className="size-15 rounded-sm" />
                   <div className="flex flex-1 flex-col gap-2">
                     <Skeleton className="h-4 w-3/4" />
@@ -235,6 +264,27 @@ const FindEquipmentModal = ({
             </div>
           )}
         </div>
+        {isFetchNextPageError && (
+          <div role="alert" className={cn("space-y-3 py-4 text-center")}>
+            <p className={cn("text-destructive text-sm")}>
+              โหลดอุปกรณ์เพิ่มเติมไม่สำเร็จ
+            </p>
+            <Button
+              variant="outline"
+              disabled={isFetching}
+              onClick={() => void fetchNextPage({ cancelRefetch: false })}
+            >
+              ลองใหม่
+            </Button>
+          </div>
+        )}
+        {hasNextPage && (
+          <div
+            ref={setLoadMoreElement}
+            aria-hidden="true"
+            className={cn("h-1 w-full")}
+          />
+        )}
       </ScrollArea>
       <Button
         variant="outline"

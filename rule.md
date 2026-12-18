@@ -26,3 +26,5 @@
 7. **TypeScript & Path Alias**:
    - ใช้ Alias `@/...` เสมอ ห้ามใช้ relative path ถอยหลังยาวๆ
    - ห้ามใช้ `any` โดยไม่จำเป็น ให้กำหนด Type ไว้ที่ `src/types/`
+
+8. **ClassName**: class คงที่ใช้ `className="..."` โดยตรง ใช้ `cn(...)` เฉพาะเมื่อมีเงื่อนไขหรือรวม class จากหลายแหล่ง และลบ import เมื่อไม่ได้ใช้

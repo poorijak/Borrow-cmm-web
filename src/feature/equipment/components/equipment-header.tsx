@@ -2,18 +2,14 @@ import BreadcrumLink from "@/components/shared/breadcrumb-link";
 import React from "react";
 
 interface EquipmentHeaderProps {
-  title: string | undefined;
+  title?: string;
 }
 
-const EquipmentHeader = ({ title }: EquipmentHeaderProps) => {
+const EquipmentHeader = ({ title = "อุปกรณ์ทั้งหมด" }: EquipmentHeaderProps) => {
   const breadcrumb = [
     {
       label: "หน้าแรก",
       href: "/",
-    },
-    {
-      label: "หมวดหมู่อุปกรณ์",
-      href: "/equipment",
     },
   ];
   return (
