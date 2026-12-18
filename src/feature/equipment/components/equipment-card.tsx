@@ -1,7 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { getPublicUrl } from "@/lib/utils";
 import type { EquipmentItem } from "../types";
 import Image from "@/components/custom/image";
@@ -13,20 +12,10 @@ interface EquipmentCardProps {
 }
 
 const EquipmentCard = ({
-  userId,
-  title,
-  id,
-  description,
-  image,
-  totalStock,
-  availableQty,
-  status,
-  startDate,
-  endDate,
-  bookingDate,
-  returnDate,
+  equipment,
+  onOpenAvailability,
 }: EquipmentCardProps) => {
-  const { title, description, mainImage, totalStock, availableQty } = equipment;
+  const { title, mainImage, totalStock } = equipment;
   const handleOpenAvailability = () => {
     const parts = new Intl.DateTimeFormat("en-US", {
       timeZone: "Asia/Bangkok",
