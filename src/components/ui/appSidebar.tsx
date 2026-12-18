@@ -10,6 +10,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Home } from "lucide-react";
 import Link from "next/link";
@@ -30,12 +31,13 @@ export function AppSidebar({ type, user }: AppSidebar) {
 
   return (
     <Sidebar variant="floating" collapsible="icon" className="z-50">
-      <SidebarHeader className="p-5">
+      <SidebarHeader className="p-5 group-data-[collapsible=icon]:p-2">
         <SidebarMenu>
-          <SidebarMenuItem>
+          <SidebarMenuItem className="flex items-center justify-between gap-2 group-data-[collapsible=icon]:justify-center">
             <p className="truncate font-semibold group-data-[collapsible=icon]:hidden">
               {type === "Student" ? " บริการยืม/คืนอุปกรณ์" : "CMM ADMIN PANEL"}
             </p>
+            <SidebarTrigger className="size-8 shrink-0" />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
