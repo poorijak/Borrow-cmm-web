@@ -9,6 +9,20 @@ import EquipmentAvailabilitySheet from "./equipment-availability-sheet";
 import { Icon } from "@iconify/react";
 import { Input } from "@/components/ui/input";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { format, parseISO } from "date-fns";
+import { th } from "date-fns/locale";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { DateRange } from "react-day-picker";
+import { addDays, startOfToday, isBefore, isAfter } from "date-fns";
+import { CalendarIcon } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
 import { useDebounce } from "@/hooks/useDebounce";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -221,18 +235,38 @@ const EquipmentContent = ({ initialMainCateId }: EquipmentContentProps) => {
       <div className="relative z-0 mt-5 grid grid-cols-2 gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {isDataLoading
           ? Array.from({ length: 8 }).map((_, index) => (
-              <EquipmentCardSkeleton key={index} />
-            ))
+            <Card
+              key={index}
+              className="relative flex h-full flex-col justify-between rounded-lg py-3 md:py-6"
+            >
+              <Skeleton className="-mt-3 h-45 min-w-full rounded-t-md rounded-b-none md:-mt-6 md:h-[300px]" />
+              <CardContent className="flex flex-1 flex-col gap-3 px-3 pt-1 md:px-6">
+                <Skeleton className="h-5 w-3/4 md:h-6" />
+                <Skeleton className="h-3 w-1/2 md:h-4" />
+
+                <div className="mt-auto pt-3">
+                  <Separator />
+                </div>
+
+                <Skeleton className="h-9 w-full rounded-sm" />
+              </CardContent>
+            </Card>
+          ))
           : filteredEquipments.map((e) => (
-              <EquipmentCard
-                key={e.id}
-                equipment={e}
-                onOpenAvailability={(equipment) => {
-                  setSelectedEquipment(equipment);
-                  setAvailabilityOpen(true);
-                }}
-              />
-            ))}
+            <EquipmentCard
+              key={e.id}
+              userId={userId}
+              id={e.id}
+              title={e.title}
+              totalStock={e.totalStock}
+              image={e.mainImage}
+              availableQty={e.availableQty}
+              description={e.description}
+              status={e.status}
+              bookingDate={date?.from?.toISOString()}
+              returnDate={date?.to?.toISOString()}
+            />
+          ))}
       </div>
 
       <div ref={loadMoreRef} className="h-px" aria-hidden="true" />

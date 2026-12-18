@@ -47,9 +47,9 @@ const SiteHeader = ({ user, type = "Student" }: SiteHeaderProps) => {
       )}
     >
       <div className="flex h-16 items-center justify-between px-4">
-        <SidebarTrigger />
+        <SidebarTrigger className="md:hidden" />
 
-        <div className="flex items-center gap-4">
+        <div className="ml-auto flex items-center gap-4">
           {isMobile
             ? type === "Student" && (
                 <div className="relative">

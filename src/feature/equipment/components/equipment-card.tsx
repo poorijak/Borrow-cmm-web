@@ -13,8 +13,18 @@ interface EquipmentCardProps {
 }
 
 const EquipmentCard = ({
-  equipment,
-  onOpenAvailability,
+  userId,
+  title,
+  id,
+  description,
+  image,
+  totalStock,
+  availableQty,
+  status,
+  startDate,
+  endDate,
+  bookingDate,
+  returnDate,
 }: EquipmentCardProps) => {
   const { title, description, mainImage, totalStock, availableQty } = equipment;
   const handleOpenAvailability = () => {
@@ -34,7 +44,7 @@ const EquipmentCard = ({
           {totalStock} ชิ้น
         </label>
       </Badge>
-      <CardContent className="flex flex-1 flex-col gap-[24px] px-3 pt-1 md:px-6">
+      <CardContent className="flex flex-1 flex-col gap-3 px-3 pt-1 md:px-3">
         <div className="flex w-full items-center justify-center rounded-md p-5 md:mb-3">
           <div className="relative aspect-square size-36 md:size-50">
             <Image
